@@ -1,0 +1,32 @@
+---
+pagetitle: "Programme"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.mva-page}
+
+::: {.mva-pagehead}
+::: {.mva-eyebrow}
+Two half-days · three sessions · three exercises
+:::
+
+# Programme
+
+::: {.mva-lede}
+A mix of theoretical concepts and ideas and practical sessions in R. Each
+exercise follows the session that prepares it. Questions are welcome at any
+time: the workshop is meant to be a discussion more than a lecture.
+:::
+:::
+
+{{< programme >}}
+
+::: {.mva-caption}
+The times are those of the two half-days the workshop was designed for. The
+sessions and exercises do not depend on them, so the same material also fits a
+single long day.
+:::
+
+:::

@@ -1,0 +1,1480 @@
+---
+pagetitle: "Session 2 · Into the multiverse"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#291c37"}
+
+```{=html}
+<span class="mva-era" data-era="2" hidden></span>
+```
+
+::: {.mva-label}
+Session 2 · Multiverse Analysis in R
+:::
+
+::: {.mva-title}
+Into the\
+multiverse
+:::
+
+```{=html}
+<div class="mva-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Multiverse Analysis in R · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(specr)
+source(here::here("R", "theme-mva.R"))
+knitr::opts_chunk$set(dev.args = list(bg = "transparent"))
+theme_set(theme_mva(base_size = 13))
+options(width = 110, pillar.min_title_chars = 8)
+
+# Printed output with one section left out, so that it fits on a slide.
+source(here::here("R", "slide-helpers.R"))
+show_without <- function(expr, from, to) {
+  cat(drop_section(capture.output(expr), from, to), sep = "\n")
+}
+```
+
+## Two seminal papers {background-color="#faf8f4"}
+
+::: {.mva-cites}
+::: {.mva-cite}
+::: {.mva-cite__journal}
+Perspectives on Psychological Science · 2016
+:::
+::: {.mva-cite__title}
+Increasing Transparency Through a Multiverse Analysis
+:::
+::: {.mva-cite__gist}
+Raw data do not give one data set but many. Report the result for every
+reasonable way of processing them: the **multiverse**.
+:::
+::: {.mva-cite__authors}
+Sara Steegen, Francis Tuerlinckx, Andrew Gelman, and Wolf Vanpaemel
+:::
+:::
+
+::: {.mva-cite}
+::: {.mva-cite__journal}
+Nature Human Behaviour · 2020
+:::
+::: {.mva-cite__title}
+Specification curve analysis
+:::
+::: {.mva-cite__gist}
+Estimate all reasonable specifications, show them sorted in one plot, and
+test them jointly: the **specification curve**.
+:::
+::: {.mva-cite__authors}
+Uri Simonsohn, Joseph P. Simmons, and Leif D. Nelson
+:::
+:::
+:::
+
+## Genealogy of the approach {background-color="#faf8f4"}
+
+- Long tradition of considering robustness to alternative specifications in
+  the social sciences
+- Economics and Political science: reporting regression results in tables in
+  which each column reports a different specification
+- Robustness tests: examining how certain "core" regression coefficient
+  estimates behave when the regression specification is modified by adding or
+  removing regressors (usually ~1-10 alternative models reported in the
+  appendix)
+- Multiverse (MA) or specification curve analysis (SCA) can be regarded as
+  extension and formalization of these approaches
+
+::: {.mva-ref}
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve
+analysis. *Nature Human Behaviour, 4*, 1208–1214.
+:::
+
+## The problem {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="54%"}
+- Multiverse analysis acknowledges that data are actively shaped during the
+  transformation from raw data to analyzable form
+- Researchers often apply multiple processing steps during data preparation
+- These steps involve numerous "researcher's degrees of freedom", offering
+  various, alternative options at each stage
+- Raw data don't yield a single analyzable dataset, instead they generate
+  multiple versions based on the choices made: a **data multiverse**!
+- Each dataset in this multiverse can produce different statistical outcomes:
+  a **statistical multiverse**!
+:::
+
+::: {.column width="46%"}
+{{< include _fig/data-multiverse.html >}}
+:::
+:::
+
+::: {.mva-ref}
+Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016). Increasing
+transparency through a multiverse analysis. *Perspectives on Psychological
+Science, 11*(5), 702–712.
+:::
+
+## A universe of specifications {background-color="#faf8f4"}
+
+```{=html}
+<div class="mva-figfill">
+  <iframe data-src="../explainers/specification-universe/index.html?to=5"
+          title="Nested sets: all possible specifications, the valid subset, the non-redundant set, and the one specification a researcher reports; then two researchers with similar views, and two with dissimilar views"
+          style="background:transparent"></iframe>
+</div>
+```
+
+::: {.notes}
+Six clicks. All possible specifications; the valid subset; within it the
+non-redundant ones; and the single specification that gets reported
+(perspective of one researcher). Then a second researcher: first with similar
+views, so the sets overlap largely, then with dissimilar views, so they hardly
+overlap, and each of them still reports one specification.
+:::
+
+## A formal representation of the problem {background-color="#faf8f4"}
+
+Let's consider a relationship between variables [x]{.mva-math} and
+[y]{.mva-math}, in a context in which other variables, [Z]{.mva-math}, may
+influence the relationship:
+
+```{=html}
+<div class="mva-eq">
+  <p class="mva-eq__f">y <span class="op">=</span> F(x, Z) <span class="op">+</span> &epsilon;</p>
+  <div class="mva-eq__key">
+    <div><b>y</b><span>the outcome,<br>e.g. well-being</span></div>
+    <div><b>x</b><span>the predictor of interest,<br>e.g. social media use</span></div>
+    <div><b>Z</b><span>everything else that matters:<br>confounders, moderators</span></div>
+    <div><b>F( )</b><span>how they are related:<br>linear, curvilinear, ...</span></div>
+    <div><b>&epsilon;</b><span>what the model<br>leaves unexplained</span></div>
+  </div>
+</div>
+```
+
+::: {.mva-readout .mva-readout--cols}
+::: {.mva-label}
+In practice
+:::
+
+- [x]{.mva-math} and [y]{.mva-math} are often imprecisely defined latent
+  variables
+- the set of moderators and confounders in [Z]{.mva-math} are often not fully
+  known ex ante
+- [Z]{.mva-math} also contains imprecisely defined latent variables
+- the functional form [F()]{.mva-math} is not known
+:::
+
+::: {.mva-ref}
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve
+analysis. *Nature Human Behaviour, 4*, 1208–1214.
+:::
+
+::: {.notes}
+Read the equation term by term with the key. It is a statement about
+constructs, not about variables in a data set. Each of the four bullets names
+one place where the step from construct to data needs a decision.
+:::
+
+## A formal representation of the problem {background-color="#faf8f4"}
+
+To study [y = F(x, Z)]{.mva-math}, we must operationalize the underlying
+constructs. We usually approximate this relationship with a specification
+from a set of operationalizations:
+
+```{=html}
+<div class="mva-eq">
+  <p class="mva-eq__f">y<sub>k<sub>y</sub></sub> <span class="op">=</span> F<sub>k<sub>F</sub></sub>(x<sub>k<sub>x</sub></sub>, Z<sub>k<sub>Z</sub></sub>)</p>
+  <div class="mva-eq__key">
+    <div><b>k<sub>y</sub></b><span>which measure of the outcome:<br>y<sub>1</sub> life satisfaction, y<sub>2</sub> reversed depression</span></div>
+    <div><b>k<sub>x</sub></b><span>which measure of the predictor:<br>x<sub>1</sub> hours online, x<sub>2</sub> frequency of SNS use</span></div>
+    <div><b>k<sub>Z</sub></b><span>which set of covariates:<br>Z<sub>1</sub> none, Z<sub>2</sub> age, Z<sub>3</sub> age and gender</span></div>
+    <div><b>k<sub>F</sub></b><span>which functional form:<br>F<sub>1</sub> linear, F<sub>2</sub> quadratic</span></div>
+  </div>
+</div>
+```
+
+- Each [k]{.mva-math} is an index for a single operationalization of the
+  respective construct
+- One value for each of the four indices is one **specification**: one model
+  that can be estimated
+
+::: {.mva-ref}
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve
+analysis. *Nature Human Behaviour, 4*, 1208–1214.
+:::
+
+::: {.notes}
+The subscripts are the whole point of this slide. The constructs stay the
+same; what changes from one specification to the next is which
+operationalization is plugged in for each of them. The examples in the key are
+illustrations, not the set we use later.
+:::
+
+## The number of reasonable specifications {background-color="#faf8f4"}
+
+For each construct there are multiple statistically valid, theoretically
+justified and non-redundant operationalizations. Their combination is the set
+of **reasonable specifications**. With [n]{.mva-math} valid
+operationalizations per construct, their total number is:
+
+```{=html}
+<div class="mva-eq">
+  <p class="mva-eq__f">N <span class="op">=</span> n<sub>x</sub> <span class="op">&times;</span> n<sub>y</sub> <span class="op">&times;</span> n<sub>Z</sub> <span class="op">&times;</span> n<sub>F</sub></p>
+  <p class="mva-eq__ex">3 &times; 3 &times; 4 &times; 1 = <b>36</b>
+    <small>three measures of media use, three of well-being, four sets of control variables, one model: the example we build today</small></p>
+</div>
+```
+
+- The number grows by multiplication: one more decision with two options
+  doubles it
+- Run in three subsets as well (all, male, female) and the 36 become 108
+
+::: {.mva-ref}
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve
+analysis. *Nature Human Behaviour, 4*, 1208–1214.
+:::
+
+::: {.notes}
+The worked example is the set-up we build with setup() later in this session:
+x = SNS use, TV use, internet use; y = depression, life satisfaction
+(reversed), self-esteem (reversed); controls = none, friend satisfaction, age, both; model = lm.
+Session 3 returns to the multiplication under the name combinatorial
+explosion.
+:::
+
+## Sampling specifications {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="60%"}
+- Let [Π]{.mva-math} be this set of [N]{.mva-math} reasonable specifications,
+  and [π]{.mva-math} be the subset of specifications reported in a paper
+- [π]{.mva-math} can be regarded as a sample of [Π]{.mva-math}
+- Any given specification is considered a valid proxy for
+  [y = F(x, Z)]{.mva-math} and therefore so is the full set of all such
+  proxies [Π]{.mva-math}
+- A sufficiently large, random and independently drawn sample of
+  [Π]{.mva-math} should lead to a reasonable estimate of the model of interest
+- The problem is that [π]{.mva-math}, the sample of specifications reported in
+  a paper, has usually none of these three properties (i.e., before
+  specification curve analysis)
+:::
+
+::: {.column width="40%"}
+```{=html}
+<div class="mva-eq mva-eq--slim">
+  <p class="mva-eq__f">&pi; <span class="op">&sub;</span> &Pi;</p>
+  <p class="mva-eq__ex"><small>the reported specifications are a sample of the reasonable ones</small></p>
+</div>
+```
+
+{{< include _fig/sample-reported.html >}}
+
+::: {.mva-aside}
+[Π]{.mva-math}: 108 reasonable specifications. [π]{.mva-math}: the three in
+the paper, picked by the authors: few, not random, not independent.
+:::
+:::
+:::
+
+::: {.mva-ref}
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve
+analysis. *Nature Human Behaviour, 4*, 1208–1214.
+:::
+
+## How SCA may solve the problem {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="60%"}
+- It allows to systematically generate a much larger [π]{.mva-math}, where
+  hundreds or even thousands of specifications are reported
+- It makes transparent the existence of noise, and allows to determine its
+  nature, i.e., which operationalization decisions are consequential and which
+  are not
+- It generates a [π]{.mva-math} with fewer arbitrary inclusion decisions, and
+  thus more closely approximates a random sample of [Π]{.mva-math}
+- Yet it may also inflate the number of specifications and thus hide true
+  effects of interest (more on that later!)
+:::
+
+::: {.column width="40%"}
+```{=html}
+<div class="mva-eq mva-eq--slim">
+  <p class="mva-eq__f">&pi; <span class="op">&rarr;</span> &Pi;</p>
+  <p class="mva-eq__ex"><small>the reported specifications approach the full set</small></p>
+</div>
+```
+
+{{< include _fig/sample-curve.html >}}
+
+::: {.mva-aside}
+A specification curve reports all 108. Nothing is left to selection, as long
+as the 108 themselves are well chosen.
+:::
+:::
+:::
+
+::: {.mva-ref}
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve
+analysis. *Nature Human Behaviour, 4*, 1208–1214.
+:::
+
+## General procedure {background-color="#faf8f4"}
+
+{{< procedure code="false" note="false" >}}
+
+::: {.mva-under3}
+::: {}
+**Define the set of reasonable specifications to estimate**
+
+- Differentiating types of decisions (type-E-, type-N-, type-U-decisions)
+- Reducing redundancy
+:::
+
+::: {}
+**Estimate all specifications**
+
+- Run all models (i.e., with all specifications)
+- Visualize specification curve and the influence of different choices
+:::
+
+::: {}
+**Conduct joint statistical tests using an inferential specification curve**
+
+- If specifications are truly non-redundant and valid, we can technically run
+  inference tests
+- A type of bootstrapping approach where the true effect is fixed to zero
+:::
+:::
+
+::: {.mva-ref}
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve
+analysis. *Nature Human Behaviour, 4*, 1208–1214.
+:::
+
+## Specification curve analysis with `specr` {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="76%"}
+- R Package (currently Version `r packageVersion("specr")` on CRAN)
+- Versatile framework for conducting multiverse/specification curve analysis
+  with R
+- Based around the "mapping" approach implemented in `purrr`
+- This also allows parallelization, which, depending on how many
+  specifications are estimated, is quite important to save computation time
+- Ties nicely into the `tidyverse`
+- Active and continuous development
+:::
+
+::: {.column width="24%"}
+![](img/specr-logo.png){width="100%" fig-alt="The hexagon logo of the R package specr"}
+:::
+:::
+
+## The example data {background-color="#faf8f4"}
+
+For this example, we are going to use a synthetic data set that includes
+variables that allow to assess the relationship between media use and
+well-being. It is modelled on one wave of the German Family Panel (pairfam):
+
+::: {.columns .mva-io}
+::: {.column width="46%"}
+```{r}
+#| label: data
+#| echo: true
+#| results: hide
+# Package
+library(specr)
+
+# Loading data
+d <- read_csv(here::here("data", "pairfam-synth.csv"))[-1]
+
+d %>%
+  select(age, gender, depression,
+         self_esteem, sns_use)
+```
+
+::: {.mva-aside}
+All well-being measures point the same way: higher values mean *lower*
+well-being. `self_esteem` and `life_satisfaction_r` are reverse-coded.
+:::
+:::
+
+::: {.column width="54%"}
+```{r}
+#| echo: false
+#| R.options: list(width = 60)
+d %>%
+  select(age, gender, depression,
+         self_esteem, sns_use)
+```
+:::
+:::
+
+::: {.mva-ref}
+The data are synthetic and resemble pairfam (Huinink et al., 2011), the panel
+analysed in Schemer, C., Masur, P. K., Geiß, S., Müller, P., & Schäfer, S.
+(2021). The impact of Internet and social media use on well-being: A
+longitudinal analysis of adolescents across nine years. *Journal of
+Computer-Mediated Communication, 26*(1), 1–21.
+https://doi.org/10.1093/jcmc/zmaa014
+:::
+
+## Preparations {background-color="#faf8f4"}
+
+::: {.columns .mva-io}
+::: {.column width="56%"}
+```{r}
+#| label: prep
+#| echo: true
+#| results: hide
+# select variables
+std_vars <- c("age", "tv_use", "internet_use",
+              "sns_use", "self_esteem",
+              "depression", "life_satisfaction_r",
+              "friend_satisfaction")
+
+# standardizing relevant variables
+d <- d %>%
+  mutate(across(all_of(std_vars),
+                function(x) (x - mean(x, na.rm = T)) / sd(x, T)))
+
+# check
+d %>%
+  select(all_of(std_vars)) %>%
+  psych::describe() %>%
+  select(n, mean, sd)
+```
+:::
+
+::: {.column width="44%"}
+```{r}
+#| echo: false
+#| R.options: list(width = 50)
+d %>%
+  select(all_of(std_vars)) %>%
+  psych::describe() %>%
+  select(n, mean, sd)
+```
+:::
+:::
+
+::: {.mva-readout .mva-readout--cols}
+- Technically, specification curve analysis does not necessarily require
+  standardization of the variables
+- Yet, as the goal is often comparison of outcome estimates, it mostly makes
+  sense to standardize the variables before the computation
+:::
+
+## Setting up reasonable specifications {background-color="#faf8f4"}
+
+{{< procedure active="1" size="compact" >}}
+
+The set of reasonable specifications can be generated by:
+
+1. Identifying all of the data analytic decisions necessary to map the
+   scientific hypothesis or construct of interest onto a statistical
+   hypothesis
+2. Listing all the reasonable alternative ways a researcher may make those
+   decisions
+3. Generating the exhaustive combination of decisions, eliminating
+   combinations that are invalid or redundant
+
+::: {.mva-take}
+If the resulting set is too large, then in the next step (estimation) one can
+randomly draw from them to create specification curves.
+:::
+
+## Setting up specifications {background-color="#faf8f4"}
+
+::: {.columns .mva-io}
+::: {.column width="38%"}
+```{r}
+#| label: setup-1
+#| echo: true
+#| results: hide
+specs <- setup(
+  data = d,
+  x = "sns_use",
+  y = c("depression",
+        "life_satisfaction_r"),
+  model = "lm")
+summary(specs)
+```
+
+::: {.mva-readout}
+- One independent variable, two dependent variables, one model
+- No control variables and no subsets yet
+- 1 × 2 × 1 = 2 specifications: the last lines of the output list them, each
+  with its formula
+:::
+:::
+
+::: {.column width="62%"}
+```{r}
+#| echo: false
+#| R.options: list(width = 86)
+show_without(summary(specs), from = "Function used", to = "Head of specifications")
+```
+:::
+:::
+
+## Setting up specifications {background-color="#faf8f4"}
+
+::: {.columns .mva-io}
+::: {.column width="38%"}
+```{r}
+#| label: setup-2
+#| echo: true
+#| results: hide
+specs <- setup(
+  data = d,
+  x = "sns_use",
+  y = c("depression",
+        "life_satisfaction_r"),
+  controls = c("friend_satisfaction"),
+  model = "lm")
+summary(specs)
+specs$specs$formula
+```
+
+::: {.mva-readout}
+- One control variable is added
+- `setup()` builds every model without and with it: "no covariates" is always
+  part of the set
+- The number of specifications doubles: 2 × 2 = `r nrow(specs$specs)`
+- Each specification is stored with its formula. `+ 1` stands for "no
+  covariates"
+:::
+:::
+
+::: {.column width="62%"}
+```{r}
+#| echo: false
+#| R.options: list(width = 86)
+show_without(summary(specs), from = "Function used", to = NULL)
+```
+
+::: {.mva-label style="margin-top: 1.1rem"}
+The four formulas
+:::
+
+```{r}
+#| echo: false
+specs$specs$formula
+```
+:::
+:::
+
+::: {.notes}
+The table at the end of the summary is left out here, because its formula
+column does not fit the slide. The formulas are printed on their own instead.
+:::
+
+## Setting up specifications {background-color="#faf8f4"}
+
+::: {.columns .mva-io}
+::: {.column width="38%"}
+```{r}
+#| label: setup-3
+#| echo: true
+#| results: hide
+specs <- setup(
+  data = d,
+  x = c("sns_use", "tv_use",
+        "internet_use"),
+  y = c("depression",
+        "life_satisfaction_r",
+        "self_esteem"),
+  controls = c("friend_satisfaction",
+               "age"),
+  model = "lm",
+  subsets = list(
+    gender = c("male", "female")))
+summary(specs, rows = 4)
+```
+
+::: {.mva-readout}
+- Three options for x and for y, four sets of controls (none, each, both),
+  three subsets (male, female, all)
+- 3 × 3 × 4 × 3 = `r nrow(specs$specs)` specifications
+:::
+:::
+
+::: {.column width="62%"}
+```{r}
+#| echo: false
+#| R.options: list(width = 86)
+show_without(summary(specs, rows = 4), from = "Function used", to = "Head of specifications")
+```
+:::
+:::
+
+## Assessing the garden of forking paths {background-color="#faf8f4"}
+
+::: {.columns .mva-io}
+::: {.column width="24%"}
+```{r}
+#| label: garden
+#| echo: true
+#| fig-show: hide
+plot(specs)
+```
+
+::: {.mva-readout}
+- One row per analytical decision, with its options
+- Every path from the raw data to a leaf is one of the
+  `r nrow(specs$specs)` specifications
+- The tree shows where the number multiplies
+:::
+:::
+
+::: {.column width="76%"}
+```{r}
+#| echo: false
+#| fig-width: 9.4
+#| fig-height: 4.9
+#| fig-alt: "A tree that starts at the raw data and branches at every analytical decision: one model, three independent variables, three dependent variables, four sets of control variables and three subsets. It ends in 108 leaves, one for each specification."
+plot(specs)
+```
+:::
+:::
+
+## Running the analyses {background-color="#faf8f4"}
+
+{{< procedure active="2" size="compact" >}}
+
+::: {.columns .mva-io}
+::: {.column width="36%"}
+```{r}
+#| label: run
+#| echo: true
+#| results: hide
+results <- specr(specs)
+summary(results)
+```
+
+::: {.mva-readout}
+- `specr()` fits one model per specification and keeps the estimate for x
+- The median estimate across the `r nrow(results$data)` models is
+  `r formatC(median(results$data$estimate), digits = 2, format = "f")`, and
+  they range from `r formatC(min(results$data$estimate), digits = 2, format = "f")`
+  to `r formatC(max(results$data$estimate), digits = 2, format = "f")`
+- Sample sizes differ, because subsets and missing values differ
+- `results$data` holds one row per specification, with the estimate, its
+  confidence interval and the fit of the model
+:::
+:::
+
+::: {.column width="64%"}
+```{r}
+#| echo: false
+#| R.options: list(width = 78)
+show_without(summary(results), from = "Head of the specification results", to = NULL)
+```
+:::
+:::
+
+## Typical visualization {background-color="#faf8f4"}
+
+::: {.columns .mva-io}
+::: {.column width="24%"}
+```{r}
+#| label: curve
+#| echo: true
+#| fig-show: hide
+plot(results)
+```
+
+::: {.mva-aside}
+Panel A: all estimates, sorted by size, with their confidence intervals.
+Panel B: the choices behind each estimate. Red is negative and significant,
+blue positive and significant, grey not significant.
+:::
+:::
+
+::: {.column width="76%"}
+```{r}
+#| echo: false
+#| fig-width: 9.4
+#| fig-height: 5
+plot(results)
+```
+:::
+:::
+
+## Build the curve yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="mva-figfill">
+  <iframe data-src="../explainers/curve-builder/index.html?compact"
+          title="The specification curve of the 108 specifications, with chips to switch options of each analytical choice on and off; the curve and the choice panel follow"
+          style="background:transparent"></iframe>
+</div>
+```
+
+::: {.notes}
+The same 108 results as on the previous slide, in the browser. Switch off
+options and watch what happens to the curve: for example, keep only SNS use,
+or only one dependent variable. The tool is on the workshop site under
+Explainers.
+:::
+
+## Basic descriptive analysis {background-color="#faf8f4"}
+
+Basic descriptive summary of the entire specification curve:
+
+```{r}
+#| label: desc-1
+#| echo: true
+summary(results,
+        type = "curve")
+```
+
+```{r}
+#| include: false
+f2 <- function(x) formatC(x, digits = 2, format = "f")
+all_curve <- summary(results, type = "curve")
+```
+
+::: {.mva-readout .mva-readout--cols}
+::: {.mva-label}
+What we see
+:::
+
+- `median`: the typical estimate. Half of the `r nrow(results$data)`
+  standardized coefficients lie below `r f2(all_curve$median)`
+- `mad`: the median absolute deviation, a robust measure of how much the
+  estimates differ from each other
+- `min`, `max`, `q25`, `q75`: the estimates run from `r f2(all_curve$min)` to
+  `r f2(all_curve$max)`, and the middle half lies between
+  `r f2(all_curve$q25)` and `r f2(all_curve$q75)`
+- `obs`: the median number of observations per model
+:::
+
+## Basic descriptive analysis {background-color="#faf8f4"}
+
+Descriptive summary per specific choices:
+
+```{r}
+#| label: desc-2
+#| echo: true
+summary(results,
+        type = "curve",
+        group = c("x"))  # group analysis by choices
+```
+
+```{r}
+#| include: false
+by_x <- summary(results, type = "curve", group = "x")
+hi <- by_x[which.max(by_x$median), ]
+lo <- by_x[which.min(by_x$median), ]
+wide <- by_x[which.max(by_x$mad), ]
+```
+
+::: {.mva-readout .mva-readout--cols}
+::: {.mva-label}
+What we see
+:::
+
+- `group` splits the curve by one analytical choice (or several): one row per
+  option
+- The median differs between the independent variables: from
+  `r f2(lo$median)` for `r lo$x` to `r f2(hi$median)` for `r hi$x`
+- So does the spread: the estimates for `r wide$x` vary most
+  (`mad` = `r f2(wide$mad)`)
+- A choice whose rows differ is a choice that matters for the conclusion
+:::
+
+## Basic descriptive analysis {background-color="#faf8f4"}
+
+Descriptive summary with customized statistics:
+
+```{r}
+#| label: desc-3
+#| echo: true
+summary(results,
+        type = "curve",
+        group = "subsets",
+        stats = list(mean = mean,
+                     median = median))
+```
+
+```{r}
+#| include: false
+by_sub <- summary(results, type = "curve", group = "subsets",
+                  stats = list(mean = mean, median = median))
+sub_hi <- by_sub[which.max(by_sub$median), ]
+sub_lo <- by_sub[which.min(by_sub$median), ]
+```
+
+::: {.mva-readout .mva-readout--cols}
+::: {.mva-label}
+What we see
+:::
+
+- `stats` takes any named list of functions; each becomes a column
+- The median estimate is `r f2(sub_hi$median)` in the subset
+  "`r sub_hi$subsets`" and `r f2(sub_lo$median)` in the subset
+  "`r sub_lo$subsets`"
+- Mean and median are close to each other: no single extreme specification
+  drives the summary
+- The subsets differ in size (`obs`), so their estimates differ in precision
+:::
+
+## Decomposing the variance {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="44%"}
+- We propose to further "decompose" the variance in the specification curve
+- We can treat the analysis as a factorial design in which the resulting
+  estimates are nested in the choices and compute intra-class correlation
+  coefficients (ICC)
+
+```{r}
+#| label: variance-1
+#| echo: true
+#| fig-show: hide
+#| results: hide
+plot(results, type = "variance")
+```
+:::
+
+::: {.column width="56%"}
+```{r}
+#| echo: false
+#| results: hide
+#| fig-width: 6.2
+#| fig-height: 3.6
+plot(results, type = "variance")
+```
+:::
+:::
+
+## Decomposing the variance {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="44%"}
+- The default model includes a random intercept for each analytical choice
+- With `formula`, we can change it, for example to add the interaction
+  between independent and dependent variable
+
+```{r}
+#| label: variance-2
+#| echo: true
+#| fig-show: hide
+#| results: hide
+plot(results, type = "variance",
+     formula = "estimate ~ 1 + (1|x) + (1|y) +
+               (1|controls) + (1|subsets) + (1|x:y)")
+```
+:::
+
+::: {.column width="56%"}
+```{r}
+#| echo: false
+#| results: hide
+#| fig-width: 6.2
+#| fig-height: 3.6
+plot(results, type = "variance",
+     formula = "estimate ~ 1 + (1|x) + (1|y) +
+               (1|controls) + (1|subsets) + (1|x:y)")
+```
+:::
+:::
+
+## Alternative visualization {background-color="#faf8f4"}
+
+::: {.columns .mva-io}
+::: {.column width="30%"}
+```{r}
+#| label: boxplot
+#| echo: true
+#| fig-show: hide
+plot(results, type = "boxplot")
+```
+:::
+
+::: {.column width="70%"}
+```{r}
+#| echo: false
+#| fig-width: 8.6
+#| fig-height: 4.9
+plot(results, type = "boxplot")
+```
+:::
+:::
+
+## Customized visualizations {background-color="#faf8f4"}
+
+::: {.mva-readout}
+- Yet, bear in mind, the standard functions by `specr` only provide one
+  perspective on the data
+- As the function `specr()` actually also creates a data frame with all
+  specifications' results, we can also wrangle the data ourselves and create
+  whatever plot we want
+:::
+
+```{r}
+#| label: custom-1
+#| echo: true
+#| R.options: list(width = 128)
+head(results$data)
+```
+
+## Customized visualizations {background-color="#faf8f4"}
+
+::: {.columns .mva-io}
+::: {.column width="40%"}
+```{r}
+#| label: custom-2
+#| echo: true
+#| fig-show: hide
+results$data |>
+  ggplot(aes(x = x, y = estimate,
+             ymin = conf.low,
+             ymax = conf.high,
+             color = controls)) +
+  geom_hline(yintercept = 0,
+             linetype = "dashed",
+             color = "grey") +
+  geom_pointrange(
+    position = position_dodge(width = .9)) +
+  facet_grid(y ~ subsets) +
+  coord_flip() +
+  theme_bw()
+```
+:::
+
+::: {.column width="60%"}
+```{r}
+#| echo: false
+#| fig-width: 7.6
+#| fig-height: 5
+results$data |>
+  ggplot(aes(x = x, y = estimate,
+             ymin = conf.low,
+             ymax = conf.high,
+             color = controls)) +
+  geom_hline(yintercept = 0,
+             linetype = "dashed",
+             color = "grey") +
+  geom_pointrange(
+    position = position_dodge(width = .9)) +
+  facet_grid(y ~ subsets) +
+  coord_flip() +
+  theme_bw()
+```
+:::
+:::
+
+## When the set is too large: a random draw {background-color="#faf8f4"}
+
+::: {.columns .mva-io}
+::: {.column width="42%"}
+```{r}
+#| label: draw
+#| echo: true
+set.seed(42)
+specs_draw <- specs
+specs_draw$specs <- specs$specs %>%
+  slice_sample(n = 30)
+results_draw <- specr(specs_draw)
+```
+
+```{r}
+#| include: false
+tab_all  <- as_tibble(results) %>% arrange(estimate) %>% mutate(rank = row_number())
+tab_draw <- semi_join(tab_all, as_tibble(results_draw),
+                      by = c("x", "y", "controls", "subsets"))
+stopifnot(nrow(tab_draw) == 30)
+pct <- function(x) paste0(round(100 * x), "%")
+```
+
+::: {.mva-readout}
+- The set-up stores the specifications as a table, `specs$specs`. `specr()`
+  estimates the rows it finds there
+- `specr` has no argument for this: we draw the rows ourselves, at random and
+  with a seed
+- Median: `r f2(median(tab_draw$estimate))` in the draw,
+  `r f2(median(tab_all$estimate))` in all `r nrow(tab_all)`. Positive:
+  `r pct(mean(tab_draw$estimate > 0))` versus
+  `r pct(mean(tab_all$estimate > 0))`
+:::
+:::
+
+::: {.column width="58%"}
+```{r}
+#| echo: false
+#| fig-width: 7.4
+#| fig-height: 4.1
+#| fig-alt: "All 108 estimates sorted by size, in grey. The 30 randomly drawn specifications are highlighted and spread over the whole curve."
+ggplot(tab_all, aes(x = rank, y = estimate)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey60") +
+  geom_point(colour = "grey78", size = 1.8) +
+  geom_point(data = tab_draw, colour = mva_accent(), size = 2.8) +
+  labs(x = "Specifications, sorted by estimate",
+       y = "Standardized coefficient",
+       subtitle = "30 of 108 specifications, drawn at random")
+```
+:::
+:::
+
+::: {.mva-take}
+A random draw estimates the summary of the full curve. Report the size of the
+full set, the size of the draw, and the seed.
+:::
+
+::: {.notes}
+This slide is new. Simonsohn et al. (2020) suggest a random draw when the set
+of specifications is too large to estimate. Here the full set is small, so
+that the draw can be compared with it. With thousands of slow models, try
+parallelization first (see the vignette on the specr website). A draw answers
+questions about the whole curve (median, share of positive estimates). It
+cannot show every single specification, and the draw has to be random: a
+selection by hand brings back the problem we started with.
+:::
+
+## Inference tests {background-color="#faf8f4"}
+
+{{< procedure active="3" size="compact" >}}
+
+- Implemented in `specr` since version 1.1.0 with the function
+  `infer_curve()`
+- Simonsohn et al. (2020) propose three test statistics. Each asks whether the
+  observed curve is more extreme than would be expected if all specifications
+  had a true effect of zero:
+
+```{=html}
+<div class="mva-toc">
+  <div class="mva-toc__item"><div class="mva-toc__n">1</div><h3>Extremity of the median</h3>
+    <p>Is the median effect across all specifications further from zero than expected under the null?</p></div>
+  <div class="mva-toc__item"><div class="mva-toc__n">2</div><h3>Share of significant results</h3>
+    <p>Do more specifications show a statistically significant effect in the expected direction than expected under the null?</p></div>
+  <div class="mva-toc__item"><div class="mva-toc__n">3</div><h3>Aggregated <em>p</em>-value</h3>
+    <p>Is the aggregated <em>z</em> value of all <em>p</em>-values (e.g., <em>z</em> = 1.96 for <em>p</em> = 0.05) more extreme than expected under the null?</p></div>
+</div>
+```
+
+## Computing the test statistics {background-color="#faf8f4"}
+
+{{< include _fig/null-defs.html >}}
+
+The distributions of these test statistics under the null hypothesis cannot be
+derived analytically. We create them by **resampling under the null**:
+
+```{=html}
+<div class="mva-steps">
+  <div class="mva-step fragment">
+    <div class="mva-step__pic"><svg class="mva-fig" viewBox="0 0 120 64" aria-hidden="true"><use href="#null-impose"/></svg></div>
+    <div class="mva-step__n">STEP 1</div><h3>Make the null true</h3>
+    <p>Take the estimated effect out of each of the <span class="mva-math">K</span> dependent variables:</p>
+    <p><span class="mva-math">y*<sub>k</sub> = y<sub>k</sub> &minus; b<sub>k</sub> &times; x<sub>k</sub></span></p>
+  </div>
+  <div class="mva-step fragment">
+    <div class="mva-step__pic"><svg class="mva-fig" viewBox="0 0 120 64" aria-hidden="true"><use href="#null-draw"/></svg></div>
+    <div class="mva-step__n">STEP 2</div><h3>Draw rows</h3>
+    <p>Draw <span class="mva-math">N</span> rows at random and with replacement, the same rows for all <span class="mva-math">K</span> specifications.</p>
+  </div>
+  <div class="mva-step fragment">
+    <div class="mva-step__pic"><svg class="mva-fig" viewBox="0 0 120 64" aria-hidden="true"><use href="#null-fit"/></svg></div>
+    <div class="mva-step__n">STEP 3</div><h3>Estimate again</h3>
+    <p>Estimate the <span class="mva-math">K</span> specifications on the drawn data: one specification curve under the null.</p>
+  </div>
+  <div class="mva-step fragment">
+    <div class="mva-step__pic"><svg class="mva-fig" viewBox="0 0 120 64" aria-hidden="true"><use href="#null-repeat"/></svg></div>
+    <div class="mva-step__n">STEP 4</div><h3>Repeat</h3>
+    <p>Repeat steps 2 and 3 a large number of times (e.g., 500 or 1,000) and compute the test statistic each time.</p>
+  </div>
+</div>
+```
+
+::: {.mva-take .fragment}
+The *p*-value is the share of resampled curves whose test statistic is at
+least as extreme as the one we observed.
+:::
+
+::: {.notes}
+Four clicks, one per step, then the takeaway. Step 1 is the idea that carries
+the procedure: after subtracting b times x, the data contain no effect by
+construction, but keep everything else (sample size, distributions,
+correlations between the specifications). Drawing the same rows for all
+specifications in step 2 keeps their dependence.
+:::
+
+## Resampling under-the-null {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="56%"}
+```{r}
+#| label: infer
+#| echo: true
+set.seed(42)
+
+# Smaller model (without subsets)
+specs <- setup(data = d,
+               x = c("sns_use", "tv_use", "internet_use"),
+               y = c("depression", "life_satisfaction_r",
+                     "self_esteem"),
+               controls = c("friend_satisfaction", "age"),
+               model = "lm")
+
+# Run specification curve analysis
+results <- specr(specs)
+
+# Resampling under-the-null
+inference <- infer_curve(results, specs,
+                         n_samples = 1000)
+```
+:::
+
+::: {.column width="44%"}
+- `infer_curve()` takes the results and the specification setup
+- For each specification, the null is imposed on its own dependent variable
+- All specifications are refitted on the same 1,000 bootstrap samples
+- Resampling can be parallelized with a `future::plan()`
+:::
+:::
+
+::: {.mva-take}
+The function `boot_null()` of the development version 1.0.1 has been removed.
+It produced *p*-values that were too small. Results obtained with it should be
+recomputed.
+:::
+
+## Joint statistical tests {background-color="#faf8f4"}
+
+::: {.mva-readout .mva-readout--cols}
+- For each bootstrapped sample we now have [K]{.mva-math} estimates, one for
+  each specification
+- Now we compute what percentage of the resampled specification curves
+  exhibits an overall test statistic that is at least as extreme as that
+  observed in the real data
+:::
+
+::: {.columns .mva-io}
+::: {.column width="54%"}
+```{r}
+#| label: infer-summary
+#| echo: true
+#| R.options: list(width = 70)
+summary(inference)
+```
+:::
+
+::: {.column width="46%"}
+```{r}
+#| include: false
+inf_tab <- summary(inference)
+med   <- inf_tab$estimate[1]
+share <- inf_tab$estimate[2]
+nsp   <- inf_tab$n_specs[1]
+fmt_p <- function(p) if (p < .001) "< .001" else paste("=", sub("^0", "", formatC(p, digits = 3, format = "f")))
+```
+
+::: {.mva-readout}
+::: {.incremental}
+- Test statistic 1: A median of `r formatC(med, digits = 2, format = "f")`
+  across all specifications is more extreme than would be expected if all
+  specifications had a true effect of zero: *p* `r fmt_p(inf_tab$p.value[1])`
+- Test statistic 2: The share of specifications that obtain a statistically
+  significant effect in the predicted direction is more extreme than would be
+  expected if all specifications had an effect of zero:
+  `r share` / `r nsp` (`r formatC(100 * share / nsp, digits = 1, format = "f")`%),
+  *p* `r fmt_p(inf_tab$p.value[2])`
+:::
+:::
+:::
+:::
+
+## Observed vs. under-the-null curve {background-color="#faf8f4"}
+
+::: {.columns .mva-io}
+::: {.column width="30%"}
+```{r}
+#| label: infer-plot
+#| echo: true
+#| fig-show: hide
+plot(inference)
+```
+
+::: {.mva-aside}
+The observed specification curve on top of the distribution of the resamples
+under-the-null (the 2.5%, 50% and 97.5% quantiles), to visually inspect the
+extremity of the observed results.
+:::
+:::
+
+::: {.column width="70%"}
+```{r}
+#| echo: false
+#| fig-width: 8.6
+#| fig-height: 4.6
+plot(inference)
+```
+:::
+:::
+
+## When is such a test appropriate? {background-color="#faf8f4"}
+
+- The tests assume that every specification is a valid and non-redundant
+  proxy for the same relationship
+- If the set also contains alternatives that are not equivalent, a
+  significant joint test says little about the effect of interest
+- `infer_curve()` imposes the null only for models that are linear in the
+  dependent variable (e.g., `lm`, `lmer`, gaussian `glm`), and stops otherwise
+- Rows are resampled independently, which ignores clustering in multilevel
+  data
+
+::: {.mva-take}
+Which specifications may be treated as equivalent is the topic of the second part of this session.
+:::
+
+::: {.notes}
+This slide is new. It prepares the distinction between type E, N and U
+decisions in the second part of this session and states the two technical limits of the function.
+:::
+
+## Reporting a specification curve analysis {background-color="#faf8f4"}
+
+::: {.mva-pair}
+::: {.mva-panel}
+::: {.mva-label}
+In the paper
+:::
+
+### The set, the curve, and what drives it
+
+- **The decisions**: a table of every choice, its options, and the argument
+  for including them
+- **The size of the set** (108 in our example), or the size of a random
+  draw and its seed
+- **The curve with its choice panel**, and where the originally planned
+  specification lies on it
+- **A summary**: median, range, share of positive and negative estimates,
+  also by the most consequential choice
+- **Inference tests** only if all options are equivalent (type E)
+:::
+
+::: {.mva-panel}
+::: {.mva-label}
+In the supplement or repository
+:::
+
+### Everything needed to check a single specification
+
+- **All estimates as a table**: `as_tibble(results)` holds one row per
+  specification, with estimate, interval, *p*-value and sample size
+- **The variance decomposition** and further plots
+- **Data and code**, with the version of R and of the packages
+- **For the inference test**: number of resamples and the seed
+:::
+:::
+
+::: {.mva-take}
+Report the whole set and never a selection from it: readers should be able to
+find the specification they care about.
+:::
+
+::: {.notes}
+This slide is new. There is no reporting standard yet; the list follows what
+Simonsohn et al. (2020) and Steegen et al. (2016) report in their own
+examples, and what a reader needs to reproduce a single estimate.
+:::
+
+## {.center .dark background-color="#291c37"}
+
+::: {.mva-label}
+Exercise
+:::
+
+::: {.mva-title}
+Thinking through\
+your own projects
+:::
+
+## Format {background-color="#faf8f4"}
+
+- Do you have a current project in which you took certain analytical
+  decisions?
+- Try to map out the decisional path that you took to arrive at the "results"
+- Consider decisional cross-roads on your paths, are there other alternative
+  analytical choices that you could have taken?
+- Try to identify a "universe" of possible, yet still justifiable choices that
+  would represent the basis for a potential specification curve analysis
+- Discuss your choice table with your neighbour
+
+## {.center .dark background-color="#291c37"}
+
+::: {.mva-title}
+Arbitrary\
+decisions
+:::
+
+## Current practices as cause for concern? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+- The central notion of these methods is that the alternatives included in the
+  multiverse are "arbitrary" or equally "reasonable"
+- Little guidance or consensus on how to evaluate arbitrariness
+- No consideration of the potential pitfalls of multiverse-style methods
+:::
+
+::: {.column width="50%"}
+::: {.mva-cite}
+::: {.mva-cite__journal}
+Advances in Methods and Practices in Psychological Science · 2021
+:::
+::: {.mva-cite__title}
+A Traveler's Guide to the Multiverse: Promises, Pitfalls, and a Framework for
+the Evaluation of Analytic Decisions
+:::
+::: {.mva-cite__authors}
+Marco Del Giudice and Steven W. Gangestad
+:::
+:::
+:::
+:::
+
+## Different types of choices/decisions {background-color="#faf8f4"}
+
+```{=html}
+<div class="mva-types">
+  <div class="mva-types__row">
+    <div class="mva-types__mark"><span class="mva-type mva-type--e">=</span><small>TYPE E</small></div>
+    <h3>Principled equivalence</h3>
+    <p>Evidence and conceptual considerations may indicate that alternative analyses are effectively equivalent</p>
+    <p class="eg"><b>Example</b>Alternative measures with comparable validity and reliability; arbitrary thresholds for outliers</p>
+  </div>
+  <div class="mva-types__row">
+    <div class="mva-types__mark"><span class="mva-type mva-type--n">&ne;</span><small>TYPE N</small></div>
+    <h3>Principled non-equivalence</h3>
+    <p>Available evidence or considerations support the conclusion that alternative specifications are not equivalent, and some are objectively more justified</p>
+    <p class="eg"><b>Example</b>Theoretically plausible subsets; different types of measures; inclusion of theoretically plausible control variables</p>
+  </div>
+  <div class="mva-types__row">
+    <div class="mva-types__mark"><span class="mva-type mva-type--u">?</span><small>TYPE U</small></div>
+    <h3>Uncertainty</h3>
+    <p>There are no compelling reasons to expect equivalence or non-equivalence</p>
+    <p class="eg"><b>Example</b>Any of the above, when available evidence does not suggest that one is better than the other or equivalent</p>
+  </div>
+</div>
+```
+
+::: {.mva-ref}
+Del Giudice, M., & Gangestad, S. W. (2021). A traveler's guide to the
+multiverse: Promises, pitfalls, and a framework for the evaluation of analytic
+decisions. *Advances in Methods and Practices in Psychological Science, 4*(1).
+:::
+
+## How would you classify these? {background-color="#faf8f4"}
+
+The decisions from our example with `specr`. Which type is each of them:
+equivalent, not equivalent, or uncertain?
+
+```{=html}
+<div class="mva-decide">
+  <div class="mva-decide__card">
+    <div class="mva-label"><code>x</code></div><h3>Independent variable</h3>
+    <div class="mva-decide__opts"><span>SNS use</span><span>TV use</span><span>internet use</span></div>
+    <div class="mva-decide__marks"><span class="mva-type mva-type--open">=</span><span class="mva-type mva-type--open">&ne;</span><span class="mva-type mva-type--open">?</span></div>
+  </div>
+  <div class="mva-decide__card">
+    <div class="mva-label"><code>y</code></div><h3>Dependent variable</h3>
+    <div class="mva-decide__opts"><span>depression</span><span>life satisfaction (reversed)</span><span>self-esteem (reversed)</span></div>
+    <div class="mva-decide__marks"><span class="mva-type mva-type--open">=</span><span class="mva-type mva-type--open">&ne;</span><span class="mva-type mva-type--open">?</span></div>
+  </div>
+  <div class="mva-decide__card">
+    <div class="mva-label"><code>controls</code></div><h3>Control variables</h3>
+    <div class="mva-decide__opts"><span>none</span><span>satisfaction with friends</span><span>age</span><span>both</span></div>
+    <div class="mva-decide__marks"><span class="mva-type mva-type--open">=</span><span class="mva-type mva-type--open">&ne;</span><span class="mva-type mva-type--open">?</span></div>
+  </div>
+  <div class="mva-decide__card">
+    <div class="mva-label"><code>subsets</code></div><h3>Subset</h3>
+    <div class="mva-decide__opts"><span>all</span><span>only female</span><span>only male</span></div>
+    <div class="mva-decide__marks"><span class="mva-type mva-type--open">=</span><span class="mva-type mva-type--open">&ne;</span><span class="mva-type mva-type--open">?</span></div>
+  </div>
+</div>
+```
+
+::: {.notes}
+This slide is new. It applies the typology to the specifications that we set
+up earlier in this session before the two alternatives on the next slide. There is no
+single correct answer; the point is that the classification needs an argument
+for every decision. The cards list the options exactly as they were passed to
+setup().
+:::
+
+## What choices are "ok" to include? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.mva-label}
+Alternative 1
+:::
+
+**Obtaining robust estimates of the effect of interest**
+
+- Understanding how arbitrary choices affect the results
+- Confirmatory in nature
+- Only type [=]{.mva-type .mva-type--e} E decisions can be included
+- Inference tests can be done (step 3)
+:::
+
+::: {.column width="50%"}
+::: {.mva-label}
+Alternative 2
+:::
+
+**Exposing the impact of hidden degrees of freedom**
+
+- Understanding how different conceptual and analytical choices affect the
+  results
+- Exploratory in nature
+- All types of decisions, but particularly type [?]{.mva-type .mva-type--u} U
+  decisions may be included
+- No inference tests, but descriptive analyses of differences
+:::
+:::
+
+## Alternative 1 vs. 2 (Masur & Ranzini, 2025) {background-color="#faf8f4"}
+
+![](img/masur-ranzini-curves.png){fig-alt="Two specification curves with their choice panels and variance decompositions. In panel A, which includes perceived privacy risks as one of three independent variables, the estimates range from about minus 0.7 to plus 0.5 and the choice of the independent variable explains about 70 percent of the variance. In panel B, which only includes the two measures of privacy concerns, almost all estimates are positive." height="436px"}
+
+::: {.mva-ref}
+Masur, P. K., & Ranzini, G. (2025). Privacy calculus, privacy paradox, and
+context collapse: A replication of three key studies in communication privacy
+research. *Journal of Communication*. https://doi.org/10.1093/joc/jqaf007
+:::
+
+::: {.notes}
+Panel A treats privacy risks and privacy concerns as interchangeable
+independent variables. Panel B keeps only the two measures of privacy
+concerns. The variance decomposition below each curve shows what drives the
+differences between the specifications.
+:::
+
+## {.center .dark background-color="#291c37"}
+
+::: {.mva-label}
+R
+:::
+
+::: {.mva-title}
+Exercise II
+:::
+
+::: {.mva-lede}
+Multiverse analysis with `specr`
+:::

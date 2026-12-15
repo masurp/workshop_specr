@@ -1,0 +1,908 @@
+---
+pagetitle: "Session 1 · A garden of forking paths"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#291c37"}
+
+```{=html}
+<span class="mva-era" data-era="1" hidden></span>
+```
+
+::: {.mva-label}
+Session 1 · Multiverse Analysis in R
+:::
+
+::: {.mva-title}
+A garden of\
+forking paths
+:::
+
+```{=html}
+<div class="mva-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Multiverse Analysis in R · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+source(here::here("R", "theme-mva.R"))
+knitr::opts_chunk$set(dev.args = list(bg = "transparent"))
+theme_set(theme_mva(base_size = 13))
+
+# The simulated study of this session: social media use and mental health,
+# n = 500, with a curvilinear relationship built in.
+set.seed(42)
+x <- rnorm(500, 3, 1)
+y <- 4 + 1.8 * x + -0.4 * x^2 + rnorm(500, 0, 2)
+```
+
+## {.mva-bleed .dark background-color="#0d0a14"}
+
+```{=html}
+<div class="mva-figfill mva-figfill--bleed">
+  <iframe data-src="../explainers/orion/index.html?to=1"
+          title="A night sky with the stars of Orion; on a click, lines join the stars into the constellation of the hunter"
+          style="background:transparent"></iframe>
+</div>
+```
+
+::: {.mva-ref}
+Opening after McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and
+Stan* (2nd ed., Chapter 17: Horoscopes). CRC Press.
+:::
+
+::: {.notes}
+Two steps. First only the stars: what do you see? Then the lines that turn
+the stars into Orion, the hunter. The stars are data; the figure is something
+we bring to them.
+:::
+
+## Horoscopes {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="58%"}
+Fortune-telling framework:
+
+- Practice of predicting information about a person's life
+- From vague facts, provide vague advice
+- Must be applicable to any case
+- Exaggerated importance of advice
+:::
+
+::: {.column width="42%"}
+```{=html}
+<div class="mva-figcol">
+  <iframe data-src="../explainers/orion/index.html?to=1#1"
+          title="The constellation of Orion drawn through its stars"
+          style="background:transparent; aspect-ratio: 4 / 3; border-radius: 9px"></iframe>
+</div>
+```
+:::
+:::
+
+::: {.mva-ref}
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and
+Stan* (2nd ed., Chapter 17: Horoscopes). CRC Press.
+:::
+
+## Tasseomancy {background-color="#faf8f4"}
+
+{{< include _fig/tea-defs.html >}}
+
+::: {.columns}
+::: {.column width="38%"}
+A divination or fortune-telling method that interprets patterns in tea leaves,
+coffee grounds, or wine sediments.
+
+- The reader looks for a shape in the sediment
+- A chart then says what the shape means
+- The chart always has an answer
+:::
+
+::: {.column width="62%"}
+::: {.mva-reading}
+{{< include _fig/tea-cup.html >}}
+
+```{=html}
+<div class="mva-chart mva-chart--tiles">
+  <div class="mva-chart__row"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tea-snake"/></svg><div><b>snake</b><span>enmity or falsehood</span></div></div>
+  <div class="mva-chart__row"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tea-spade"/></svg><div><b>spade</b><span>good fortune through industry</span></div></div>
+  <div class="mva-chart__row"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tea-mountain"/></svg><div><b>mountain</b><span>journey of hindrance</span></div></div>
+  <div class="mva-chart__row"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tea-house"/></svg><div><b>house</b><span>change, success</span></div></div>
+  <div class="mva-chart__row"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tea-anchor"/></svg><div><b>anchor</b><span>prosperity in business, stable romantic relation</span></div></div>
+  <div class="mva-chart__row"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tea-axe"/></svg><div><b>axe</b><span>power to overcome difficulties</span></div></div>
+</div>
+```
+:::
+:::
+:::
+
+::: {.mva-ref}
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and
+Stan* (2nd ed., Chapter 17: Horoscopes). CRC Press.
+:::
+
+::: {.notes}
+The cup on the slide: what do you see in the leaves? Most people find the
+anchor once they have read the chart. The chart tells the reader what to look
+for, and then what it means.
+:::
+
+## Fortune-telling and statistics {background-color="#faf8f4"}
+
+::: {.mva-pair}
+::: {.mva-panel}
+::: {.mva-label}
+A chart for tea leaves
+:::
+
+```{=html}
+<div class="mva-chart">
+  <div class="mva-chart__row"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tea-snake"/></svg><b>a snake</b><i>&rarr;</i><span>enmity or falsehood</span></div>
+  <div class="mva-chart__row"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tea-house"/></svg><b>a house</b><i>&rarr;</i><span>change, success</span></div>
+  <div class="mva-chart__row"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tea-anchor"/></svg><b>an anchor</b><i>&rarr;</i><span>prosperity in business</span></div>
+  <div class="mva-chart__row"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tea-axe"/></svg><b>an axe</b><i>&rarr;</i><span>power to overcome difficulties</span></div>
+</div>
+```
+:::
+
+::: {.mva-panel}
+::: {.mva-label}
+A chart for choosing a statistical test
+:::
+
+{{< include _fig/test-flowchart.html >}}
+:::
+:::
+
+::: {.mva-take}
+Both charts turn a few vague facts into an answer, and both always have one.
+:::
+
+::: {.mva-ref}
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and
+Stan* (2nd ed., Chapter 17: Horoscopes). CRC Press.
+:::
+
+::: {.notes}
+The original slide showed a tea-leaf symbol chart next to a flowchart for
+choosing a statistical test. The point is the same: both are lookup tables
+that lead from a few surface features of the case to a conclusion. The path
+"continuous, true independent variable, regression" is the one taken on the
+next slide.
+:::
+
+## Social media and mental health {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+- Sampling 500 participants from a commercial online panel
+- Measuring social media use and mental health with (questionable)
+  self-report measures
+- Simple decision path:
+  - Type of data? Continuous!
+  - Do you have a true independent variable? Yes!
+- My choice: A (somewhat arbitrary) statistical model such as linear
+  regression
+- My conclusion: Social media use is negatively related to mental health
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 4.2
+ggplot(NULL, aes(x, y)) +
+  geom_point(alpha = .35, size = 1, colour = "#5a5a52") +
+  geom_smooth(method = "lm", colour = mva_accent(), fill = mva_accent(), alpha = .15) +
+  labs(x = "social media use", y = "mental health")
+```
+:::
+:::
+
+## Social media and mental health {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+- Sampling 500 participants from a commercial online panel
+- Measuring social media use and mental health with (questionable)
+  self-report measures
+- Simple decision path:
+  - Type of data? Continuous!
+  - Do you have a true independent variable? Yes!
+- My second guess: A (somewhat arbitrary) statistical model such as
+  **curvilinear** regression
+- My conclusion: Low doses of social media are beneficial, but high doses are
+  detrimental!
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 4.2
+ggplot(NULL, aes(x, y)) +
+  geom_point(alpha = .35, size = 1, colour = "#5a5a52") +
+  geom_smooth(method = "lm", colour = mva_accent(), fill = mva_accent(), alpha = .15) +
+  geom_smooth(method = "loess", colour = "#bb731b", fill = "#bb731b", alpha = .15,
+              linetype = "dashed") +
+  labs(x = "social media use", y = "mental health")
+```
+:::
+:::
+
+::: {.notes}
+Same data, same researcher, one different choice. Both conclusions would pass
+as a finding. The data are simulated with a curvilinear relationship, so the
+second model is closer to the truth here, but nothing in the decision path
+told us so.
+:::
+
+## Statistical stargazing {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+- Statistical procedures only acquire meaning from scientific models
+- You cannot offload a subjective responsibility to an objective procedure
+- Often easier to defend an objective statistical procedure than a
+  subjective choice that gives "meaning" to the procedure
+:::
+
+::: {.column width="50%"}
+```{=html}
+<div class="mva-figcol">
+  <iframe data-src="../explainers/orion/index.html?to=2#2"
+          title="The same night sky; three bright stars carry significance labels: one star p below .05, two stars p below .01, three stars p below .001"
+          style="background:transparent; aspect-ratio: 4 / 3; border-radius: 9px"></iframe>
+</div>
+```
+:::
+:::
+
+::: {.mva-ref}
+Opening taken and adapted from McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and
+Stan* (2nd ed., Chapter 17: Horoscopes). CRC Press. See also his lecture *Statistical
+Rethinking 2023: Horoscopes* \[Video\]. YouTube.
+:::
+
+## {.center .dark background-color="#291c37"}
+
+::: {.mva-label}
+A word of caution before we start
+:::
+
+::: {.mva-statement}
+We should exercise caution in using seemingly complex statistical procedures,
+specifically those that claim to analyze a **"multiverse"**!
+:::
+
+## So who am I? {background-color="#faf8f4"}
+
+::: {.mva-who}
+```{=html}
+<figure class="mva-who__photo">
+  <img src="img/philipp-masur.jpg" alt="Portrait of Philipp K. Masur">
+  <div class="mva-who__name">Dr. Philipp K. Masur</div>
+  <p class="mva-who__role">Associate Professor<br>Vrije Universiteit Amsterdam</p>
+</figure>
+```
+
+::: {}
+::: {.mva-label}
+Research
+:::
+
+- Studied Communication Science, Philosophy, and Economics
+- Online Privacy
+- Social Influence and Contagion
+- Media Literacy
+:::
+
+::: {}
+::: {.mva-label}
+Methods
+:::
+
+- Test Theory and Scale Development
+- Bayesian Estimation
+- Flexibility in Data Analysis
+- Computational Methods and Machine Learning
+- Developer of the R package `specr`
+:::
+:::
+
+## Content {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.mva-label}
+Day 1
+:::
+
+::: {.mva-smalltable}
+| | Topic |
+|---|---|
+| Session 1 | Statistical Fortune-Telling and A Garden of Forking Paths |
+| R | Exercise I: Basic Mechanisms of Multiverse Analysis |
+| Session 2 | Into the Multiverse and Arbitrary Decisions |
+:::
+:::
+
+::: {.column width="50%"}
+::: {.mva-label}
+Day 2
+:::
+
+::: {.mva-smalltable}
+| | Topic |
+|---|---|
+| R | Exercise II: Multiverse Analysis with `specr` |
+| Session 3 | A Mass of Poorly Justified Alternatives |
+| R | Exercise III: Advanced Specifications |
+:::
+:::
+:::
+
+## About this workshop {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.mva-label}
+Slides and material
+:::
+
+- You can find everything on this website:
+  [masurp.github.io/workshop_specr](https://masurp.github.io/workshop_specr/)
+- The page will stay online beyond the workshop and will potentially be
+  updated in the future
+- The documentation of `specr`, with all functions and tutorials:
+  [masurp.github.io/specr](https://masurp.github.io/specr/)
+:::
+
+::: {.column width="50%"}
+::: {.mva-label}
+Formalia
+:::
+
+- A mix of theoretical concepts and ideas and practical sessions in R
+- Do ask questions at any time!
+- Let's make this more a discussion than a "me-telling-you-about-stuff"
+  situation
+:::
+:::
+
+## {.center .dark background-color="#291c37"}
+
+::: {.mva-title}
+A garden of\
+forking paths
+:::
+
+## {.center .dark background-color="#291c37"}
+
+::: {.mva-quote}
+"I thought of a labyrinth of labyrinths, of one sinuous spreading labyrinth
+that would encompass the past and the future... I felt myself to be, for an
+unknown period of time, an abstract perceiver of the world."
+:::
+
+::: {.mva-ref}
+Borges, J. L. (1941). *El jardín de senderos que se bifurcan* \[The garden of
+forking paths\].
+:::
+
+## Evolutionary garden of forking paths {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 4.4
+#| fig-alt: "A branching tree that starts from one root at the bottom and splits again and again into several hundred tips. One single path from the root to one tip is highlighted."
+# A schematic tree of life: every lineage splits again and again. One path
+# from the root to a single tip is highlighted. Drawn after the idea of
+# Eisenberg (2018), not a reproduction of that figure.
+set.seed(2018)
+grow <- function(x, y, angle, depth, id = "1") {
+  if (depth == 0) return(NULL)
+  len <- 1 * 0.86^(7 - depth)
+  n_kids <- if (depth > 5) 2 else sample(1:3, 1, prob = c(.2, .6, .2))
+  spread <- 62 * 0.80^(7 - depth)
+  kids <- map_dfr(seq_len(n_kids), function(k) {
+    a  <- angle + (k - (n_kids + 1) / 2) * spread / max(n_kids - 1, 1) + rnorm(1, 0, 5)
+    xe <- x + len * sin(a * pi / 180)
+    ye <- y + len * cos(a * pi / 180)
+    kid <- paste0(id, k)
+    bind_rows(tibble(x = x, y = y, xend = xe, yend = ye, id = kid, depth = depth),
+              grow(xe, ye, a, depth - 1, kid))
+  })
+  kids
+}
+tree <- grow(0, 0, 0, 7)
+tip  <- tree |> filter(depth == 1) |> slice_max(xend, n = 60) |> slice_min(xend, n = 1) |> pull(id)
+tree <- tree |> mutate(ours = str_starts(tip, fixed(id)))
+
+ggplot(tree, aes(x, y, xend = xend, yend = yend)) +
+  geom_segment(data = ~ filter(.x, !ours), colour = "#b9b4c4",
+               linewidth = .35, lineend = "round") +
+  geom_segment(data = ~ filter(.x, ours), colour = mva_accent(),
+               linewidth = 1.1, lineend = "round") +
+  geom_point(data = ~ filter(.x, ours, depth == 1), aes(xend, yend),
+             colour = mva_accent(), size = 2.6) +
+  coord_equal(clip = "off") +
+  theme_void()
+```
+
+::: {.mva-ref}
+Schematic drawn after Eisenberg, L. (2018). *The tree of life*.
+evogeneao.com
+:::
+
+::: {.notes}
+The original slide showed Eisenberg's tree of life. Every species alive today
+sits at the end of one particular sequence of splits. Looking back from the
+tip, the path looks inevitable; looking forward from the root, it is one of
+very many.
+:::
+
+## Statistical garden of forking paths {.mva-bleed background-color="#faf8f4"}
+
+```{=html}
+<div class="mva-figfill mva-figfill--bleed">
+  <iframe data-src="../explainers/forking-paths/index.html?to=5"
+          title="A decision tree that grows step by step: one analysis path from data to result, then the alternative choices at every decision, until the full set of possible paths and their different results is visible"
+          style="background:transparent"></iframe>
+</div>
+```
+
+::: {.notes}
+Click through inside the figure. One path from data to result first, then the
+alternatives at each decision, until the whole garden is visible. The last
+step shows that the paths do not end at the same result.
+:::
+
+## Many analysts, different conclusions {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.mva-cite}
+::: {.mva-cite__journal}
+Advances in Methods and Practices in Psychological Science · 2018
+:::
+::: {.mva-cite__title}
+Many Analysts, One Data Set: Making Transparent How Variations in Analytic
+Choices Affect Results
+:::
+::: {.mva-cite__authors}
+Raphael Silberzahn, Eric L. Uhlmann, Daniel P. Martin, ... and Brian A. Nosek
+:::
+:::
+:::
+
+::: {.column width="50%"}
+- 29 teams with 61 analysts
+- One data set, one research question:
+  - Are soccer referees more likely to give red cards to dark-skin-toned
+    players than to light-skin-toned players?
+- Every team chose its own analytic approach
+:::
+:::
+
+## Many analysts, different conclusions {background-color="#faf8f4"}
+
+- Creativity in science often linked to hypothesis generation and research
+  design development.
+- Data analysis is sometimes perceived as a mechanical, unimaginative process.
+- Analytic strategies are influenced by theory, assumptions, and subjective
+  choice points.
+- Multiple reasonable (and unreasonable) data evaluation approaches exist.
+
+::: {.mva-ref}
+Silberzahn et al. (2018)
+:::
+
+## Many analysts, different conclusions {background-color="#faf8f4"}
+
+- Researchers may default to familiar methods rather than rationale-based
+  strategies.
+- Peer reviewers rarely engage directly with the data, often accepting
+  analytic strategies at face value.
+- Reanalyses and critiques of analytic strategies are rare, partly due to
+  limited data sharing.
+- Scientific results may hinge on subjective decisions, leading to potential
+  uncertainty.
+
+::: {.mva-ref}
+Silberzahn et al. (2018)
+:::
+
+## Results {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 4.4
+#| fig-alt: "Point estimates with 95% confidence intervals for 25 analysis teams, ordered by size. The estimates range from 0.89 to 2.93. Most intervals lie above 1, several include 1."
+silber <- read_csv(here::here("data", "silberzahn-effects.csv"), show_col_types = FALSE) |>
+  rename(team = Team, units = `Effect size units`, est = Estimate, lo = Low, hi = Hi) |>
+  filter(units %in% c("OR", "IRR")) |>
+  mutate(sig  = if_else(lo > 1, "interval excludes 1", "interval includes 1"),
+         rank = rank(est, ties.method = "first"),
+         hi_c = pmin(hi, 3.4), lo_c = pmax(lo, 0.45))
+
+ggplot(silber, aes(rank, est, colour = sig)) +
+  geom_hline(yintercept = 1, colour = "#5a5a52", linewidth = .4) +
+  geom_linerange(aes(ymin = lo_c, ymax = hi_c), linewidth = .7) +
+  geom_point(size = 2.4) +
+  geom_text(data = ~ filter(.x, hi > 3.4 | lo < 0.45),
+            aes(y = 3.4, label = "interval 0.11 to 78.66"), hjust = 1.08, vjust = 2.4,
+            size = 3.4, colour = "#5a5a52", family = "IBM Plex Sans") +
+  scale_y_log10(breaks = c(.5, .75, 1, 1.5, 2, 3)) +
+  scale_colour_manual(values = c("interval excludes 1" = mva_accent(),
+                                 "interval includes 1" = "#9a9a90"), name = NULL) +
+  labs(x = "Analysis teams, ordered by estimate",
+       y = "Odds ratio or incidence rate ratio (log scale)") +
+  theme(axis.text.x = element_blank(), panel.grid.major.x = element_blank(),
+        legend.position = "top", legend.justification = "left")
+```
+
+::: {.mva-ref}
+Drawn from the open data of Silberzahn et al. (2018), osf.io/gvm2z. Shown are
+the 25 teams that reported a ratio; four teams reported other effect size
+units.
+:::
+
+::: {.notes}
+Same data, same question. In the paper, 20 of the 29 teams (69%) found a
+statistically significant positive effect and 9 did not. Reported effects
+ranged from 0.89 to 2.93 in odds-ratio units.
+:::
+
+## Silberzahn et al.: Conclusion {background-color="#faf8f4"}
+
+- Research outcomes are influenced by subjective but justifiable analytic
+  decisions, adding uncertainty beyond statistical power or questionable
+  practices.
+- Subjectivity in research is inevitable but does not disconnect findings from
+  reality; it highlights the role of decision-making.
+- Transparency in data, methods, and processes allows the scientific community
+  to scrutinize, question, and test research decisions.
+
+## Undisclosed flexibility {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.mva-cite}
+::: {.mva-cite__journal}
+Psychological Science · 2011
+:::
+::: {.mva-cite__title}
+False-Positive Psychology: Undisclosed Flexibility in Data Collection and
+Analysis Allows Presenting Anything as Significant
+:::
+::: {.mva-cite__authors}
+Joseph P. Simmons, Leif D. Nelson, and Uri Simonsohn
+:::
+:::
+:::
+
+::: {.column width="50%"}
+> "Despite the nominal endorsement of a maximum false-positive rate of 5%
+> (...) current standards for disclosing details of data collection and
+> analyses make false positives vastly more likely. In fact, it is
+> unacceptably easy to publish 'statistically significant' evidence consistent
+> with any hypothesis."
+:::
+:::
+
+## Method {background-color="#faf8f4"}
+
+- Computer simulations were used to estimate how researcher degrees of freedom
+  influence false-positive rates.
+- Four common degrees of freedom were analyzed: flexibility in dependent
+  variables, sample size, covariates, and reporting subsets of conditions.
+- Simulations involved generating random samples and testing multiple analyses
+  to observe how often p-values fell below significance levels.
+- Across 15,000 simulations, the probability of false positives was
+  systematically quantified under various scenarios.
+
+## Simulation-based findings {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="66%"}
+::: {.mva-smalltable}
+| Researcher degrees of freedom | *p* < .1 | *p* < .05 | *p* < .01 |
+|------------------------------------------------|--------:|--------:|--------:|
+| A: two dependent variables (*r* = .50) | 17.8% | 9.5% | 2.2% |
+| B: adding 10 more observations per cell | 14.5% | 7.7% | 1.6% |
+| C: controlling for gender or its interaction with treatment | 21.6% | 11.7% | 2.7% |
+| D: dropping (or not dropping) one of three conditions | 23.2% | 12.6% | 2.8% |
+| Combining A and B | 26.0% | 14.4% | 3.3% |
+| Combining A, B, and C | 50.9% | 30.9% | 8.4% |
+| Combining A, B, C, and D | 81.5% | 60.7% | 21.5% |
+:::
+:::
+
+::: {.column width="34%"}
+> As high as these estimates are, they may actually be conservative. We did
+> not consider many other degrees of freedom that researchers commonly use...
+> (p. 1361)
+:::
+:::
+
+::: {.mva-ref}
+Likelihood of obtaining a false-positive result (Simmons et al., 2011, Table 1).
+:::
+
+## Run the simulation yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="mva-figfill">
+  <iframe data-src="../explainers/false-positives/index.html"
+          title="A simulation of studies without any true effect. Switching on the researcher degrees of freedom A to D raises the share of studies with a significant result above the nominal 5%"
+          style="background:transparent"></iframe>
+</div>
+```
+
+::: {.notes}
+This slide is new. The tool repeats the simulation of Simmons et al. in the
+browser: there is no true effect, and each switch adds one degree of freedom.
+Start with all switches off (about 5%), then add them one by one.
+:::
+
+## Forking paths without p-hacking {background-color="#faf8f4"}
+
+::: {.mva-pair}
+::: {.mva-panel}
+::: {.mva-label}
+p-hacking
+:::
+
+### Many analyses are run, one is reported
+
+- The researcher tries several analyses on the same data
+- The one that "works" goes into the paper
+- The researcher knows that the other analyses exist
+- This is what Simmons et al. (2011) simulated
+:::
+
+::: {.mva-panel}
+::: {.mva-label}
+The garden of forking paths
+:::
+
+### One analysis is run, but it was chosen after seeing the data
+
+- Only a single analysis is ever computed
+- Each decision looks sensible given how the data turned out
+- With different data, a different and equally sensible analysis would have
+  been chosen
+- The researcher sees no fishing, because there was none
+:::
+:::
+
+::: {.mva-take}
+The problem is not dishonesty: the analysis depends on the data, so the
+*p*-value no longer means what it claims.
+:::
+
+::: {.mva-ref}
+Gelman, A., & Loken, E. (2014). The statistical crisis in science. *American
+Scientist, 102*(6), 460–465.
+:::
+
+::: {.notes}
+This slide is new. Gelman and Loken separate the two cases. An example in the
+terms of this workshop (ours, not theirs): the hypothesis is "social media use
+is related to lower well-being". If the relationship shows up for girls only,
+it fits a story about social comparison. If it shows up for boys only, it
+fits a story about displacement. Either result would have been reported as
+support, from one analysis each. The multiple comparisons lie in the analyses
+that would have been run, and that makes them invisible to the researcher.
+:::
+
+## What can we do? {background-color="#faf8f4"}
+
+::: {.mva-pair}
+::: {.mva-panel}
+::: {.mva-label}
+Solution 1
+:::
+
+::: {.mva-panel__fig}
+{{< include _fig/solution-one.html >}}
+:::
+
+### Choosing one analytical pathway beforehand
+
+- Classic falsification paradigm (Popper)
+- Strictly speaking, requires **preregistration**
+- Requires strong justification (maybe not always possible?)
+:::
+
+::: {.mva-panel}
+::: {.mva-label}
+Solution 2
+:::
+
+::: {.mva-panel__fig}
+{{< include _fig/solution-all.html >}}
+:::
+
+### Examine all possible analytical pathways
+
+- **Specification curve** (SCA) or **multiverse analysis** (MA)
+- Investigating all (theoretically plausible) models
+- Requires justification for inclusions of choices/models
+:::
+:::
+
+::: {.notes}
+Left: one path through the garden is fixed before the data are seen, and it
+leads to one result. Right: every path is taken, and the results are shown
+next to each other, sorted by size.
+:::
+
+## What a preregistration does, and what it does not {background-color="#faf8f4"}
+
+::: {.mva-pair}
+::: {.mva-panel}
+::: {.mva-label}
+What it secures
+:::
+
+### The path is chosen before the data are seen
+
+- The analysis can no longer depend on how the data turned out
+- The test keeps its nominal error rate
+- Confirmatory and exploratory results can be told apart
+  (Nosek et al., 2018)
+:::
+
+::: {.mva-panel}
+::: {.mva-label}
+What it leaves open
+:::
+
+### Whether the chosen path was a good one
+
+- One path is fixed. What the other defensible paths would have shown stays
+  unknown
+- A poorly justified analysis stays poorly justified when it is preregistered
+  (Szollosi et al., 2020)
+- It needs a theory that is specific enough to single out one path
+- 100 published claims, reanalysed by independent analysts: only 34% of the
+  reanalyses came close to the original estimate (Aczel et al., 2026)
+:::
+:::
+
+::: {.mva-take}
+The two solutions answer different questions. A set of defensible paths can
+itself be preregistered.
+:::
+
+::: {.mva-ref}
+Nosek et al. (2018), *PNAS, 115*(11), 2600–2606. Szollosi et al. (2020),
+*Trends in Cognitive Sciences, 24*(2), 94–95. Aczel et al. (2026), *Nature*.
+https://doi.org/10.1038/s41586-025-09844-9
+:::
+
+::: {.notes}
+This slide is new. It is the critical counterpart to Solution 1.
+Preregistration protects one test against data-dependent choices. It does not
+tell us how much the result depends on the path that was fixed. In Aczel et
+al. (the Multi100 project), 34% of the reanalyses fell within plus or minus
+0.05 Cohen's d of the original estimate, and 74% reached the same conclusion
+as the original. Solution 2 addresses this second question, and the two can be
+combined: the decisions and their options are written down before the data
+are seen.
+:::
+
+## A prominent paper {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="47%"}
+::: {.mva-cite}
+::: {.mva-cite__journal}
+Nature Human Behaviour · 2019
+:::
+::: {.mva-cite__title}
+The association between adolescent well-being and digital technology use
+:::
+::: {.mva-cite__authors}
+Amy Orben and Andrew K. Przybylski
+:::
+:::
+
+::: {.mva-readout}
+- Three large-scale social data sets (YRBS, MTF, MCS), total *n* = 355,358
+- Every defensible way of relating technology use to well-being is estimated,
+  sorted by size and shown as one curve
+:::
+:::
+
+::: {.column width="53%"}
+```{=html}
+<figure class="mva-excerpt" style="--excerpt-h: 372px">
+  <img src="img/orben-2019-curve.png" alt="Specification curve from Orben and Przybylski (2019) for the MTF data: about 41,000 regression coefficients sorted by size, from about minus 0.07 to plus 0.05, most of them slightly negative. Below the curve, a panel marks which measures of technology use, which well-being items and whether control variables entered each specification.">
+  <figcaption>The specification curve for the MTF data, about 41,000 specifications</figcaption>
+</figure>
+```
+:::
+:::
+
+::: {.mva-ref}
+Orben, A., & Przybylski, A. K. (2019). The association between adolescent
+well-being and digital technology use. *Nature Human Behaviour, 3*(2),
+173–182.
+:::
+
+## Type of analytical decisions {background-color="#faf8f4"}
+
+::: {.mva-smalltable}
+| Decision | YRBS | MTF | MCS |
+|---|---|---|---|
+| Operationalizing adolescent well-being | Mean of any possible combination of five items concerning mental health and suicidal ideation | Mean of any possible combination of 13 items concerning depression, happiness and self-esteem | Mean of any possible combination of 24 questions concerning well-being, self-esteem and feelings (cohort members), or of 25 questions from the Strengths and Difficulties Questionnaire (caregivers) |
+| Operationalizing technology use | Two questions concerning electronic device use and TV use, or the mean of these questions | Eleven technology use measures concerning the Internet, electronic games, mobile phone use, social media use and computer use, or the mean of these questions | Five questions concerning TV use, electronic games, social media use, owning a computer and using the Internet at home, or the mean of these questions |
+| Which co-variates to include | Either include co-variates or not | Either include co-variates or not | Either include co-variates or not |
+| Other specifications | Either take mean of dichotomous well-being measures, or code all cohort members who answered 'yes' to one or more as 1 and all others as 0 | | Use well-being measures declared by cohort members or those declared by their caregivers |
+:::
+
+::: {.mva-ref}
+Table 1 in Orben & Przybylski (2019), slightly shortened.
+:::
+
+## Results {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="60%"}
+- Association between digital technology use and adolescent well-being is
+  negative but small
+- Technology use explains at most 0.4% of the variation in well-being.
+- Findings suggest that these effects are too small to warrant policy change
+- How important was the method, specification curve analysis, for this
+  finding?
+:::
+
+::: {.column width="40%"}
+```{=html}
+<figure class="mva-excerpt" style="--excerpt-h: 452px">
+  <img src="img/orben-2019-table2.png" alt="Table 2 of Orben and Przybylski (2019): median standardized regression coefficient, median partial eta squared, median n and standard error of the specification curve analyses. Complete analysis: YRBS minus 0.035, MTF minus 0.005, MCS minus 0.032. Below each, the medians for single technology use variables and for specifications with and without control variables, ranging from minus 0.071 to plus 0.013.">
+</figure>
+```
+:::
+:::
+
+::: {.mva-ref}
+Table 2 in Orben, A., & Przybylski, A. K. (2019). The association between
+adolescent well-being and digital technology use. *Nature Human Behaviour,
+3*(2), 173–182.
+:::
+
+::: {.notes}
+Read the table from the "Complete SCA" rows: the median standardized
+coefficient is -0.035 (YRBS), -0.005 (MTF) and -0.032 (MCS). Then the rows
+below: the median depends on which technology use variable enters and on
+whether control variables are included. In MCS it runs from -0.070 (use of
+home internet) to +0.013 (weekday electronic games).
+:::
+
+## {.center .dark background-color="#291c37"}
+
+::: {.mva-label}
+R
+:::
+
+::: {.mva-title}
+Exercise I
+:::
+
+::: {.mva-lede}
+Basic mechanisms of multiverse analysis
+:::

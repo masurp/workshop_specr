@@ -1,0 +1,90 @@
+# =============================================================================
+# The timetable of the workshop, and its only source.
+#
+# The Programme page renders itself from this file ({{< programme >}} in
+# _extensions/mva/components.lua). The default below is the two half-days the
+# workshop was designed for. To run it in another format, change the times and
+# durations here; no page needs to be edited.
+#
+#   kind      session | exercise | discussion | break
+#   time      clock time, optional. Delete the line and only the duration shows.
+#   href      the page a row links to, relative to the site root.
+#   accent    a colour token: era-1 ... era-5, primary, play.
+#
+# ONE RULE: no double hyphens in any value. Pandoc reads these strings as
+# markdown and would turn them into a dash.
+# =============================================================================
+
+workshop:
+  name: "Multiverse Analysis in R"
+  format: "Two half-days, about nine hours in total"
+
+days:
+
+  - label: "Day 1 · afternoon"
+    span: "5 hours"
+    accent: era-1
+    note: >
+      The first afternoon builds the problem and introduces the method. We
+      start with the question of what a statistical procedure can and cannot
+      decide for us, turn to the garden of forking paths and the evidence that
+      analytical choices change results, and program a first specification
+      curve by hand. We then introduce specification curve analysis formally,
+      run it with specr, and ask which decisions are arbitrary enough to
+      belong in a multiverse.
+    blocks:
+      - kind: session
+        label: "Session 1"
+        title: "A garden of forking paths"
+        time: "13:00 to 15:00"
+        duration: "120 min"
+        href: "sessions/session-01.html"
+      - kind: break
+        title: "Break"
+        time: "15:00 to 15:30"
+        duration: "30 min"
+      - kind: exercise
+        label: "Exercise I"
+        title: "Basic mechanisms of multiverse analysis"
+        time: "15:30 to 16:30"
+        duration: "60 min"
+        href: "exercises/exercise-01.html"
+      - kind: session
+        label: "Session 2"
+        title: "Into the multiverse"
+        time: "16:30 to 18:00"
+        duration: "90 min"
+        href: "sessions/session-02.html"
+        note: "Includes a discussion round on your own projects"
+
+  - label: "Day 2 · morning"
+    span: "4 hours"
+    accent: era-5
+    note: >
+      The second morning is hands-on. We run a complete analysis with specr,
+      look at what happens when the number of specifications explodes, and at
+      how specr handles more complex analytical choices such as different
+      models, sets of covariates and subsets.
+    blocks:
+      - kind: exercise
+        label: "Exercise II"
+        title: "Multiverse analysis with specr"
+        time: "09:00 to 10:30"
+        duration: "90 min"
+        href: "exercises/exercise-02.html"
+      - kind: break
+        title: "Break"
+        time: "10:30 to 11:00"
+        duration: "30 min"
+      - kind: session
+        label: "Session 3"
+        title: "A mass of poorly justified alternatives"
+        time: "11:00 to 11:45"
+        duration: "45 min"
+        href: "sessions/session-03.html"
+      - kind: exercise
+        label: "Exercise III"
+        title: "Advanced specifications"
+        time: "11:45 to 13:00"
+        duration: "75 min"
+        href: "exercises/exercise-03.html"

@@ -1,0 +1,406 @@
+---
+pagetitle: "Exercise III · Advanced specifications"
+title: "Advanced specifications"
+subtitle: "Exercise III · after Session 3"
+toc: true
+toc-depth: 3
+toc-title: "On this page"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| purl: false
+library(tidyverse)
+source(here::here("R", "theme-mva.R"))
+theme_set(theme_mva(base_size = 12))
+options(width = 100)
+```
+
+[Download the R script](files/exercise-03.R){.mva-cta download=""}
+
+## Introduction
+
+This tutorial aims to exemplify the various ways in which `specr` can be used to study the impact of different analytical choices on your results. The function `setup()` seems rather simple, but it is in fact very versatile and allows to incorporate (almost?) any analytic choice that one might engage in during data analysis. In this tutorial, I am going to exemplify how this function can be used to integrate any analytical choice or decision, ranging from different variable estimation approaches to complex decisions relating to e.g., outlier removal, combined effects of covariates or imputation.
+
+```{r}
+library(tidyverse)
+library(specr)
+```
+
+We use the data set `example_data`, which comes with the package.
+
+## Different independent and dependent variables
+
+One analytic choice may refer to choosing different independent or dependent variables (e.g., different scales that measure the same construct) or different ways in how these variables are computed (e.g., mean vs. latent measurement, log-transformation, etc).
+
+### Simply providing different variables as vectors
+
+In most cases, this simply means adding such variables to the data set and providing them as alternative choices in setup.
+
+```{r}
+# Setup specs
+specs <- setup(data = example_data,
+               x = c("x1", "x2", "x3", "x4"),
+               y = c("y1", "y2", "y3"),
+               model = "lm")
+
+# Summary of specifications
+summary(specs, rows = 12)
+
+# Run analysis and plot results
+results <- specr(specs)
+head(results$data)
+```
+
+### Specific variable/model combinations
+
+However, in some cases, we may have different types of variables (e.g., a mean vs. a dichotomous variable). In some cases, for example when this refers to a dependent variable, such a choice of variables requires also different model estimation functions. So in our setup, we want to acknowledge specific variable/model combinations. In the following, let's imagine that next to our standard dependent variables (`y1`-`y3`), we also have a dichotomous item (`y_dich`; here only recoded from `y1`). In this case, we want to specify and add a custom function, here a logistic model (`glm(formula, data, family = binomial())`), to the setup.
+
+```{r}
+# Dichotomous dependent variable
+data <- example_data %>%
+  mutate(y_dich = ifelse(y1 > mean(y1), 1, 0))
+
+# Specific function
+log_glm <- function(formula, data) {
+  glm(formula, data, family = binomial())
+}
+
+# Setup specs
+specs <- setup(data = data,
+               x = c("x1", "x2"),
+               y = c("y1", "y2", "y3", "y_dich"),
+               model = c("lm", "log_glm"))
+# Check
+specs %>%
+  as_tibble
+```
+
+As we can see, the `setup()` function produces all combinations between the variables and the model functions. This is not meaningful as the logistic model should only be used if the dependent variable is `y_dich`. In comparison to specr version 0.2.1, this is where the strength of versions 1.0.0 and later comes in. Because we set up all specifications beforehand, we can simply remove those that we are not interested in or that we deem non-meaningful. Note: You won't be able to filter or subset the `specr.setup` object (essentially a list). Instead, you want to filter/subset the first position of the list: the data frame that includes the specifications (here `specs$specs` or `specs[[1]]`).
+
+```{r}
+# Filter out models that are not meaningful (here only keep log_glm, when y == "y_dich")
+specs$specs <- specs$specs %>%
+  filter(!(model == "log_glm" & y != "y_dich")) %>%
+  filter(!(model == "lm" & y == "y_dich"))
+
+# Check results (only meaningful specifications remain)
+summary(specs, rows = 8)
+
+# Run analysis and plot results
+results <- specr(specs)
+head(results$data)
+```
+
+### Passing model functions as a named list
+
+Since version 1.1.0, the argument `model` also accepts a named list of functions. This means that we do not have to define the custom function in the global environment first, and that we can give the models the labels that should appear in the results and plots.
+
+```{r}
+# Setup specs with a named list of model functions
+specs <- setup(data = data,
+               x = c("x1", "x2"),
+               y = c("y1", "y2", "y3", "y_dich"),
+               model = list(linear = lm,
+                            logistic = function(formula, data) {
+                              glm(formula, data, family = binomial())
+                            }))
+
+# Keep only the meaningful combinations
+specs$specs <- specs$specs %>%
+  filter(!(model == "logistic" & y != "y_dich")) %>%
+  filter(!(model == "linear" & y == "y_dich"))
+
+# Check
+distinct(specs$specs, y, model)
+```
+
+### Adding composite and latent variables
+
+In some cases, we may want to add mean indices or even latent measurement models of our variables of interest to explore how latent vs. manifest measurement affects our results. This requires a bit more upfront work as we need to work with [lavaan](https://lavaan.ugent.be/) for the latent measurement. Furthermore, we need to adjust the extract functions (`fun1` and `fun2` in `setup()`) so that the extraction of parameters aligns across different types of models. The beauty of `broom::tidy()` and `broom::glance()` (which are used by default) is that they adapt to the different model types that are passed to `setup`. Although the same parameters are extracted for most models, they sometimes differ for specific models (e.g., structural equation models resulting from `lavaan::sem()`). This means we need to adjust them to extract the same parameters across different models.
+
+```{r}
+#| fig-width: 8
+#| fig-height: 6
+# Add mean (one choice)
+data <- data %>%
+  mutate(x_mean = rowMeans(across(c(x1, x2, x3, x4))))
+
+# Add custom function with latent measurement models to pass to "models" (another choice)
+custom_sem <- function(formula, data) {
+
+  # Add latent measurement as list
+  latent <- list(latent_x12 = "latent_x12 =~ x1 + x2")
+
+  # Remove +1 from formula as lavaan doesn't know how to process it
+  semformula <- str_remove_all(formula, "\\+ 1")
+
+  # remove non-used latent measurement models from list by checking the formula
+  valid <- purrr::keep(names(latent), ~ stringr::str_detect(formula, .x))
+
+  # Create new formula that includes latent measurement models
+  formula <- paste(semformula, "\n", paste(latent[valid], collapse = " \n "))
+
+  # Pass formula to `sem()`
+  lavaan::sem(formula, data)
+}
+
+# Create custom tidy function that extracts the same parameters from different models!
+tidy_new <- function(x) {
+  if(inherits(x, "lavaan")) {
+    broom::tidy(x, conf.int = TRUE) %>%
+    select(term, estimate, conf.low, conf.high) %>%   # select parameters you want to keep
+    filter(grepl(" ~ ", term)) %>%                    # term needs to be adjusted
+    separate(term, c("dv", "term"), sep = " ~ ") %>%  # extract independent variable
+    select(-dv)                                       # remove dependent variable
+  } else {
+    broom::tidy(x, conf.int = TRUE) %>%
+    select(term, estimate, conf.low, conf.high)      # same parameters as above
+  }
+}
+
+# Setup specs with new custom function
+specs <- setup(data = data,
+               x = c("x1", "x2", "x3", "x4", "x_mean", "latent_x12"),
+               y = c("y1", "y2"),
+               model = c("lm", "custom_sem"),
+               fun1 = tidy_new, # We pass the new extract function
+               fun2 = NULL)     # switch off "glance" as it produces different fit indices and wouldn't work
+
+# Quick check (still includes non-meaningful specifications)
+summary(specs, rows = 12)
+
+# Filter out non-meaningful specifications
+specs$specs <- specs$specs %>%
+  filter(!(model == "custom_sem" & !grepl("latent", x))) %>%
+  filter(!(model == "lm" & grepl("latent", x)))
+
+# Check again
+summary(specs, rows = 12)
+
+# Run analysis and plot results
+results <- specr(specs)
+plot(results, choices = c("x", "y"))
+```
+
+As we can see, we can now investigate the manifest and latent measures next to the individual items.
+
+::: {.callout-note appearance="simple"}
+## Two corrections compared to earlier versions of this tutorial
+
+The mean index was previously computed with `rowwise() %>% mutate(x_mean = mean(x1, x2, x3, x4))`. This only returns `x1`, because `mean()` treats the further arguments as options and not as values. `rowMeans(across(...))` computes the actual mean. In addition, the custom function now passes the cleaned formula (without `+ 1`) to `lavaan`.
+:::
+
+## Control variables
+
+Another analytical choice may refer to the inclusion of covariates. Here, the `setup()` function is again very versatile and allows to include different combinations of covariates.
+
+### Adding a bunch of control variables
+
+By providing just a vector of covariates, `setup()` produces all combinations of these covariates plus a specification without any covariates. If we add the argument `simplify = TRUE`, not all combinations between covariates are created. Instead, only no covariates, each individually, and all together are included.
+
+```{r}
+# Setup specifications that include all combinations of covariates
+specs1 <- setup(data = example_data,
+               x = c("x1", "x2"),
+               y = c("y1", "y2"),
+               model = "lm",
+               controls = c("c1", "c2", "c3", "c4"))  # simply providing a vector of control variables
+
+# Setup specifications that include only no covariates, each individually, and all together
+specs2 <- setup(data = example_data,
+               x = c("x1", "x2"),
+               y = c("y1", "y2"),
+               model = "lm",
+               controls = c("c1", "c2", "c3", "c4"),
+               simplify = TRUE)   # Difference to specs1!
+
+# Check
+distinct(specs1$specs, controls)
+distinct(specs2$specs, controls)
+```
+
+### Sets of covariates
+
+We can also add groups of covariates. The way setup creates combinations between such groups remains the same.
+
+```{r}
+# Add groups of covariates
+specs3 <- setup(data = example_data,
+               x = c("x1", "x2"),
+               y = c("y1", "y2"),
+               model = "lm",
+               controls = c("c1 + c2", "c3 + c4"))
+# Check
+distinct(specs3$specs, controls)
+```
+
+The `setup()` function further has an argument `add_to_formula`, which allows to add covariates (or any other formula-relevant aspects, e.g., random effect structures) to all model functions.
+
+```{r}
+# Add some control variables to all models
+specs4 <- setup(data = example_data,
+               x = c("x1", "x2"),
+               y = c("y1", "y2"),
+               model = "lm",
+               controls = c("c1", "c2"),
+               add_to_formula = "c3")
+
+# Check (see how `c3` is added to each formula, but is not part of controls)
+specs4$specs[1:6,]
+```
+
+### Dealing with duplicates in specifications
+
+Finally, we may sometimes decide to add one of the independent or dependent variables as covariates as well. In this case, it would not make sense to add e.g., `x1` as covariate if it is already the independent variable. The `setup()` function automatically detects such duplications and deletes such specifications.
+
+```{r}
+# Adding a covariate that is also an independent or dependent variable
+specs5 <- setup(data = example_data,
+               x = c("x1", "x2"),
+               y = c("y1", "y2"),
+               model = "lm",
+               controls = c("x1", "y1"))
+
+# Check (see how only 9 specifications are kept)
+specs5$specs
+```
+
+## Subset analyses
+
+One of the most powerful arguments within the `setup()` framework is `subsets`, which can be used for so-called "subset analyses". With this argument, a variety of analytical choices can be included.
+
+### Simple subset analysis based on grouping variables
+
+In simple cases, we may want to investigate whether a relationship differs across certain subgroups. In the example data, we can for example investigate whether the relationship between `x` and `y` differs across age groups (`group1`) and gender (`group2`). We can add such subset analyses by specifying a list in two alternative ways. The easiest way refers to simply providing named vectors that refer to the respective variables in the data set and their unique values:
+
+```r
+list(group1 = c("young", "middle", "old"),
+     group2 = c("female", "male"))
+```
+
+Alternatively, we can achieve the same thing by using the function `unique()`, which extracts the unique values from each variable in the data set:
+
+```r
+list(group1 = unique(example_data$group1),
+     group2 = unique(example_data$group2))
+```
+
+These lists are then passed as combinatorial factors to the expand function within `setup()`. If two or more grouping variables are provided in this way (you can provide as many as you want, but it quickly becomes messy), `setup()` automatically adds them as "choice" columns to the specification setup data frame. Note how it automatically adds the value `NA` to make sure that also the simple subsets and not only the combinations between the two groups are included in the specifications. It further creates a new column "subsets", which represents the combination of the subsetting factors.
+
+```{r}
+#| fig-width: 8
+#| fig-height: 7
+# Setup specifications
+specs <- setup(data = example_data,
+               x = c("x1", "x2"),
+               y = c("y1", "y2"),
+               model = c("lm"),
+               controls = "c1",
+               subsets = list(group1 = unique(example_data$group1),
+                              group2 = unique(example_data$group2)))
+
+# Summary of specifications
+summary(specs)
+
+# Check subsets (in this case, 12 different types of subset analysis,
+# including using "all" subjects)
+distinct(specs$specs, subsets)
+
+# Run analysis and plot results
+results <- specr(specs)
+plot(results, choices = c("x", "y", "subsets"))
+```
+
+### More complex analysis using the subsets functionality
+
+The true potential of this type of subsetting can only be grasped with another example. Let's imagine we want to include the removal of outliers as an analytical choice in our specification curve analysis. Perhaps we are unsure about the cut-off value and want to investigate different (arbitrary) ones. This can again be seen as a subset analysis.
+
+We first create variables that denote who is an outlier and who is not according to the rule we want to use. We then pass these variables as subsets to the `setup()` function. This again produces non-meaningful specifications (e.g., a subset that includes outliers, a subset that includes people who align with different outlier rules, etc.). So we want to keep only the meaningful specifications. In this case, these are just 7 different types of specifications.
+
+```{r}
+#| fig-width: 8
+#| fig-height: 6.5
+# Create variables that denote outliers (here with a range of arbitrary thresholds)
+data <- data %>%
+  mutate(outlier1 = ifelse(y1 < mean(y1) - 2*sd(y1) | y1 > mean(y1) + 2*sd(y1), "outlier", "2.0*SD"),
+         outlier2 = ifelse(y1 < mean(y1) - 2.1*sd(y1) | y1 > mean(y1) + 2.1*sd(y1), "outlier", "2.1*SD"),
+         outlier3 = ifelse(y1 < mean(y1) - 2.2*sd(y1) | y1 > mean(y1) + 2.2*sd(y1), "outlier", "2.2*SD"),
+         outlier4 = ifelse(y1 < mean(y1) - 2.3*sd(y1) | y1 > mean(y1) + 2.3*sd(y1), "outlier", "2.3*SD"),
+         outlier5 = ifelse(y1 < mean(y1) - 2.4*sd(y1) | y1 > mean(y1) + 2.4*sd(y1), "outlier", "2.4*SD"),
+         outlier6 = ifelse(y1 < mean(y1) - 2.5*sd(y1) | y1 > mean(y1) + 2.5*sd(y1), "outlier", "2.5*SD"))
+
+# Setup specs
+specs <- setup(data = data,
+               x = c("x1", "x2"),
+               y = c("y1", "y2"),
+               model = "lm",
+               controls = c("c1", "c2"),
+               subsets = list(outlier1 = c("2.0*SD"),
+                              outlier2 = c("2.1*SD"),
+                              outlier3 = c("2.2*SD"),
+                              outlier4 = c("2.3*SD"),
+                              outlier5 = c("2.4*SD"),
+                              outlier6 = c("2.5*SD")))
+
+# Remove unnecessary combinations
+specs$specs <- specs$specs %>%
+  filter(subsets == "2.0*SD" | subsets == "2.1*SD" |
+         subsets == "2.2*SD" | subsets == "2.3*SD" |
+         subsets == "2.4*SD" | subsets == "2.5*SD" |
+         subsets == "all")
+
+# Check specifications (see how it contains only meaningful subsets?)
+summary(specs, rows = 7)
+
+# Run analysis and plot results
+results <- specr(specs)
+plot(results, choices = c("x", "y", "subsets"))
+```
+
+There are of course many more types of analytical decisions. For some more examples, see some of the other [vignettes](https://masurp.github.io/specr/articles/). If you have a specific type of analytical decision that you don't know how to include, feel free to open an issue on GitHub.
+
+## Exercise
+
+Go back to the data of Exercise II (or use your own data) and extend the specification curve analysis by at least two of the more advanced decisions from this tutorial, for example a dichotomized dependent variable with a logistic model, sets of covariates, or different outlier rules as subsets. How many specifications do you end up with, and which of the decisions would you classify as type E, N, or U?
+
+```{r}
+#| eval: false
+# Code here
+```
+
+```{=html}
+<details class="mva-solution"><summary>A possible solution</summary>
+```
+
+One of many possible solutions, here with `example_data`: we combine two outlier rules (as subsets) with sets of covariates and count the specifications before estimating them.
+
+```{r}
+#| purl: false
+#| fig-width: 8
+#| fig-height: 6.5
+specs_ex <- setup(data = data,
+                  x = c("x1", "x2"),
+                  y = c("y1", "y2"),
+                  model = "lm",
+                  controls = c("c1 + c2", "c3 + c4"),
+                  subsets = list(outlier1 = c("2.0*SD"),
+                                 outlier6 = c("2.5*SD")))
+
+# Keep only the meaningful subsets
+specs_ex$specs <- specs_ex$specs %>%
+  filter(subsets %in% c("2.0*SD", "2.5*SD", "all"))
+
+# Number of specifications: 2 x 2 x 4 sets of covariates x 3 subsets
+nrow(specs_ex$specs)
+
+results_ex <- specr(specs_ex)
+plot(results_ex, choices = c("x", "y", "controls", "subsets"))
+```
+
+The two outlier thresholds are a typical type E decision: there is no principled reason to prefer one over the other. Whether the sets of covariates are equivalent depends on what the covariates are. If one of them is a plausible confounder, the specifications with and without it are not equivalent (type N).
+
+```{=html}
+</details>
+```

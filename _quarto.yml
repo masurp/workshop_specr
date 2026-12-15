@@ -1,0 +1,89 @@
+# schedule.yml is the timetable. Merging it into project metadata is what lets
+# {{< programme >}} render itself from that file: times and durations are
+# edited there and nowhere else.
+metadata-files:
+  - schedule.yml
+
+# Source comments (<!-- ... -->) are notes for editors; this keeps them out of
+# every rendered page.
+filters:
+  - _extensions/mva/strip-comments.lua
+
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "sessions/*.qmd"
+    - "exercises/*.qmd"
+    - "slides/*.qmd"
+    - "!explainers/"
+    - "!exercises/files/"
+    - "!tests/"
+  # explainers/ holds self-contained interactive pages (not Quarto documents);
+  # they are copied verbatim so that pages and decks can embed them.
+  resources:
+    - "explainers/**"
+    - "assets/fonts/**"
+    - "assets/img/**"
+    - "exercises/files/*"
+    - "data/*.csv"
+    - "CITATION.cff"
+    - "!_site/**"
+
+website:
+  title: "Multiverse Analysis in R"
+  description: "A workshop on multiverse and specification curve analysis with the R package specr"
+  site-url: "https://masurp.github.io/workshop_specr/"
+  repo-url: "https://github.com/masurp/workshop_specr"
+  navbar:
+    pinned: true
+    logo: assets/img/vu-logo-white.png
+    logo-alt: "Vrije Universiteit Amsterdam"
+    right:
+      - text: "Programme"
+        href: programme.qmd
+      - text: "Exercises"
+        href: exercises.qmd
+      - text: "Explainers"
+        href: explainers.qmd
+      - text: "Readings"
+        href: readings.qmd
+      - text: "Preparation"
+        href: setup.qmd
+      - text: "Info"
+        href: info.qmd
+  page-footer:
+    left: "Multiverse Analysis in R · Dr. Philipp K. Masur"
+    center: "[Licence & citation](/license.qmd) · [Privacy](/privacy.qmd) · [Source code](https://github.com/masurp/workshop_specr)"
+    right: "Vrije Universiteit Amsterdam · CC BY 4.0"
+
+format:
+  html:
+    theme:
+      light: [cosmo, assets/light.scss, assets/theme.scss]
+      dark:  [cosmo, assets/dark.scss,  assets/theme.scss]
+    toc: true
+    code-copy: true
+    code-tools: false
+    smooth-scroll: true
+    link-external-newwindow: false
+    # No math library: MathJax and KaTeX would both be fetched from a CDN, and no
+    # page here asks a third party for anything (see privacy.qmd). Formulas are
+    # written with HTML sub and Unicode instead.
+    html-math-method: plain
+    # Keeps the dark-mode toggle across pages when _site is opened from disk.
+    include-after-body: assets/remember-colour-scheme.html
+
+# Every figure is an R chart built with theme_mva() from R/theme-mva.R, on the
+# site and in the decks. ragg gives sharper text than R's default device.
+execute:
+  freeze: auto
+  warning: false
+  message: false
+
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 200
+    fig.showtext: false

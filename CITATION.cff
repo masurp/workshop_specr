@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use these materials, please cite them as below."
+type: dataset
+title: "Multiverse analysis in R: Workshop materials"
+authors:
+  - family-names: Masur
+    given-names: Philipp K.
+    affiliation: Vrije Universiteit Amsterdam
+year: 2026
+url: "https://masurp.github.io/workshop_specr/"
+repository-code: "https://github.com/masurp/workshop_specr"
+license: CC-BY-4.0
+keywords:
+  - specification curve analysis
+  - multiverse analysis
+  - specr
+  - R
+  - research methods
+references:
+  - type: software
+    title: "specr: Conducting and visualizing specification curve analyses"
+    authors:
+      - family-names: Masur
+        given-names: Philipp K.
+      - family-names: Scharkow
+        given-names: Michael
+    year: 2020
+    url: "https://CRAN.R-project.org/package=specr"

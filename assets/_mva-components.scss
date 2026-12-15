@@ -1,0 +1,1827 @@
+/* ============================================================================
+   MVA design system — shared by light and dark, by the site and the decks.
+
+   Forked from the CADC design system (masurp/cadc) and retuned to a green
+   primary on a green-teal dark ground. The two files are kept structurally
+   parallel on purpose: the end state is one neutrally-named house system that
+   both courses import, supplying only a palette. Until that extraction, a fix
+   made here should be made there, and vice versa.
+
+   Colour: a VU-derived palette. --mva-primary is the primary and carries every
+   interactive element; it is VU green at VU blue's weight in oklch, so MVA
+   and CADC sit in one family at equal visual weight. The dark ground is the
+   CADC navy rotated to hue 185, lightness and chroma held, so the two sites
+   stay identical in weight and contrast.
+
+   NOTE ON THE GROUND: --mva-paper/-deep in dark mode sit at the sRGB gamut
+   edge at hue 185, so their chroma is capped slightly below the CADC
+   equivalent. Use these hexes as given — re-deriving them by rotating the
+   CADC values will not land in the same place.
+
+   Two wayfinding devices, deliberately different shapes so they never read as
+   the same thing:
+     .mva-moves     eight different chart forms — one per week, in order
+     .mva-sequence  one chart, five states      — which step of the argument
+
+   Both are built from real ggplot output (R/build-glyphs.R), which is the one
+   place this system departs from CADC's structurally rather than by palette.
+   ========================================================================= */
+
+:root {
+  /* --- VU primaries ------------------------------------------------------ */
+  --vu-blue:        #0077B3;   /* official — CADC's primary, kept for reference */
+  --vu-orange-red:  oklch(0.55 0.15 38);   /* stand-in — awaiting official hex */
+  --vu-green:       oklch(0.55 0.11 158);  /* stand-in — awaiting official hex */
+  --vu-purple:      oklch(0.48 0.14 305);  /* stand-in — awaiting official hex */
+
+  --mva-primary:      #683fa7;
+  --mva-primary-deep: #4e2786;
+
+  /* --- the five moves of the route ---------------------------------------
+     The route is ORDERED (move 1 … move 5), so it gets a sequential ramp and
+     not a categorical one. Lightness descends monotonically at near-constant
+     chroma; hue drifts only 176°→140° to keep the ramp alive. This is the
+     encoding the course argues for, on the course's own site: an ordered
+     variable read off one channel that carries order. It is also why the dots
+     survive colour-vision deficiency — lightness does the work, hue decorates.
+     Every stop clears 3:1 against its ground (WCAG 1.4.11, non-text). */
+  --mva-era-1: #9777c6;   /* L .63  C .105  H 176 */
+  --mva-era-2: #8466b8;   /* L .575 C .11   H 167 */
+  --mva-era-3: #7057aa;   /* L .52  C .11   H 158 */
+  --mva-era-4: #5d4a96;   /* L .465 C .105  H 149 */
+  --mva-era-5: #4a3d80;   /* L .41  C .095  H 140 */
+
+  /* --- neutrals ----------------------------------------------------------- */
+  --mva-paper:     #faf8f4;
+  --mva-surface:   #ffffff;
+  --mva-strip:     #f2f0ea;
+  --mva-hairline:  #e7e3d9;
+  --mva-border:    #e0dcd0;
+  --mva-ink:       #1a1a17;
+  --mva-ink-2:     #3a3a34;
+  --mva-ink-3:     #5a5a52;
+  --mva-muted:     #7a7a70;
+  --mva-faint:     #9a9a90;
+  --mva-dim:       #a5a199;
+  --mva-deep:      #261c31;   /* dark surface inside a light page */
+  --mva-deep-2:    #291c37;   /* slide ground */
+  --mva-play:      #bb731b;   /* the one contrasting accent, used by
+                                            the gallery band — see .mva-play-* */
+  --mva-play-lift: #ebb25f;  /* purple on dark */
+
+  /* --- bad on purpose -----------------------------------------------------
+     The one warm colour in the system, reserved for .mva-badexample and used
+     nowhere else. It has to read as "not ours" against a green page, which is
+     exactly what a complementary hue does — and reserving it means the frame
+     never has to compete with a chart's own palette for meaning. */
+  --mva-bad:      #b4472f;
+  --mva-bad-tint: rgba(180, 71, 47, .045);
+
+  /* --- shape and rhythm ---------------------------------------------------- */
+  --mva-r-sm: 7px;
+  --mva-r-md: 9px;
+  --mva-r-lg: 12px;
+  --mva-r-xl: 14px;
+}
+
+body.quarto-dark {
+  --mva-paper:    #291c37;
+  --mva-surface:  #362647;
+  --mva-strip:    #362647;
+  --mva-hairline: #4b3a5f;
+  --mva-border:   #4b3a5f;
+  --mva-ink:      #e7ebea;
+  --mva-ink-2:    #ccd8d6;
+  --mva-ink-3:    #c3b6d4;
+  --mva-muted:    #a08eb5;
+  --mva-faint:    #907ea5;
+  --mva-dim:      #907ea5;
+  --mva-deep:     #1b1325;
+  --mva-primary:    #ac94ec;
+
+  /* the ramp inverts rather than lifting: on a dark ground the ordered
+     variable still reads off lightness, so move 1 stays the darkest stop. */
+  --mva-bad:      #e2846a;   /* lifted for the dark ground, same hue */
+  --mva-bad-tint: rgba(226, 132, 106, .08);
+
+  --mva-era-1: #8e6dbb;
+  --mva-era-2: #a083d8;
+  --mva-era-3: #b299f2;
+  --mva-era-4: #c3b4ff;
+  --mva-era-5: #d6d1fe;
+  --mva-play:  #ebb25f;
+}
+
+/* --------------------------------------------------------------- page shell */
+
+.mva-page { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+.mva-block { margin: 0 0 4.2rem; }
+
+/* ---------------------------------------------------------------- typography */
+
+.mva-eyebrow {
+  font-size: .7rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--mva-muted);
+  margin-bottom: 1.1rem;
+}
+
+.mva-refrain {
+  font-family: "Newsreader", Georgia, serif;
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: var(--mva-ink-3);
+  max-width: 62ch;
+}
+
+.mva-section-label {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  color: var(--mva-muted);
+  margin-bottom: 1.5rem;
+}
+
+.mva-lede { font-size: 1.12rem; line-height: 1.55; color: var(--mva-ink-2); max-width: 62ch; }
+.mva-caption { margin-top: 2.2rem; font-size: .95rem; color: var(--mva-ink-3); }
+
+/* --------------------------------------------------------------------- hero */
+
+.mva-hero { padding: 3.4rem 0 3.2rem; max-width: 46rem; }
+.mva-hero h1 {
+  font-size: clamp(2.1rem, 4.6vw, 3.25rem);
+  line-height: 1.03;
+  letter-spacing: -.03em;
+  margin: 0 0 1.3rem;
+}
+
+.mva-cta {
+  display: inline-flex; align-items: center; gap: .55rem;
+  background: var(--mva-primary); color: #fff !important;
+  font-weight: 500; font-size: .95rem;
+  padding: .8rem 1.35rem; border-radius: var(--mva-r-md);
+  text-decoration: none; margin-top: 2rem;
+  transition: background .15s ease;
+}
+.mva-cta:hover { background: var(--mva-primary-deep); color: #fff !important; }
+/* a deck that is not out yet in this build: the button stays, as a label */
+.mva-cta--later,
+.mva-cta--later:hover { background: var(--mva-strip); color: var(--mva-muted) !important; cursor: default; }
+.mva-cta svg { width: 15px; height: 15px; }
+
+/* -------------------------------------------------------------------- route */
+
+/* Quarto/Bootstrap underlines every h2 by default; our headings carry their own rhythm. */
+.mva-page h1, .mva-page h2, .mva-page h3,
+.mva-entry h2 { border-bottom: none; padding-bottom: 0; }
+
+/* ============================================================================
+   THE TWO WAYFINDING DEVICES
+
+   Both are made of charts. R/build-glyphs.R renders every thumbnail below as a
+   ggplot figure to SVG, twice — once per ground — and the rules here show
+   whichever matches. Regenerate after any palette change:
+       Rscript R/build-glyphs.R
+
+   .mva-moves      eight DIFFERENT chart forms, in a 4 x 2 grid — which week
+   .mva-sequence   the SAME chart five times, being built    — which step
+
+   That difference is load bearing. It is what stops the two reading as the
+   same row of boxes on a page that carries both.
+   ========================================================================= */
+
+/* --------------------------------------------------------------- the glyph */
+
+.mva-glyph { display: block; }
+.mva-glyph img {
+  display: block; width: 100%; height: auto;
+  /* The SVGs are drawn at 2.6 x 1.5in. Reserving the ratio stops the cards
+     jumping as the lazy-loaded thumbnails arrive. */
+  aspect-ratio: 26 / 15;
+}
+/* The img selector above is (0,1,1), so these have to match it or beat it —
+   a bare .mva-glyph__dark is (0,1,0) and loses, which shows both variants
+   stacked on top of each other. */
+.mva-glyph img.mva-glyph__dark { display: none; }
+body.quarto-dark .mva-glyph img.mva-glyph__light { display: none; }
+body.quarto-dark .mva-glyph img.mva-glyph__dark  { display: block; }
+
+/* ---------------------------------------------------------------- the moves */
+
+/* Four across, two rows: one card per week, weeks 1 to 4 above 5 to 8, so
+   the grid reads as the term. Eight across inside .mva-page's 1120px would
+   leave each thumbnail ~100px wide; at four every glyph is ~240px, larger than
+   when there were five in a row. It also keeps the two devices visibly
+   different shapes, since the sequence below stays a single row of five. */
+.mva-moves {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem; margin-top: 1.6rem;
+}
+
+.mva-move {
+  display: flex; flex-direction: column; text-decoration: none;
+  border: 1px solid var(--mva-border); border-radius: var(--mva-r-md);
+  background: var(--mva-surface); padding: .9rem .9rem 1rem;
+  transition: border-color .15s ease, transform .15s ease;
+}
+/* The accent is the move's own stop on the sequential ramp, so the rule under
+   the thumbnail and the colour inside it are always the same green. */
+.mva-move .mva-glyph {
+  border-bottom: 2px solid var(--mva-accent, var(--mva-primary));
+  padding-bottom: .55rem; margin-bottom: .7rem;
+}
+/* No ordinal here on purpose. The meta line below already says which week a
+   card is, and a separate 01-05 beside "WEEK 2" put two different counts on
+   one tile. */
+.mva-move__name {
+  font-size: 1rem; font-weight: 700; color: var(--mva-ink);
+  line-height: 1.25;
+}
+.mva-move__meta {
+  font-size: .68rem; color: var(--mva-faint);
+  margin-top: .3rem; letter-spacing: .04em;
+}
+a.mva-move:hover {
+  border-color: var(--mva-accent, var(--mva-primary));
+  transform: translateY(-2px);
+}
+a.mva-move:hover .mva-move__name { color: var(--mva-primary); }
+/* a week the public site has not released yet: shown, not linked */
+.mva-move--later { opacity: .55; cursor: default; }
+
+/* thin variant for inner pages: the same eight glyphs, dimmed except this one.
+
+   NOTE ON WHY THESE ARE NOT CROPPED. The obvious way to make a strip out of
+   eight 26:15 thumbnails is object-fit: cover at a wider ratio. That cuts the
+   top and bottom off every chart — which is a truncated axis, on the site of a
+   course that spends week 3 explaining why you must not do that. They are
+   scaled down at their true ratio instead, and the strip is simply shorter.  */
+.mva-moves--bar {
+  display: flex; gap: .75rem; margin: 1.1rem 0 .2rem;
+  align-items: flex-start;
+}
+.mva-moves--bar .mva-moves__tick {
+  flex: 0 0 auto; width: 92px; opacity: .3;
+  transition: opacity .15s ease;
+}
+.mva-moves--bar .mva-moves__tick--here { opacity: 1; }
+.mva-moves__here {
+  display: block; font-size: .62rem; font-weight: 600; color: var(--mva-ink);
+  margin-top: .35rem; letter-spacing: .05em; white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- the sequence */
+
+.mva-sequence {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .7rem;
+}
+
+.mva-seq {
+  border: 1px solid var(--mva-border); border-radius: var(--mva-r-md);
+  background: var(--mva-surface); padding: .85rem .9rem 1rem;
+}
+.mva-seq .mva-glyph { margin-bottom: .7rem; }
+.mva-seq__n {
+  font-size: .65rem; letter-spacing: .1em; color: var(--mva-faint);
+}
+.mva-seq__name {
+  display: block; font-size: .95rem; font-weight: 700;
+  color: var(--mva-ink); margin-top: .2rem;
+}
+.mva-seq__note {
+  display: block; font-size: .72rem; color: var(--mva-ink-3);
+  margin-top: .3rem; line-height: 1.45;
+}
+/* Step five carries the accent because it is the one that gets skipped. */
+.mva-seq--accent {
+  border: 2px solid var(--mva-primary); padding: .8rem .85rem .95rem;
+  background: color-mix(in oklab, var(--mva-primary) 6%, var(--mva-surface));
+}
+.mva-seq--accent .mva-seq__n,
+.mva-seq--accent .mva-seq__name { color: var(--mva-primary); }
+
+/* inline variant: labels on a rule, no thumbnails. A week page that reprints
+   the whole build has buried its own content. */
+.mva-sequence--inline {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .4rem;
+  padding-top: .8rem; border-top: 1px solid var(--mva-hairline);
+}
+.mva-seqstep {
+  display: inline-flex; align-items: baseline; gap: .4rem;
+  border: 1px solid var(--mva-border); color: var(--mva-dim);
+  border-radius: var(--mva-r-sm); padding: .4rem .7rem; font-size: .8rem;
+}
+.mva-seqstep__n { font-size: .62rem; letter-spacing: .08em; opacity: .75; }
+.mva-seqstep--on {
+  background: var(--mva-accent, var(--mva-primary));
+  border-color: var(--mva-accent, var(--mva-primary));
+  color: #fff; font-weight: 500;
+}
+.mva-seqstep__note {
+  font-size: .74rem; color: var(--mva-faint); margin-left: .4rem;
+}
+
+/* single chip, work group headers */
+.mva-seqchip {
+  display: inline-flex; align-items: center;
+  background: var(--mva-accent, var(--mva-primary)); color: #fff;
+  padding: .38rem .7rem; border-radius: 6px;
+  font-size: .68rem; font-weight: 700; letter-spacing: .06em;
+}
+
+@media (max-width: 900px) {
+  .mva-moves,
+  .mva-sequence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mva-moves--bar .mva-moves__here { display: none; }
+  /* Eight fixed 92px ticks are 820px, which scrolls the whole page sideways on
+     a phone. Let them share the width instead; at their true ratio they stay
+     readable as a "you are here" strip even at ~40px. */
+  .mva-moves--bar { gap: .3rem; }
+  .mva-moves--bar .mva-moves__tick { flex: 1 1 0; width: auto; min-width: 0; }
+}
+
+.mva-labhead {
+  display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
+  background: var(--mva-strip); border: 1px solid var(--mva-hairline);
+  border-radius: var(--mva-r-md); padding: .75rem 1.1rem; margin-bottom: 1.6rem;
+}
+.mva-labhead__meta { font-size: .78rem; color: var(--mva-ink-3); }
+.mva-labhead__right { font-size: .72rem; color: var(--mva-faint); margin-left: auto; }
+
+/* ------------------------------------------------------------- week entries */
+
+.mva-entry { border-bottom: 1px solid var(--mva-hairline); padding: 1.7rem 0; }
+.mva-entry:first-of-type { padding-top: 0; }
+.mva-entry__meta { font-size: .7rem; letter-spacing: .08em; color: var(--mva-muted); text-transform: uppercase; }
+.mva-entry h2 { font-size: 1.4rem; margin: .6rem 0 0; letter-spacing: -.015em; }
+.mva-entry p { font-size: .92rem; color: var(--mva-ink-3); line-height: 1.6; margin: .6rem 0 0; }
+.mva-entry .mva-cta { margin-top: 1rem; font-size: .85rem; padding: .62rem 1rem; }
+.mva-locked {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .75rem; color: var(--mva-faint); margin-left: .9rem;
+}
+.mva-locked svg { width: 12px; height: 12px; }
+.mva-entry--portfolio .mva-entry__meta { color: var(--mva-era-5); font-weight: 500; }
+
+/* ----------------------------------------------------------- page header */
+
+.mva-pagehead { padding: 2.6rem 0 2.4rem; max-width: 46rem; }
+.mva-pagehead h1 {
+  font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -.028em;
+  margin: 0 0 1.15rem;
+}
+
+/* ------------------------------------------------------------- schedule */
+/*
+   Three levels, deliberately different weights:
+     .mva-phase      a part of the course      — rule + label, accent-coloured
+     .mva-wk         a teaching week           — card, one row per session
+     .mva-milestone  exam / mini-conference    — dark block, no rows to scan
+   Every date, time and room slot is rendered even when empty (as "TBA"), so
+   filling schedule.yml in never changes the layout.
+*/
+
+.mva-slots {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1px; background: var(--mva-hairline);
+  border: 1px solid var(--mva-hairline); border-radius: var(--mva-r-md);
+  overflow: hidden; margin: 0 0 3.4rem;
+}
+.mva-slot { background: var(--mva-surface); padding: .95rem 1.15rem; }
+.mva-slot__k {
+  font-size: .65rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mva-muted);
+}
+.mva-slot__v { font-size: .87rem; color: var(--mva-ink-2); margin-top: .3rem; line-height: 1.45; }
+
+.mva-phase { margin: 0 0 3.4rem; }
+.mva-phase__head {
+  padding-bottom: .8rem; margin-bottom: 1.4rem;
+  border-bottom: 2px solid var(--mva-accent, var(--mva-primary));
+}
+/* label and span share a line; the note always gets its own, whatever their
+   length (a flex-basis:100% note shrinks back up onto the line, so it cannot
+   live in the same flex container) */
+.mva-phase__top { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.mva-phase__label {
+  font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--mva-accent, var(--mva-primary));
+}
+.mva-phase__span {
+  font-size: .7rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--mva-faint); margin-left: auto;
+}
+.mva-phase__note {
+  max-width: 68ch; margin: .5rem 0 0;
+  font-size: .89rem; line-height: 1.55; color: var(--mva-ink-3);
+}
+
+/* --- a teaching week ---------------------------------------------------- */
+
+.mva-wk {
+  background: var(--mva-surface);
+  border: 1px solid var(--mva-hairline);
+  border-left: 4px solid var(--mva-accent, var(--mva-primary));
+  border-radius: var(--mva-r-lg);
+  margin-bottom: 1rem; overflow: hidden;
+}
+.mva-wk__head {
+  display: grid; grid-template-columns: auto 1fr auto;
+  gap: 1.1rem; align-items: start; padding: 1.25rem 1.35rem 1.1rem;
+}
+.mva-wk__n {
+  font-size: 1.55rem; font-weight: 700; line-height: 1;
+  letter-spacing: -.03em; color: var(--mva-accent, var(--mva-primary));
+  font-variant-numeric: tabular-nums;
+}
+.mva-wk__title {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em;
+  color: var(--mva-ink); text-decoration: none;
+}
+a.mva-wk__title:hover { color: var(--mva-accent, var(--mva-primary)); }
+/* faint by default so the title reads as a title, not a link, but still
+   advertises that there is a week page behind it */
+.mva-wk__go {
+  color: var(--mva-accent, var(--mva-primary));
+  opacity: .4; transform: translateX(-3px);
+  transition: opacity .15s ease, transform .15s ease;
+}
+a.mva-wk__title:hover .mva-wk__go { opacity: 1; transform: translateX(0); }
+.mva-wk__lede {
+  font-size: .89rem; line-height: 1.55; color: var(--mva-ink-3);
+  margin: .35rem 0 0; max-width: 62ch;
+}
+.mva-wk__aside { text-align: right; }
+/* the week span, which is the thing the schedule page exists to tell you; the
+   per-session dates live one click down, inside the disclosure */
+.mva-wk__dates {
+  font-size: .78rem; font-weight: 600; color: var(--mva-ink-2);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+  margin-bottom: .15rem;
+}
+.mva-milestone .mva-wk__dates { color: #dfe6ee; }
+/* no text-transform: these are decades ("1960s"), and uppercasing them
+   produces "1960S" */
+.mva-wk__period {
+  font-size: .72rem; letter-spacing: .06em;
+  color: var(--mva-faint); white-space: nowrap;
+}
+
+/* only the steps the week covers — information, not decoration */
+.mva-ministeps { display: flex; gap: .3rem; justify-content: flex-end; margin-top: .55rem; }
+.mva-ministep {
+  display: inline-flex; align-items: center; gap: .3rem;
+  border: 1px solid var(--mva-border); border-radius: 5px;
+  padding: .2rem .42rem; font-size: .64rem; letter-spacing: .04em;
+  color: var(--mva-muted); white-space: nowrap;
+}
+.mva-ministep svg { width: 12px; height: 12px; }
+
+/* --- the sessions, folded away ------------------------------------------ */
+/* The schedule page is a calendar you scan, not a syllabus you read. Eight
+   weeks of lecture, lab and portfolio rows buried the thing you came for, and
+   doubled what the week page already says properly. The rows are still here,
+   one click down, behind a summary that names what it is hiding. */
+
+.mva-wk__more { border-top: 1px solid var(--mva-hairline); }
+.mva-wk__summary {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .72rem 1.35rem; cursor: pointer;
+  font-size: .78rem; color: var(--mva-muted);
+  list-style: none;                        /* Firefox's own marker */
+  transition: color .15s ease, background .15s ease;
+}
+.mva-wk__summary::-webkit-details-marker { display: none; }
+.mva-wk__summary:hover { color: var(--mva-accent, var(--mva-primary)); background: var(--mva-strip); }
+.mva-wk__summary:focus-visible {
+  outline: 2px solid var(--mva-accent, var(--mva-primary)); outline-offset: -2px;
+}
+.mva-wk__chev {
+  width: 15px; height: 15px; flex-shrink: 0;
+  color: var(--mva-accent, var(--mva-primary));
+  transition: transform .18s ease;
+}
+.mva-wk__more[open] .mva-wk__summary { color: var(--mva-ink-2); }
+.mva-wk__more[open] .mva-wk__chev { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mva-wk__chev { transition: none; }
+}
+
+/* --- one session ------------------------------------------------------- */
+
+.mva-wk__sessions { border-top: 1px solid var(--mva-hairline); }
+.mva-sess {
+  display: grid; grid-template-columns: 108px 1fr 190px;
+  gap: 1rem; align-items: baseline;
+  padding: .8rem 1.35rem;
+  border-top: 1px solid var(--mva-hairline);
+}
+.mva-sess:first-child { border-top: none; }
+.mva-sess__kind {
+  font-size: .64rem; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--mva-muted);
+}
+.mva-sess__title { font-size: .95rem; font-weight: 600; color: var(--mva-ink); }
+.mva-sess__title a { color: inherit; text-decoration: none; }
+.mva-sess__title a:hover { color: var(--mva-accent, var(--mva-primary)); text-decoration: underline; }
+.mva-sess__note {
+  font-size: .82rem; line-height: 1.55; color: var(--mva-ink-3);
+  margin-top: .25rem; max-width: 60ch;
+}
+.mva-sess__when {
+  font-size: .78rem; color: var(--mva-ink-3); text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mva-sess__room { display: block; font-size: .73rem; color: var(--mva-faint); margin-top: .18rem; }
+.mva-tba { color: var(--mva-dim); font-style: italic; }
+
+.mva-sess--lecture .mva-sess__kind { color: var(--mva-accent, var(--mva-primary)); }
+
+/* The critique opens most Tuesdays and is the hinge the whole course turns on, so
+   it gets its own weight on the card rather than reading as another lecture. */
+.mva-sess--critique { background: color-mix(in oklab, var(--mva-era-1) 6%, transparent); }
+.mva-sess--critique .mva-sess__kind { color: var(--mva-era-1); font-weight: 700; }
+.mva-sess--portfolio {
+  background: color-mix(in oklab, var(--mva-era-5) 5%, transparent);
+}
+.mva-sess--portfolio .mva-sess__kind { color: var(--mva-era-5); }
+/* A hand-in that is not a portfolio entry: the two critique pieces and the
+   take-home. Weighted like the critique, because each one is a graded deadline. */
+.mva-sess--deadline { background: color-mix(in oklab, var(--mva-era-3) 7%, transparent); }
+.mva-sess--deadline .mva-sess__kind { color: var(--mva-era-3); font-weight: 700; }
+
+/* --- exam and mini-conference ------------------------------------------ */
+
+.mva-milestone {
+  background: var(--mva-deep); color: #f2f0ea;
+  border-radius: var(--mva-r-lg); padding: 1.6rem 1.6rem 1.7rem;
+  display: grid; grid-template-columns: 1fr auto; gap: 1.6rem; align-items: start;
+  margin-bottom: 1rem;
+}
+.mva-milestone__n {
+  font-size: .66rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--mva-accent, var(--mva-primary));
+}
+.mva-milestone__title {
+  font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em;
+  margin: .5rem 0 0; color: #f7f5f0;
+}
+.mva-milestone__lede {
+  font-size: .89rem; line-height: 1.55; color: #b8c2ce; margin: .5rem 0 0; max-width: 60ch;
+}
+.mva-milestone__list {
+  margin: .95rem 0 0; padding-left: 1.05rem; max-width: 60ch;
+}
+.mva-milestone__list li {
+  font-size: .84rem; line-height: 1.6; color: #cdd5de; margin-bottom: .18rem;
+}
+.mva-milestone__list li::marker { color: var(--mva-accent, var(--mva-primary)); }
+.mva-milestone__when {
+  font-size: .78rem; color: #b8c2ce; text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.mva-milestone__when .mva-sess__room { color: #8fa0b2; }
+.mva-milestone .mva-tba { color: #7d8fa3; }
+/* on the dark ground the card is only a shade darker than the page, so it
+   needs an edge to stay a distinct block */
+body.quarto-dark .mva-milestone { border: 1px solid var(--mva-hairline); }
+
+@media (max-width: 760px) {
+  .mva-sess { grid-template-columns: 1fr; gap: .25rem; }
+  .mva-sess__when { text-align: left; }
+  .mva-sess__room { display: inline; margin-left: .5rem; }
+  .mva-wk__head { grid-template-columns: auto 1fr; }
+  .mva-wk__aside { grid-column: 2; text-align: left; }
+  .mva-ministeps { justify-content: flex-start; }
+  .mva-milestone { grid-template-columns: 1fr; gap: .9rem; }
+  .mva-milestone__when { text-align: left; }
+}
+
+/* ------------------------------------------------------------- week nav */
+
+.mva-weeknav {
+  display: flex; justify-content: space-between; gap: 1.5rem;
+  margin-top: 3rem; padding-top: 1.5rem;
+  border-top: 1px solid var(--mva-hairline);
+}
+.mva-weeknav__link { text-decoration: none; display: block; }
+.mva-weeknav__next { text-align: right; margin-left: auto; }
+.mva-weeknav .lbl {
+  display: block; font-size: .65rem; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--mva-muted);
+}
+.mva-weeknav .ttl {
+  display: block; font-size: 1rem; font-weight: 700; margin-top: .2rem;
+  color: var(--mva-accent, var(--mva-primary));
+}
+.mva-weeknav__link:hover .ttl { text-decoration: underline; }
+
+/* ------------------------------------------------------------ gallery exhibits */
+
+.mva-exhibit { margin: 1.6rem 0; }
+.mva-exhibit iframe { display: block; }
+.mva-exhibit__cap {
+  font-size: .78rem; color: var(--mva-muted); margin-top: .5rem;
+}
+.mva-exhibit__cap a { font-weight: 500; }
+
+/* ------------------------------------------------------- lecture explainers */
+
+/* Same object as .mva-exhibit, different home: an exhibit widget belongs to
+   one gallery page, an explainer is lecture machinery that several weeks embed.
+   Kept as its own selector rather than an alias so the two can diverge. */
+.mva-explainer { margin: 1.6rem 0; }
+.mva-explainer iframe { display: block; }
+.mva-explainer__cap {
+  font-size: .78rem; color: var(--mva-muted); margin-top: .5rem;
+}
+.mva-explainer__cap a { font-weight: 500; }
+
+/* The one thing a student hands in this week. Used twice on a lab page, where
+   Part II starts and under "Hand it in", and strong on purpose: of everything
+   on the page it is the one thing that must not be missed. No heading inside,
+   so it stays out of the page's table of contents. */
+.mva-handin {
+  border: 2px solid var(--mva-primary); border-radius: var(--mva-r-lg);
+  background: color-mix(in oklab, var(--mva-primary) 6%, var(--mva-surface));
+  padding: 1.1rem 1.35rem 1.2rem; margin: 1.2rem 0 1.6rem;
+}
+.mva-handin__label {
+  font-size: .72rem; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--mva-primary);
+}
+.mva-handin__label p { margin: 0; }
+.mva-handin p, .mva-handin li { font-size: .95rem; color: var(--mva-ink-2); line-height: 1.6; }
+.mva-handin > p { margin: .55rem 0 0; }
+.mva-handin ol { margin: .6rem 0 0; padding-left: 1.25rem; }
+
+/* A table diagram on a work group page ({{< schematic >}}, drawn by
+   R/build-schematics.R). Natural width, never scaled up; the light or the dark
+   drawing, whichever matches the page. */
+.mva-schematic { margin: 1.3rem 0 1.6rem; }
+.mva-schematic img { display: block; max-width: 100%; height: auto; }
+.mva-schematic .mva-schematic__dark { display: none; }
+body.quarto-dark .mva-schematic .mva-schematic__light { display: none; }
+body.quarto-dark .mva-schematic .mva-schematic__dark { display: block; }
+
+/* ------------------------------------------------------- bad on purpose
+
+   Figures the course draws WRONG so it can say why. Every one carries this
+   frame, so a screenshot of one cannot circulate as an example of our work.
+   The rule in the README is that every chart here meets our own principles;
+   this is the marked, declared exception and the marking is what makes it
+   honest. Used on the slides and in the gallery alike.                      */
+
+.mva-badexample {
+  position: relative;
+  border: 1px solid var(--mva-bad, #b4472f);
+  border-radius: var(--mva-r-lg);
+  padding: 1.6rem .9rem .9rem;
+  margin: 1.4rem 0;
+  background: var(--mva-bad-tint, rgba(180, 71, 47, .045));
+}
+.mva-badexample::before {
+  content: attr(data-why);
+  position: absolute; top: 0; left: 0;
+  transform: translateY(-50%);
+  margin-left: .9rem;
+  padding: .12rem .5rem;
+  font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: #fff; background: var(--mva-bad, #b4472f);
+  border-radius: 999px;
+}
+/* No data-why given: still say something, never nothing. */
+.mva-badexample:not([data-why])::before { content: "Bad on purpose"; }
+
+.mva-backlink {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .8rem; color: var(--mva-muted); text-decoration: none; margin-bottom: 1.4rem;
+}
+.mva-backlink:hover { color: var(--mva-primary); }
+
+/* --------------------------------------------------------- playground index */
+
+.mva-toolgrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px; margin: 1.4rem 0 0;
+}
+.mva-toolcard {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--mva-surface); border: 1px solid var(--mva-hairline);
+  border-radius: var(--mva-r-lg); padding: 18px 20px;
+  transition: border-color .15s ease, transform .15s ease;
+}
+a.mva-toolcard:hover { border-color: var(--mva-accent, var(--mva-primary)); transform: translateY(-2px); }
+.mva-toolcard--soon { opacity: .55; }
+.mva-toolcard__wk {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; color: var(--mva-muted);
+}
+.mva-toolcard__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--mva-accent, var(--mva-primary)); }
+.mva-toolcard h3 { font-size: .98rem; font-weight: 700; margin: .7rem 0 0; letter-spacing: -.01em; }
+.mva-toolcard p { font-size: .8rem; color: var(--mva-ink-3); line-height: 1.5; margin: .45rem 0 0; }
+.mva-toolcard__soon { display: block; font-size: .7rem; color: var(--mva-faint); margin-top: .8rem; }
+
+/* ---------------------------------------------------------------- playground */
+
+.mva-play-band {
+  background: var(--mva-deep); color: #f2f0ea;
+  border-radius: var(--mva-r-xl); padding: 1.9rem 2rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+  flex-wrap: wrap;
+}
+.mva-play-band h3 { font-size: 1.05rem; font-weight: 700; margin: 0; color: #f2f0ea; }
+.mva-play-band p { font-size: .85rem; color: #b2acba; margin: .45rem 0 0; line-height: 1.5; }
+.mva-play-band a { color: var(--mva-play-lift) !important; font-weight: 500; font-size: .9rem; white-space: nowrap; text-decoration: none; }
+
+/* ------------------------------------------------------------------ the critique
+
+   Describe, analyse, interpret, judge — the four steps, in that order, used on
+   every gallery exhibit and on student work. The numbering is not decoration:
+   the single most common failure in a critique is judging before describing, and
+   a numbered ladder is the cheapest way to make skipping a step visible.
+
+   Step four is the only one that gets the accent, because it is the only one
+   that is allowed to be an opinion.                                          */
+
+.mva-critique {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem; counter-reset: critique;
+}
+.mva-crit__step {
+  border: 1px solid var(--mva-border); border-left: 3px solid var(--mva-border);
+  border-radius: 0 var(--mva-r-md) var(--mva-r-md) 0;
+  background: var(--mva-surface); padding: 1rem 1.15rem;
+  font-size: .89rem; color: var(--mva-ink-2); line-height: 1.55;
+}
+.mva-crit__step p { margin: 0; font-size: inherit; color: inherit; }
+.mva-crit__k {
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mva-muted);
+  margin-bottom: .5rem;
+}
+.mva-crit__step--verdict {
+  border-left-color: var(--mva-primary);
+  background: color-mix(in oklab, var(--mva-primary) 5%, var(--mva-surface));
+}
+.mva-crit__step--verdict .mva-crit__k { color: var(--mva-primary); }
+
+@media (max-width: 760px) {
+  .mva-critique { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------------------------------------------------------- exhibit chrome */
+
+/* A gallery exhibit shows someone else's work next to ours. The original gets
+   a frame and a generous caption; the recreation gets neither, so the two are
+   never confused on a page that is arguing about the difference. */
+.mva-page > .mva-block img[src*="/img/"] {
+  border: 1px solid var(--mva-hairline);
+  border-radius: var(--mva-r-md);
+  display: block;
+}
+
+/* A long file name in a sentence would push a phone screen sideways. */
+.mva-page p code, .mva-page li code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Quarto's code fold, brought into the system. The point of the exhibit is
+   that the code is there to be opened, so the summary has to look clickable
+   rather than look like a caption. */
+.mva-page details.code-fold > summary {
+  font-size: .78rem; font-weight: 600; letter-spacing: .03em;
+  color: var(--mva-primary); cursor: pointer;
+  padding: .35rem 0; list-style: none;
+}
+.mva-page details.code-fold > summary::marker,
+.mva-page details.code-fold > summary::-webkit-details-marker { display: none; }
+.mva-page details.code-fold > summary::before {
+  content: "\203A"; display: inline-block; margin-right: .45rem;
+  transition: transform .15s ease;
+}
+.mva-page details.code-fold[open] > summary::before { transform: rotate(90deg); }
+
+/* -------------------------------------------------------- original vs ours
+
+   Every gallery exhibit ends up making the same claim — "this is a faithful
+   recreation" — and the only honest way to support it is to put the two at the
+   SAME SIZE and the SAME ASPECT RATIO, adjacent, and let the reader check.
+   Any other layout is asking to be trusted.                                  */
+
+.mva-compare {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem; margin-top: 1.8rem;
+}
+.mva-compare__pane { min-width: 0; }
+.mva-compare__k {
+  font-size: .66rem; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--mva-muted); margin-bottom: .5rem;
+}
+.mva-compare__pane img,
+.mva-compare__pane .figure img,
+.mva-compare__pane p > img {
+  width: 100%; height: auto; display: block;
+  /* The original's exact proportions. Each exhibit sets its own on the block,
+     ::: {.mva-compare style="--mva-compare-ratio: 595 / 151"}; the default
+     is the warming stripes', which this rule was first written for. */
+  aspect-ratio: var(--mva-compare-ratio, 3780 / 2126);
+  border: 1px solid var(--mva-hairline);
+  border-radius: var(--mva-r-sm);
+}
+.mva-compare__pane figure, .mva-compare__pane p { margin: 0; }
+
+@media (max-width: 760px) {
+  .mva-compare { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ------------------------------------------------------- how to read it (key)
+
+   Sits directly under the original on a gallery exhibit. It is a LEGEND, not a
+   description: what each mark means, so a reader who has never seen the piece
+   can decode it before being asked to judge it.
+
+   Deliberately distinct from the critique's "01 Describe". Describe is a
+   disciplined inventory the reader performs; this is orientation we provide.
+   Without it the critique asks people to analyse something they cannot yet read.
+
+   There is a small irony worth keeping: several of these originals need a key
+   precisely because they do not carry one. Minard has no legend at all.      */
+
+.mva-key {
+  border-left: 3px solid var(--mva-border);
+  background: var(--mva-strip);
+  border-radius: 0 var(--mva-r-md) var(--mva-r-md) 0;
+  padding: 1rem 1.2rem .9rem; margin: 1.3rem 0 0;
+}
+.mva-key__title {
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mva-muted); margin-bottom: .7rem;
+}
+.mva-key__row {
+  display: flex; align-items: baseline; gap: .6rem;
+  font-size: .86rem; color: var(--mva-ink-2); line-height: 1.5;
+  margin-bottom: .45rem;
+}
+.mva-key__row:last-child { margin-bottom: 0; }
+.mva-key__row p { margin: 0; font-size: inherit; color: inherit; }
+
+/* the swatch: a colour chip, or a tapering bar where WIDTH is the encoding */
+.mva-key__sw {
+  flex: 0 0 auto; width: 15px; height: 15px; border-radius: 3px;
+  display: inline-block; position: relative; top: 2px;
+  border: 1px solid color-mix(in oklab, var(--mva-ink) 12%, transparent);
+}
+.mva-key__sw--wide { width: 26px; height: 13px; border-radius: 2px; }
+.mva-key__sw--none {
+  border-style: dashed; background: transparent;
+  border-color: var(--mva-faint);
+}
+
+@media (max-width: 600px) { .mva-key__row { font-size: .82rem; } }
+
+/* ------------------------------------------------------- the gallery overview
+
+   One tile per case, built or planned, from gallery.yml. The thumbnails use
+   object-fit: contain rather than cover: these are charts, and cropping one to
+   fit a tile cuts its axes off. Letterboxing wastes a little space and tells
+   the truth, which is the trade this whole site keeps making.                */
+
+.mva-exhibits {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem; margin-top: 1.6rem;
+}
+
+.mva-ex {
+  display: flex; flex-direction: column; text-decoration: none;
+  border: 1px solid var(--mva-border); border-radius: var(--mva-r-md);
+  background: var(--mva-surface); overflow: hidden;
+  transition: border-color .15s ease, transform .15s ease;
+}
+a.mva-ex:hover {
+  border-color: var(--mva-accent, var(--mva-primary));
+  transform: translateY(-2px);
+}
+a.mva-ex:hover .mva-ex__name { color: var(--mva-primary); }
+
+.mva-ex__thumb {
+  display: block; aspect-ratio: 16 / 9; background: var(--mva-strip);
+  border-bottom: 1px solid var(--mva-hairline);
+}
+.mva-ex__thumb img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.mva-ex__thumb--empty {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--mva-faint); font-size: .72rem; letter-spacing: .09em;
+  text-transform: uppercase; text-align: center; padding: 0 1rem;
+}
+
+.mva-ex__move {
+  font-size: .62rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mva-accent, var(--mva-primary));
+  margin: .9rem .95rem 0;
+}
+.mva-ex__name {
+  font-size: 1rem; font-weight: 700; color: var(--mva-ink);
+  margin: .3rem .95rem 0; line-height: 1.25;
+}
+.mva-ex__by {
+  font-size: .7rem; color: var(--mva-faint); margin: .2rem .95rem 0;
+}
+.mva-ex__why {
+  font-size: .82rem; color: var(--mva-ink-3); line-height: 1.5;
+  margin: .55rem .95rem 1rem;
+}
+
+/* Planned cases stay in the grid at lower contrast: the gallery is a syllabus
+   as well as a set of pages, and hiding what is coming would lose that. */
+.mva-ex--planned { background: transparent; border-style: dashed; }
+.mva-ex--planned .mva-ex__name { color: var(--mva-ink-3); }
+.mva-ex__soon {
+  font-size: .62rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mva-faint);
+  margin: 0 .95rem 1rem;
+}
+
+@media (max-width: 980px) { .mva-exhibits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .mva-exhibits { grid-template-columns: minmax(0, 1fr); } }
+
+/* --------------------------------------------------- gallery filter and groups
+
+   The chips filter by rhetorical move; the box searches name, creator, move
+   and description. Both only hide cards — see assets/gallery-filter.js for why
+   the grid has to be complete before any of this runs.                       */
+
+.mva-galbar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .6rem;
+  margin: 1.6rem 0 .4rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--mva-hairline);
+}
+.mva-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.mva-chip {
+  font: inherit; font-size: .76rem; cursor: pointer;
+  border: 1px solid var(--mva-border); background: transparent;
+  color: var(--mva-ink-3); border-radius: 999px; padding: .34rem .8rem;
+  transition: border-color .12s ease, background .12s ease, color .12s ease;
+}
+.mva-chip:hover { border-color: var(--mva-primary); color: var(--mva-primary); }
+.mva-chip--on {
+  background: var(--mva-primary); border-color: var(--mva-primary);
+  color: #fff; font-weight: 500;
+}
+/* the dark ground lifts the green, so white on it drops to 2:1 */
+body.quarto-dark .mva-chip--on { color: var(--mva-deep); }
+.mva-chip:focus-visible {
+  outline: 2px solid var(--mva-primary); outline-offset: 2px;
+}
+
+.mva-search { margin-left: auto; display: block; }
+.mva-search input {
+  font: inherit; font-size: .8rem; width: 15rem; max-width: 100%;
+  padding: .38rem .75rem; color: var(--mva-ink);
+  background: var(--mva-surface);
+  border: 1px solid var(--mva-border); border-radius: 999px;
+}
+.mva-search input:focus-visible {
+  outline: none; border-color: var(--mva-primary);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--mva-primary) 18%, transparent);
+}
+.mva-search input::placeholder { color: var(--mva-faint); }
+
+.mva-galcount {
+  flex: 0 0 100%; margin: 0; font-size: .72rem; color: var(--mva-faint);
+  letter-spacing: .04em;
+}
+.mva-galempty {
+  margin: 2.5rem 0; font-size: .9rem; color: var(--mva-ink-3);
+}
+.mva-linkish {
+  font: inherit; font-size: inherit; cursor: pointer; padding: 0;
+  background: none; border: 0; color: var(--mva-primary);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+
+.mva-galgroup { margin-top: 2.6rem; }
+.mva-galgroup__h {
+  font-size: .8rem; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--mva-ink-2);
+  margin: 0 0 .2rem; border: 0; padding: 0;
+}
+.mva-galgroup__h span {
+  display: block; font-size: .78rem; font-weight: 400; letter-spacing: 0;
+  text-transform: none; color: var(--mva-faint); margin-top: .25rem;
+}
+.mva-galgroup .mva-exhibits { margin-top: 1rem; }
+
+/* The utility Bootstrap provides is not guaranteed in every theme build, and
+   the search label depends on it. */
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ------------------------------------------------- original not yet included
+
+   A visible, consistent slot for an exhibit whose original we do not hold. It
+   names the file to drop in and where the source is, so a gap reads as a task
+   rather than as a design decision. Every exhibit shows its original or says
+   why it does not.                                                          */
+
+.mva-missing {
+  border: 1px dashed var(--mva-border);
+  border-radius: var(--mva-r-md);
+  background: var(--mva-strip);
+  padding: 1.6rem 1.4rem; text-align: center;
+  color: var(--mva-ink-3); font-size: .87rem; line-height: 1.55;
+}
+.mva-missing__label {
+  font-size: .66rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mva-muted); margin-bottom: .6rem;
+}
+.mva-missing code {
+  font-size: .82rem; background: var(--mva-surface);
+  padding: .1rem .35rem; border-radius: 4px;
+}
+.mva-missing p { margin: .4rem 0 0; font-size: inherit; color: inherit; }
+
+/* ------------------------------------------------------- credit line (TASL)
+
+   A licence that requires attribution requires the attribution to be VISIBLE,
+   not implied by a sentence that mentions the author. This is the standard
+   Title / Author / Source / Licence line, set apart from the caption so it
+   reads as a credit rather than as commentary, and so it survives someone
+   rewriting the prose around it.                                            */
+
+.mva-attrib {
+  font-size: .74rem; line-height: 1.5; color: var(--mva-ink-3);
+  border-left: 2px solid var(--mva-border);
+  padding: .1rem 0 .1rem .7rem; margin: .9rem 0 0;
+}
+.mva-attrib a { color: var(--mva-ink-3); text-underline-offset: 2px; }
+.mva-attrib a:hover { color: var(--mva-primary); }
+
+/* ------------------------------------------------------------------ callouts */
+
+.mva-note {
+  border-left: 3px solid var(--mva-accent, var(--mva-primary));
+  background: color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 5%, var(--mva-surface));
+  border-radius: 0 var(--mva-r-sm) var(--mva-r-sm) 0;
+  padding: .85rem 1rem; margin: 1.1rem 0;
+}
+.mva-note__label { font-size: .7rem; font-weight: 700; letter-spacing: .05em; color: var(--mva-accent, var(--mva-primary)); }
+.mva-note p { font-size: .85rem; color: var(--mva-ink-2); line-height: 1.5; margin: .35rem 0 0; }
+/* Worksheet: the "Draw it" step in the work groups, done on paper with no
+   laptop. Dashed like a sheet of paper, numbered prompts, a dotted writing
+   line under each. Ported unchanged from CADC's .cadc-paper (its "Sketch the
+   pipeline first"), so the two stay mergeable. */
+.mva-paper {
+  margin: 1.4rem 0 1.9rem; padding: 1.1rem 1.35rem 1.25rem;
+  border: 1.5px dashed color-mix(in oklab, var(--mva-ink-3) 40%, transparent);
+  border-radius: var(--mva-r-md); background: var(--mva-surface);
+}
+.mva-paper__label {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .7rem; font-weight: 700; letter-spacing: .06em; color: var(--mva-ink-3);
+}
+.mva-paper__label::before {
+  content: ""; width: 15px; height: 15px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mva-paper__label p { margin: 0; }
+.mva-paper__question p { font-size: 1.02rem; line-height: 1.45; color: var(--mva-ink); margin: .6rem 0 0; }
+.mva-paper > p { font-size: .9rem; color: var(--mva-ink-2); margin: .6rem 0 0; }
+.mva-paper ol, .mva-paper ul { list-style: none; counter-reset: paper; padding-left: 0; margin: .9rem 0 0; }
+.mva-paper li {
+  counter-increment: paper; position: relative;
+  padding: .12rem 0 1.2rem 2.25rem; margin: 0 0 .75rem; font-size: .92rem;
+  border-bottom: 1px dotted color-mix(in oklab, var(--mva-ink-3) 45%, transparent);
+}
+.mva-paper li:last-child { margin-bottom: 0; }
+.mva-paper li::before {
+  content: counter(paper); position: absolute; left: 0; top: .05rem;
+  width: 1.45rem; height: 1.45rem; border-radius: 50%;
+  border: 1.5px solid var(--mva-ink-3); color: var(--mva-ink-3);
+  display: grid; place-items: center; font-size: .72rem; font-weight: 700;
+}
+.mva-paper__foot p { font-size: .8rem; color: var(--mva-muted); margin: .9rem 0 0; }
+
+.mva-note--trap    { --mva-accent: var(--mva-era-4); }
+.mva-note--check    { --mva-accent: var(--mva-era-5); }
+.mva-note--predict  { --mva-accent: var(--mva-primary); }
+
+/* ------------------------------------------------------------------- chrome */
+
+/* Both bars used to read much smaller than they look here, for two reasons
+   worth knowing before changing these numbers.
+
+   THE LOGO WAS CLAMPED. Bootstrap ships `.navbar-brand img { max-height: 24px }`,
+   which beat the height below on specificity, so the mark rendered at 24px and
+   no edit to `height` alone could move it. Hence `max-height: none`.
+
+   THE FOOTER SHRANK TWICE. Quarto sizes the three footer columns at .825em of
+   the bar, so a size set on `.nav-footer` alone arrived multiplied: .72rem of a
+   17px root is 12.2px, and the columns then rendered at 10.1px. That is below
+   the size any of this is comfortable to read at. The columns are pinned to 1em
+   so the size set here is the size that lands. */
+
+.navbar { border-bottom: 1px solid var(--mva-hairline); padding-block: .3rem; }
+.navbar-brand {
+  display: inline-flex; align-items: center; gap: .6rem;
+  font-weight: 700; letter-spacing: .02em; font-size: 1.35rem;
+}
+.navbar-brand img {
+  height: 30px; max-height: none; width: auto; display: block;
+  filter: brightness(0);   // white mark -> near-black on the light navbar
+  opacity: .88;
+}
+body.quarto-dark .navbar-brand img { filter: none; opacity: 1; }
+.navbar-nav .nav-link { font-size: 1.1rem; }
+
+.nav-footer {
+  border-top: 1px solid var(--mva-hairline);
+  font-size: .85rem; padding-block: 1rem;
+}
+/* (0,2,0) to match Quarto's own `.nav-footer .nav-footer-left`, which a
+   single-class selector loses to. */
+.nav-footer .nav-footer-left,
+.nav-footer .nav-footer-center,
+.nav-footer .nav-footer-right { font-size: 1em; }
+
+/* On a phone the three columns are three fragments fighting over one line, and
+   raising the type made that worse rather than better. Stack them instead. */
+@media (max-width: 575.98px) {
+  .nav-footer {
+    flex-direction: column; align-items: center; gap: .45rem; text-align: center;
+  }
+  .nav-footer .nav-footer-left,
+  .nav-footer .nav-footer-center,
+  .nav-footer .nav-footer-right {
+    text-align: center; flex: 0 0 auto;
+    /* Quarto reserves a min-height on the centre column, and gives it a top
+       margin, for a row of footer buttons this site does not use. Side by side
+       neither shows; stacked, both read as stray gaps. */
+    min-height: 0; margin-top: 0;
+  }
+}
+
+/* the site never scrolls sideways; wide things scroll inside themselves */
+.mva-scroll-x { overflow-x: auto; }
+
+/* ------------------------------------------- playground: orientation brief */
+/* Sits between the lede and the embedded tool: what to do, what you take away. */
+
+.mva-brief {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1px; background: var(--mva-hairline);
+  border: 1px solid var(--mva-hairline); border-radius: var(--mva-r-md);
+  overflow: hidden; margin: 1.6rem 0 .4rem;
+}
+.mva-brief__col { background: var(--mva-surface); padding: .95rem 1.15rem; }
+.mva-brief__k {
+  font-size: .65rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mva-muted);
+}
+.mva-brief__col p,
+.mva-brief__col ol,
+.mva-brief__col ul {
+  font-size: .87rem; color: var(--mva-ink-2); line-height: 1.5;
+  margin: .4rem 0 0; padding-left: 1.1rem;
+}
+.mva-brief__col p { padding-left: 0; }
+.mva-brief__col li + li { margin-top: .3rem; }
+.mva-brief__col li::marker { color: var(--mva-muted); font-variant-numeric: tabular-nums; }
+.mva-brief__col > :first-child { margin-top: 0; }
+.mva-brief__time { font-weight: 400; color: var(--mva-muted); letter-spacing: .06em; }
+
+/* ============================================================================
+   Page vocabulary — Info, Assessment, Projects
+
+   The schedule taught the rest of the site three weights: a grid of equal
+   things, a numbered sequence, and one heavy block for what matters most.
+   These reuse that grammar rather than inventing a second one:
+
+     .mva-cards / .mva-card   a grid of equal things   (like .mva-slots)
+     .mva-stage                a numbered sequence      (like .mva-wk rows)
+     .mva-weights              proportion, drawn to scale
+     .mva-matrix               a table you have to read, not scan
+
+   Every one of them takes --mva-accent, so a block can be tinted to the week,
+   the era or the phase it belongs to without a new class.
+   ========================================================================= */
+
+.mva-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+/* fixed counts, for when auto-fit would leave a widow on the last row */
+.mva-cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mva-cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.mva-card {
+  background: var(--mva-surface); border: 1px solid var(--mva-hairline);
+  border-radius: var(--mva-r-lg); padding: 1.2rem 1.3rem;
+  color: inherit; text-decoration: none;
+  transition: border-color .15s ease, transform .15s ease;
+}
+a.mva-card:hover { border-color: var(--mva-accent, var(--mva-primary)); transform: translateY(-2px); }
+/* left rule, same device the week cards use */
+.mva-card--lead { border-left: 4px solid var(--mva-accent, var(--mva-primary)); }
+/* top rule, for blocks that are alternatives to each other (the two lanes) */
+.mva-card--lane { border-top: 3px solid var(--mva-accent, var(--mva-primary)); }
+
+.mva-card__label {
+  font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--mva-accent, var(--mva-primary));
+}
+.mva-card__n {
+  font-size: 1.5rem; font-weight: 700; line-height: 1; letter-spacing: -.03em;
+  color: var(--mva-accent, var(--mva-primary)); font-variant-numeric: tabular-nums;
+}
+.mva-card h3 { font-size: 1.02rem; font-weight: 700; margin: .6rem 0 0; letter-spacing: -.015em; }
+.mva-card p  { font-size: .87rem; color: var(--mva-ink-3); line-height: 1.55; margin: .5rem 0 0; }
+.mva-card ul { margin: .6rem 0 0; padding-left: 1.05rem; }
+.mva-card li { font-size: .84rem; color: var(--mva-ink-3); line-height: 1.55; margin-bottom: .2rem; }
+.mva-card li::marker { color: var(--mva-accent, var(--mva-primary)); }
+/* A small chart at the top of a card: what the linked piece looks like.
+   Week 7's are drawn 5:2 by R/build-week07-thumbs.R. */
+.mva-card__thumb { margin-bottom: .9rem; }
+.mva-glyph.mva-card__thumb img { aspect-ratio: 5 / 2; }
+/* a CTA inside a card breaks under the prose rather than flowing beside it */
+.mva-card .mva-cta { display: flex; width: max-content; margin-top: 1rem; font-size: .82rem; padding: .55rem .9rem; }
+/* A reading on a week page: the full reference under the card, in small type.
+   Ported from CADC's .cadc-card__cite. */
+.mva-card__cite { margin-top: .85rem; padding-top: .7rem; border-top: 1px solid var(--mva-hairline); }
+.mva-card__cite p {
+  font-size: .8rem; line-height: 1.5; color: var(--mva-muted);
+  padding-left: 1.4em; text-indent: -1.4em; margin: 0; overflow-wrap: anywhere;
+}
+.mva-card__cite a { color: inherit; }
+/* a card with a reference and a button: the button sits at the bottom, so
+   neighbouring cards line up whatever their text length */
+/* (Quarto wraps a card's ### heading and what follows in a <section>) */
+.mva-card:has(.mva-card__cite),
+.mva-card:has(.mva-card__cite) > section { display: flex; flex-direction: column; }
+.mva-card:has(.mva-card__cite) > section { flex: 1 1 auto; }
+.mva-card:has(.mva-card__cite) p:has(> .mva-cta) { margin-top: auto; padding-top: .9rem; margin-bottom: 0; }
+
+/* a lozenge for a one-word fact: a lane, a category, a status */
+.mva-tag {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  padding: .24rem .55rem; border-radius: 5px; white-space: nowrap;
+  color: var(--mva-accent, var(--mva-primary));
+  background: color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 11%, transparent);
+  border: 1px solid color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 30%, transparent);
+}
+/* on a card the tag is the last thing, sitting below the prose */
+.mva-card > .mva-tag { margin-top: .9rem; }
+
+.mva-tag--unaided { --mva-accent: var(--mva-era-4); }
+.mva-tag--ai      { --mva-accent: var(--mva-play); }
+
+/* --------------------------------------------------------- numbered stage */
+/* .mva-entry is the unnumbered form; use this only where the number carries
+   information (portfolio step 2 of 4, week 6 of 8). */
+
+.mva-stage {
+  display: grid; grid-template-columns: 2.4rem 1fr; gap: 1.2rem;
+  padding: 1.5rem 0; border-top: 1px solid var(--mva-hairline);
+}
+.mva-stage:first-of-type { border-top: none; padding-top: .3rem; }
+/* the body is a grid item: without this a wide code block in it widens the page on a phone */
+.mva-stage__body { min-width: 0; }
+.mva-stage__n {
+  font-size: 1.45rem; font-weight: 700; line-height: 1.1; letter-spacing: -.03em;
+  color: var(--mva-accent, var(--mva-primary)); font-variant-numeric: tabular-nums;
+}
+.mva-stage__meta {
+  font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mva-muted);
+}
+.mva-stage h3 { font-size: 1.2rem; font-weight: 700; margin: .35rem 0 0; letter-spacing: -.02em; }
+.mva-stage p  { font-size: .9rem; color: var(--mva-ink-3); line-height: 1.6; margin: .5rem 0 0; max-width: 62ch; }
+.mva-stage ul { margin: .55rem 0 0; padding-left: 1.1rem; max-width: 62ch; }
+.mva-stage li { font-size: .87rem; color: var(--mva-ink-3); line-height: 1.6; margin-bottom: .2rem; }
+.mva-stage .mva-cta { margin-top: 1rem; font-size: .85rem; padding: .62rem 1rem; }
+
+/* ------------------------------------------------------------- proportion */
+/* Widths are the weights: the exam block is 40% of the bar because it is 40%
+   of the grade. Set flex-grow inline to the number you are naming. */
+
+.mva-weights { display: flex; gap: 8px; flex-wrap: wrap; }
+.mva-weight {
+  /* basis 0 so flex-grow alone sets the width: the block really is the weight */
+  flex: 1 1 0; min-width: 180px;
+  display: flex; flex-direction: column;
+  border-radius: var(--mva-r-lg); padding: 1.15rem 1.25rem;
+  background: color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 8%, var(--mva-surface));
+  border: 1px solid color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 28%, var(--mva-surface));
+}
+.mva-weight__pct {
+  font-size: 1.9rem; font-weight: 700; line-height: 1; letter-spacing: -.035em;
+  color: var(--mva-accent, var(--mva-primary)); font-variant-numeric: tabular-nums;
+}
+.mva-weight__name { font-size: .95rem; font-weight: 700; color: var(--mva-ink); margin-top: .55rem; }
+.mva-weight__note { font-size: .8rem; color: var(--mva-ink-3); line-height: 1.5; margin-top: .3rem; }
+.mva-weight .mva-tag { margin-top: auto; padding-top: 0; align-self: flex-start; }
+.mva-weight__note { margin-bottom: .8rem; }
+/* as a link to its section below (the assessment page): the bar is the
+   page's table of contents */
+a.mva-weight { color: inherit; text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+a.mva-weight:hover { border-color: var(--mva-accent, var(--mva-primary)); transform: translateY(-2px); text-decoration: none; }
+
+/* ------------------------------------------------------------ assignments */
+/* One graded component and everything that belongs to it. The head is tinted
+   exactly like the component's block in .mva-weights, so the bar above and
+   the sections below read as one set; the body hangs under a rule in the same
+   accent, so a reader always knows which assignment a detail belongs to.
+   Set --mva-accent on .mva-assign, the same token as its .mva-weight. */
+
+.mva-assign { margin: 0 0 5.4rem; scroll-margin-top: 5rem; }
+.mva-assign__head {
+  display: grid; grid-template-columns: 6.2rem 1fr; gap: 0 1.4rem; align-items: start;
+  border-radius: var(--mva-r-lg); padding: 1.7rem 1.8rem 1.6rem;
+  background: color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 8%, var(--mva-surface));
+  border: 1px solid color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 28%, var(--mva-surface));
+}
+.mva-assign__pct {
+  font-size: 3rem; font-weight: 700; line-height: .95; letter-spacing: -.045em;
+  color: var(--mva-accent, var(--mva-primary)); font-variant-numeric: tabular-nums;
+}
+.mva-assign__n {
+  font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--mva-accent, var(--mva-primary));
+}
+.mva-assign__head h2 {
+  font-size: clamp(1.55rem, 2.8vw, 2rem); line-height: 1.08; letter-spacing: -.028em;
+  margin: .4rem 0 0; color: var(--mva-ink);
+}
+.mva-assign__tag {
+  font-family: "Newsreader", Georgia, serif; font-style: italic;
+  font-size: 1.12rem; color: var(--mva-ink-2); margin-top: .35rem;
+}
+.mva-assign__when { font-size: .86rem; color: var(--mva-ink-3); margin-top: .75rem; }
+
+.mva-assign__body {
+  margin: 2.2rem 0 0 1.1rem; padding-left: 1.9rem;
+  border-left: 2px solid color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 40%, var(--mva-surface));
+}
+.mva-assign__body > p,
+.mva-assign__intro p { font-size: 1.02rem; line-height: 1.6; color: var(--mva-ink-2); max-width: 66ch; }
+.mva-assign__body .mva-block { margin: 0 0 2.8rem; }
+.mva-assign__body .mva-block:last-child { margin-bottom: 0; }
+.mva-assign__intro { margin-bottom: 2.8rem; }
+/* the sub-sections take the assignment's accent, so they read as its parts */
+.mva-assign__body .mva-section-label { color: var(--mva-accent, var(--mva-primary)); margin-bottom: 1.1rem; }
+
+@media (max-width: 760px) {
+  .mva-assign__head { grid-template-columns: 1fr; gap: .7rem; padding: 1.35rem 1.25rem; }
+  .mva-assign__pct { font-size: 2.4rem; }
+  .mva-assign__body { margin-left: .3rem; padding-left: 1.05rem; }
+}
+
+/* ------------------------------------------------------------------ tables */
+/* A wrapper around an ordinary markdown table, so the content stays markdown
+   and stays editable. Wide tables scroll inside themselves. */
+
+.mva-matrix { overflow-x: auto; margin: 0; }
+.mva-matrix > table {
+  width: 100%; border-collapse: collapse; font-size: .86rem; margin: 0;
+}
+.mva-matrix th {
+  text-align: left; vertical-align: bottom;
+  font-size: .66rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--mva-muted); padding: 0 .9rem .6rem; border-bottom: 1px solid var(--mva-border);
+}
+.mva-matrix td {
+  padding: .85rem .9rem; border-top: 1px solid var(--mva-hairline);
+  color: var(--mva-ink-3); line-height: 1.55; vertical-align: top;
+}
+.mva-matrix td:first-child { color: var(--mva-ink); font-weight: 600; }
+.mva-matrix tbody tr:first-child td { border-top: none; }
+/* a markdown table arrives as Bootstrap's .table with a colgroup of equal
+   widths; drop both so the content decides */
+.mva-matrix th, .mva-matrix td { border-bottom: 0; }
+.mva-matrix col { width: auto !important; }
+/* rubrics end in a weight column that should never wrap */
+.mva-matrix--rubric th:last-child,
+.mva-matrix--rubric td:last-child { white-space: nowrap; text-align: right; width: 1%; }
+/* a full rubric: the criterion, then one column per level. Too wide to squeeze
+   onto a phone, so it keeps a minimum width and scrolls inside its own box */
+.mva-matrix--levels > table { min-width: 760px; table-layout: fixed; }
+.mva-matrix--levels th:first-child, .mva-matrix--levels td:first-child { width: 19%; }
+.mva-matrix--levels td { font-size: .8rem; }
+.mva-matrix--levels td:first-child { font-size: .84rem; }
+/* the row that is not a disclosure question but a misconduct one */
+.mva-matrix tr.is-out td { background: color-mix(in oklab, var(--mva-era-5) 7%, transparent); }
+.mva-matrix tr.is-out td:first-child { color: var(--mva-era-5); }
+
+/* lists inside a note, for house rules and the like */
+.mva-note ul { margin: .5rem 0 0; padding-left: 1.05rem; }
+.mva-note li { font-size: .85rem; color: var(--mva-ink-2); line-height: 1.6; margin-bottom: .15rem; }
+.mva-note li::marker { color: var(--mva-accent, var(--mva-primary)); }
+
+/* two columns for a list that is a set, not a sequence */
+.mva-cols { columns: 2; column-gap: 2.6rem; margin: 0; }
+.mva-cols li { break-inside: avoid; font-size: .9rem; color: var(--mva-ink-3); line-height: 1.6; margin-bottom: .45rem; }
+
+@media (max-width: 760px) {
+  .mva-cards--3, .mva-cards--2 { grid-template-columns: 1fr; }
+  .mva-cols { columns: 1; }
+  .mva-stage { grid-template-columns: 1.9rem 1fr; gap: .9rem; }
+}
+
+/* Written as a fenced div, a label's text arrives wrapped in a <p>, and the
+   surrounding block's own `p` rule would otherwise beat the label's type.
+   Hand the paragraph back to its container. */
+.mva-note__label > p,
+.mva-card__label > p,
+.mva-lecture__meta > p,
+.mva-play-band__time > p,
+.mva-stage__meta > p,
+.mva-stage__n > p,
+.mva-entry__meta > p,
+.mva-section-label > p,
+.mva-assign__pct > p,
+.mva-assign__n > p,
+.mva-assign__tag > p,
+.mva-assign__when > p,
+.mva-eyebrow > p {
+  margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit;
+}
+
+/* Pandoc turns a fenced div containing a heading into a <section>, so the
+   heading lands as the card's first child and its top margin doubles the
+   padding. */
+.mva-card > h3:first-child { margin-top: 0; }
+
+/* ============================================================================
+   Week pages — four strands, four shapes
+
+   A week page answers one question: what is on this week, and what am I meant
+   to do with each part of it. A flat list of identical rows cannot answer that,
+   so each strand keeps its own shape on every week page:
+
+     .mva-lecture        the one lecture  — a filled block in the week's era colour
+     .mva-cards + --lead the two labs     — outlined cards, ruled in VU blue
+     .mva-play-band      the playground   — the dark band it is everywhere else
+     .mva-stage          the portfolio    — a numbered step, in the portfolio red
+
+   Weight descends in that order, which is also the order of obligation: the
+   lecture is where the week starts, the labs are where you work, the playground
+   is optional, and the portfolio step is the thing with a deadline on it.
+   The call to action stays VU blue throughout — the era tints the block, never
+   the button, so "blue means you can click it" survives all five eras.
+   ========================================================================= */
+
+.mva-lecture {
+  border-radius: var(--mva-r-xl);
+  border: 1px solid color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 26%, var(--mva-surface));
+  background: color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 8%, var(--mva-surface));
+  padding: 1.8rem 2rem 2rem;
+}
+.mva-lecture__meta {
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--mva-accent, var(--mva-primary));
+}
+.mva-lecture h2 {
+  font-size: 1.55rem; font-weight: 700; letter-spacing: -.025em;
+  margin: .5rem 0 0;
+}
+.mva-lecture p {
+  font-size: .95rem; color: var(--mva-ink-2); line-height: 1.6;
+  margin: .7rem 0 0; max-width: 66ch;
+}
+.mva-lecture .mva-cta { margin-top: 1.4rem; font-size: .88rem; padding: .68rem 1.1rem; }
+
+/* a lab card is a .mva-card; the lock chip sits on its own line inside one */
+.mva-card .mva-locked { margin-left: 0; margin-top: .1rem; }
+
+/* "this page is not up yet" — said once, the same way, wherever it is true */
+.mva-soon {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .75rem; color: var(--mva-faint); margin-top: 1rem;
+}
+
+/* ------------------------------------------------- playground, on a week page */
+/* The home page band names the playground once. A week page names that week's
+   tools, so the band has to hold several — and stays dark, because being
+   visibly not-a-lecture and not-a-lab is the whole point of it. */
+
+.mva-play-band--week { display: block; }
+.mva-play-band--week h3 { margin: .55rem 0 0; }
+.mva-play-band__tools {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px; margin-top: 1.4rem;
+}
+.mva-play-band__tool {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: var(--mva-r-lg); padding: 1.05rem 1.15rem;
+  transition: border-color .15s ease, background .15s ease;
+}
+.mva-play-band__tool:hover {
+  border-color: var(--mva-play-lift); background: rgba(255, 255, 255, .09);
+}
+.mva-play-band__tool h4 { font-size: .95rem; font-weight: 700; margin: 0; color: #f2f0ea; }
+.mva-play-band__tool p { font-size: .8rem; color: #b2acba; line-height: 1.5; margin: .45rem 0 0; }
+.mva-play-band__tool .go { display: inline-block; margin-top: .4rem; font-weight: 500; }
+.mva-play-band__time {
+  font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--mva-play-lift);
+}
+
+@media (max-width: 760px) {
+  .mva-lecture { padding: 1.4rem 1.3rem 1.6rem; }
+  .mva-play-band--week { padding: 1.5rem 1.3rem; }
+}
+
+/* ============================================================================
+   FIELD GUIDE — the decision tree page ({{< chooser >}}, assets/chooser.js)
+
+   Shaped like data-to-viz.com's tree on purpose, because that shape works:
+   pick the kind of data, follow the branches down, and the leaves are the
+   forms that can carry it. Two departures. The leaves are real ggplot output
+   rather than icons, like every other glyph on this site. And each form opens
+   onto what it CLAIMS, not only what it is called.
+
+   Without the script every section and every form is on the page, and the
+   leaves are anchor links. The .mva-ch--js class is what turns sections
+   into tabs; nothing below hides content unless that class is present.
+   ========================================================================= */
+
+.mva-ch__tabs {
+  display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.6rem 0 1.8rem;
+}
+.mva-ch__tabs .mva-chip {
+  text-decoration: none; display: inline-flex; align-items: baseline; gap: .45rem;
+  font-size: .86rem; padding: .44rem 1rem;
+}
+.mva-ch__wk {
+  font-size: .64rem; letter-spacing: .07em; text-transform: uppercase; opacity: .72;
+}
+
+.mva-ch__panel { margin: 0 0 3.4rem; }
+.mva-ch__head  { font-size: 1.35rem; margin: 0 0 .35rem; border: 0; }
+.mva-ch__headwk {
+  font-size: .7rem; font-weight: 500; color: var(--mva-faint);
+  letter-spacing: .07em; text-transform: uppercase; margin-left: .4rem;
+}
+.mva-ch__lede { color: var(--mva-ink-3); max-width: 46rem; margin: 0 0 .6rem; }
+
+/* With the script, the tab is the heading. Keep it for screen readers. */
+.mva-ch--js .mva-ch__head {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+
+/* "Think twice" is a caution, not a mistake, so it does not borrow
+   --mva-bad (reserved for .mva-badexample). A pale peach instead: the one
+   warm note on a green page, quiet enough to sit beside the thumbnails. */
+.mva-ch {
+  --mva-ch-caution:      #8f5530;   /* 5:1 on the tint below */
+  --mva-ch-caution-bg:   #fbecdf;
+  --mva-ch-caution-line: #efcdb1;
+}
+body.quarto-dark .mva-ch {
+  --mva-ch-caution:      #f2cbab;
+  --mva-ch-caution-bg:   rgba(242, 203, 171, .12);
+  --mva-ch-caution-line: rgba(242, 203, 171, .36);
+}
+
+.mva-ch__scroll { padding: .4rem 0 1rem; }
+
+/* ---- the tree ---------------------------------------------------------------
+   Connectors are borders on pseudo-elements: each branch draws the half of the
+   horizontal rule above it that points at its siblings, and a vertical stem
+   drops from every node to the row below.
+
+   IT ALWAYS FITS ITS BOX. Every branch is as wide as its share of the leaf
+   columns below it — flex-grow, written inline by the shortcode — and nothing
+   has a minimum width, so on a narrower page the leaves shrink rather than
+   push the page sideways. At 1120px and below, where the widest tree's seven
+   columns would get narrower than a node, it becomes an indented list.
+
+   Every node is the same box, 7.5rem by two lines, whatever its label and
+   however wide its branch, so rows line up and no label sits in a bigger box
+   than its neighbour. That box is why chooser.yml keeps labels under about 28
+   characters and a tab to seven columns. Every leaf card is the same height
+   too (room for a two-line name; the caution flag is a badge on the corner,
+   not a third line). */
+
+.mva-tree {
+  list-style: none; margin: 0; padding: 22px 0 0; width: 100%;
+  display: flex; justify-content: center; position: relative;
+}
+.mva-tree::before {             /* the stem down from the node above */
+  content: ""; position: absolute; top: 0; left: 50%; height: 22px;
+  border-left: 1.5px solid var(--mva-border);
+}
+/* The tab is the root, so the first row of nodes stands free: no stem above
+   it and no rule joining it. */
+.mva-ch__scroll > .mva-tree { padding-top: 0; }
+.mva-ch__scroll > .mva-tree::before,
+.mva-ch__scroll > .mva-tree > .mva-tree__branch::before,
+.mva-ch__scroll > .mva-tree > .mva-tree__branch::after { display: none; }
+.mva-ch__scroll > .mva-tree > .mva-tree__branch { padding-top: 0; }
+
+.mva-tree__branch {
+  position: relative; padding: 22px 6px 0;
+  flex: 1 1 0; min-width: 0;      /* flex-grow comes inline, per branch */
+  display: flex; flex-direction: column; align-items: center;
+}
+.mva-tree__branch::before,
+.mva-tree__branch::after {
+  content: ""; position: absolute; top: 0; width: 50%; height: 22px;
+  border-top: 1.5px solid var(--mva-border);
+}
+.mva-tree__branch::before { right: 50%; }
+.mva-tree__branch::after  { left: 50%; border-left: 1.5px solid var(--mva-border); }
+.mva-tree__branch:first-child::before,
+.mva-tree__branch:last-child::after  { border-top: 0; }
+.mva-tree__branch:last-child::before {
+  border-right: 1.5px solid var(--mva-border); border-radius: 0 9px 0 0;
+}
+.mva-tree__branch:first-child::after { border-radius: 9px 0 0 0; }
+.mva-tree__branch:only-child::before { display: none; }
+.mva-tree__branch:only-child::after  { border-top: 0; border-radius: 0; }
+
+.mva-tree__node {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  width: 7.5rem; max-width: 100%;
+  height: 3rem;                   /* two lines, fixed: every node the same box */
+  font-size: .76rem; font-weight: 600; line-height: 1.3; text-align: center;
+  color: var(--mva-ink-2); background: var(--mva-strip);
+  border: 1px solid var(--mva-border); border-radius: var(--mva-r-lg);
+  padding: .3rem .55rem;
+}
+
+/* the forms under a node hang in a column, joined by a short stem each */
+.mva-tree__forms {
+  list-style: none; margin: 0; padding: 18px 0 0; width: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.mva-tree__forms > li { position: relative; width: 100%; max-width: 156px; }
+.mva-tree__forms > li::before {
+  content: ""; position: absolute; left: 50%; top: -16px; height: 16px;
+  border-left: 1.5px solid var(--mva-border);
+}
+.mva-tree__forms > li:first-child::before { top: -18px; height: 18px; }
+
+.mva-leaf {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  width: 100%; text-decoration: none; color: inherit; text-align: center;
+  background: var(--mva-surface); border: 1px solid var(--mva-border);
+  border-radius: var(--mva-r-md); padding: .45rem .45rem .5rem;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.mva-leaf .mva-glyph { width: 100%; }
+.mva-leaf:hover {
+  border-color: var(--mva-primary); transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(9, 39, 35, .08);
+}
+.mva-leaf:focus-visible { outline: 2px solid var(--mva-primary); outline-offset: 2px; }
+.mva-leaf__name {
+  display: flex; align-items: center; justify-content: center;
+  min-height: calc(2 * 1.25em); margin-top: .3rem;
+  font-size: .76rem; font-weight: 600; line-height: 1.25; color: var(--mva-ink);
+}
+.mva-leaf:hover .mva-leaf__name { color: var(--mva-primary); }
+
+.mva-leaf__flag, .mva-form__flag {
+  font-size: .58rem; font-weight: 700; letter-spacing: .08em; line-height: 1;
+  text-transform: uppercase; white-space: nowrap;
+  color: var(--mva-ch-caution); background: var(--mva-ch-caution-bg);
+  border: 1px solid var(--mva-ch-caution-line); border-radius: 999px;
+  padding: .28rem .5rem;
+}
+.mva-leaf__flag { position: absolute; z-index: 1; top: -.6rem; right: .4rem; }
+body.quarto-dark .mva-leaf__flag { background: var(--mva-surface); }
+.mva-leaf--caution { border-style: dashed; border-color: var(--mva-ch-caution-line); }
+.mva-leaf--caution:hover { border-style: solid; }
+
+/* ---- every form, in full --------------------------------------------------
+   Read top to bottom: what it is and what it claims; the chart, beside when to
+   use it and what to watch for; then the code that drew that chart. */
+
+.mva-forms { margin-top: 1rem; }
+.mva-forms__head { font-size: 1.35rem; margin: 0 0 .4rem; border: 0; }
+
+.mva-form { padding: 1.8rem 0; border-top: 1px solid var(--mva-hairline); }
+.mva-form__head { max-width: 46rem; margin: 0 0 1.1rem; }
+.mva-form__kicker {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem;
+  font-size: .7rem; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--mva-muted); margin: 0 0 .4rem;
+}
+.mva-form__kicker a { color: inherit; text-decoration-color: var(--mva-border); }
+.mva-form__kicker a:hover { color: var(--mva-primary); }
+.mva-form__name { font-size: 1.35rem; margin: 0 0 .45rem; border: 0; }
+.mva-form__claim { font-size: 1.02rem; font-weight: 500; color: var(--mva-ink); margin: 0; }
+
+.mva-form__main {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.2rem 1.6rem; align-items: start; margin: 0 0 1.3rem;
+}
+.mva-form__glyph .mva-glyph {
+  background: var(--mva-surface); border: 1px solid var(--mva-hairline);
+  border-radius: var(--mva-r-md); padding: .6rem .7rem .4rem;
+}
+.mva-form__dl { display: flex; flex-direction: column; gap: .9rem; font-size: .9rem; margin: 0; }
+.mva-form__dl > div {
+  border-left: 2px solid var(--mva-primary); padding: .1rem 0 .1rem .85rem;
+}
+.mva-form__dl dt,
+.mva-form__codehead,
+.mva-form__links span {
+  font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--mva-muted);
+}
+.mva-form__dl dt { margin: 0 0 .25rem; }
+.mva-form__dl dd { margin: 0; color: var(--mva-ink-2); line-height: 1.5; }
+.mva-form__dl > .mva-form__watch { border-left-color: var(--mva-border); }
+.mva-form--caution .mva-form__dl > .mva-form__watch {
+  border-left: 0; border-radius: var(--mva-r-md); padding: .6rem .8rem;
+  background: var(--mva-ch-caution-bg); border: 1px solid var(--mva-ch-caution-line);
+}
+.mva-form--caution .mva-form__watch dt { color: var(--mva-ch-caution); }
+
+.mva-form__codehead { margin: 0 0 .4rem; }
+.mva-form div.sourceCode { margin: 0 0 1rem; }
+.mva-form__links { font-size: .84rem; margin: 0; }
+.mva-form__links span { margin-right: .4rem; }
+.mva-form__missing { color: var(--mva-bad); font-size: .85rem; }
+
+/* ---- the popup ------------------------------------------------------------ */
+
+.mva-ch__dialog {
+  width: min(1000px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
+  padding: 0; border: 1px solid var(--mva-border); border-radius: var(--mva-r-lg);
+  background: var(--mva-paper); color: var(--mva-ink);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .28); overflow: hidden;
+}
+.mva-ch__dialog[open] { display: flex; flex-direction: column; }
+.mva-ch__dialog::backdrop { background: rgba(8, 22, 20, .55); }
+.mva-ch__dialogbody { overflow: auto; padding: 1.6rem 1.8rem 1.2rem; }
+.mva-ch__dialog .mva-form { border-top: 0; padding: 0; }
+.mva-ch__dialog .mva-form__head { padding-right: 2.6rem; }
+.mva-ch__close {
+  position: absolute; top: .8rem; right: .85rem; z-index: 2;
+  display: grid; place-items: center; width: 2.3rem; height: 2.3rem;
+  border: 1px solid var(--mva-border); border-radius: 999px; cursor: pointer;
+  background: var(--mva-surface); color: var(--mva-ink-3);
+}
+.mva-ch__close:hover { color: var(--mva-primary); border-color: var(--mva-primary); }
+.mva-ch__close:focus-visible,
+.mva-ch__step button:focus-visible { outline: 2px solid var(--mva-primary); outline-offset: 2px; }
+/* The page renders with the first tab on. Arriving on another tab by a link
+   should not animate the first one out, so transitions wait for the script. */
+.mva-ch:not(.mva-ch--ready) .mva-ch__tabs .mva-chip { transition: none; }
+.mva-ch__step {
+  display: flex; justify-content: space-between; gap: 1rem;
+  border-top: 1px solid var(--mva-hairline); background: var(--mva-surface);
+  padding: .6rem 1.2rem;
+}
+.mva-ch__step button {
+  font: inherit; font-size: .8rem; cursor: pointer; background: none;
+  border: 0; color: var(--mva-ink-3); padding: .3rem .2rem;
+}
+.mva-ch__step button:hover { color: var(--mva-primary); }
+.mva-ch__next { margin-left: auto; }
+
+/* ---- narrow screens: the tree becomes an indented list ------------------- */
+
+@media (max-width: 1120px) {
+  .mva-tree { display: block; padding: 0; }
+  .mva-tree::before,
+  .mva-tree__branch::before, .mva-tree__branch::after,
+  .mva-tree__forms > li::before { display: none; }
+  .mva-tree__branch {
+    display: block; padding: .7rem 0 0 .9rem; margin-left: .35rem;
+    border-left: 1.5px solid var(--mva-border);
+  }
+  .mva-ch__scroll > .mva-tree > .mva-tree__branch { margin-left: 0; padding-top: .7rem; }
+  .mva-ch__scroll > .mva-tree > .mva-tree__branch:first-child { padding-top: 0; }
+  .mva-tree__node {
+    display: inline-flex; width: auto; max-width: none; height: auto;
+    text-align: left; justify-content: flex-start;
+  }
+  .mva-tree__forms {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: .9rem .6rem; padding: .8rem 0 .2rem;
+  }
+  .mva-tree__forms > li { max-width: 180px; }
+}
+@media (max-width: 760px) {
+  .mva-form__main { grid-template-columns: 1fr; }
+  .mva-ch__dialogbody { padding: 1.3rem 1.1rem .9rem; }
+}

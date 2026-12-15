@@ -1,0 +1,417 @@
+---
+pagetitle: "Exercise II · Multiverse analysis with specr"
+title: "Multiverse analysis with `specr`"
+subtitle: "Exercise II · after Session 2"
+toc: true
+toc-depth: 3
+toc-title: "On this page"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| purl: false
+library(tidyverse)
+source(here::here("R", "theme-mva.R"))
+theme_set(theme_mva(base_size = 12))
+options(width = 100)
+```
+
+[Download the R script](files/exercise-02.R){.mva-cta download=""}
+
+## Introduction
+
+This tutorial shows how to use the package `specr` to run specification curve analyses (SCA). The basic idea of SCA is to solve the problem that there always exist a large number of researcher's degrees of freedom when analyzing a data set. Data are actively "shaped" during the transformation from raw data to analyzable form and researchers often apply multiple processing steps during data preparation. These steps involve numerous decisions, offering various, alternative options at each stage. Taking all of these (often arbitrary) decisions into account, it is important to acknowledge that they generate multiple versions based on the choices made: a data multiverse! The problem is that each data set in this multiverse can produce different statistical outcomes, a statistical multiverse. To solve this problem and provide a systematic assessment of the resulting "garden of forking paths", SCA usually consists of 2 to 3 steps:
+
+1. Define the set of reasonable specifications to estimate
+2. Estimate all specifications and visualize/analyze results
+3. Conduct joint statistical tests using an inferential specification curve
+
+`specr` provides easy to use functions to conduct all three steps (step three since version 1.1.0).
+
+## Preparation
+
+For this tutorial, we are going to load the package collection `tidyverse` (for data wrangling and visualization) and the package `specr`.
+
+```{r}
+library(tidyverse)
+# install.packages("specr")
+library(specr)
+library(psych)
+```
+
+### Getting data
+
+To have some data to play around with, we are going to use data from an experiment by Masur, DiFranzo and Bazarova (2021) in which they studied the influence of the collective norm on subsequent social norm perceptions, and self-disclosure behavior on social media. More specifically, they exposed participants to social media feeds that varied with regard to the prevalence of visual disclosure in posts and profiles (3 x 3 between-subject experiment). Subsequently, participants reported descriptive, injunctive, and subjective norm perceptions and the likelihood with which they would disclose themselves visually in such a network.
+
+**Reference:**
+
+- Paper: Masur, P. K., DiFranzo, D. J., & Bazarova, N. N. (2021). Behavioral contagion on social media: Effects of social norms, design interventions, and critical media literacy on self-disclosure. *PLOS ONE, 16*(7), e0254670. <https://doi.org/10.1371/journal.pone.0254670>
+- Data and Code: <https://osf.io/qxjsp/>
+
+A copy of the data set is part of the workshop materials, so we can load it directly from the workshop website.
+
+```{r}
+#| eval: false
+d <- read.csv("https://masurp.github.io/workshop_specr/data/norm-experiment.csv",
+              header = TRUE, na.strings = "NA") %>%
+  as_tibble
+```
+
+```{r}
+#| include: false
+#| purl: false
+d <- read.csv(here::here("data", "norm-experiment.csv"),
+              header = TRUE, na.strings = "NA") %>%
+  as_tibble
+```
+
+```{r}
+head(d)
+```
+
+### Understanding the data set
+
+The data set consists of the following variables:
+
+- **condition**: What condition the participant was assigned to
+- **norm**: First manipulation, amount of posts (in %) that included visual disclosure in the feed
+- **profile**: Second manipulation, amount of profile pictures (in %) that included visual disclosure
+- **MLI_**: Media literacy (20 items)
+- **CRI_**: Critical thinking disposition (9 items)
+- **ESL_NOR_**: Norm perceptions (1-4: descriptive, 5-8: injunctive, 9-12: subjective)
+- **ESL_BEH_**: Self-disclosure intention
+- **Socio-Demographics**: age, gender, education,...
+
+```{r}
+# Sample description
+describe(d$age)
+table(d$gender) # 0 = male, 1 = female, 2 = other
+
+# Experimental conditions
+d %>%
+  group_by(norm, profile) %>%
+  tally
+
+# Variables
+names(d)
+```
+
+### Creating variables
+
+For the purpose of this tutorial, we are going to create several mean indices that represent the concepts of interest. For the dependent variable (i.e., self-disclosure intentions), we are quickly going to check if the scale can be improved by deleting one or two items.
+
+```{r}
+alpha(d %>% select(contains("ESL_BEH")))
+```
+
+According to the reliability analysis, we could exclude item 06 to improve the internal consistency (alpha). We hence compute both the full and a reduced scale.
+
+```{r}
+# Preparations
+d <- d %>%
+  mutate(descriptive_norm = rowMeans(d %>% select(ESL_NOR_01:ESL_NOR_04)),
+         injunctive_norm = rowMeans(d %>% select(ESL_NOR_05:ESL_NOR_08)),
+         subjective_norm = rowMeans(d %>% select(ESL_NOR_09:ESL_NOR_12)),
+         social_norm = rowMeans(d %>% select(contains("ESL_NOR"))),
+         self_disclosure_all = rowMeans(d %>% select(ESL_BEH_01:ESL_BEH_06)),
+         self_disclosure_red = rowMeans(d %>% select(ESL_BEH_01:ESL_BEH_05)),
+         media_literacy = rowMeans(d %>% select(contains("MLI_CRI"))),
+         critical_thinking = rowMeans(d %>% select(contains("CRI_THI"))),
+         gender = ifelse(gender > 1, NA, gender),
+         gender = factor(gender, labels = c("male", "female")))
+```
+
+## Specification curve analysis
+
+### Setting up specifications
+
+The first step of any specification curve analysis is to set up the specifications. In `specr`, we do this using the function `setup()`. There are endless ways to specify different decisions (see this [vignette](https://masurp.github.io/specr/articles/different-specifications.html) for a more detailed tutorial). In this case, we are going to vary the type of norm perception (as independent variable), the scale measuring self-disclosure (as dependent variable), the covariates to include, and the subset analyses that we want to include. We can check the specifications using the generic `summary()` function.
+
+```{r}
+specs <- setup(data = d,
+               x = c("descriptive_norm", "injunctive_norm", "subjective_norm", "social_norm"),
+               y = c("self_disclosure_all", "self_disclosure_red"),
+               model = "lm",
+               controls = c("media_literacy", "critical_thinking", "age"),
+               subsets = list(gender = c("male", "female")))
+summary(specs)
+```
+
+The output contains quite some information about our specification setup such as the number of specifications (192), the decisions involved, the function used to extract parameters (could be changed) and also shows the first 6 specifications in the specification table.
+
+### Running the analysis
+
+To estimate all models, we simply use the function `specr()` around this specification object. Depending on the complexity of the estimations and the size of the data set, this can take a while (parallelization is possible, see this [vignette](https://masurp.github.io/specr/articles/parallelization.html)). We again can explore the results using the generic `summary()` function.
+
+```{r}
+results <- specr(specs)
+summary(results)
+```
+
+We can see that across all 192 specifications, the resulting median coefficient for the relationship between social norm perceptions and self-disclosure intention is Mdn = 0.54 (MAD = 0.06). We further see that sample sizes ranged from 254 to 670 (bear in mind that the specifications include subset analyses).
+
+### Visualizing the curve
+
+Most commonly, specification curve analyses are reported using a visualization. We can obtain this visualization (a combination of the specification curve and the choice panel) with the generic `plot()` function.
+
+```{r}
+#| fig-width: 8
+#| fig-height: 7
+plot(results)
+```
+
+We can customize the appearance of this plot in many ways:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 8
+a <- plot(results, type = "curve", ribbon = T, ci = F)
+b <- plot(results, type = "choices", choices = c("x", "y", "controls", "subsets"))
+c <- plot(results, type = "samplesizes")
+
+# Combine plots
+plot_grid(a, b, c,
+          nrow = 3, axis = "tblr",
+          align = "hv",
+          rel_heights = c(1, 2, .75))
+```
+
+Since version 1.1.0, the labels of the choice panel can also be moved to the left side of the plot, which often reads more easily:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 7
+plot(results, choice_labels = "left")
+```
+
+::: {.callout-note appearance="simple"}
+## Exercise
+
+Can you plot a similar plot that looks at the distributions of r-square instead of the estimate? Use the help function for `?plot.specr.object` if necessary.
+:::
+
+```{r}
+#| eval: false
+# Code here
+```
+
+```{=html}
+<details class="mva-solution"><summary>A possible solution</summary>
+```
+
+The argument `var` defines which variable is plotted on the y-axis. The fit indices are stored in the results with the prefix `fit_`. As there is no confidence interval for the r-square, we switch it off.
+
+```{r}
+#| purl: false
+#| fig-width: 8
+#| fig-height: 7
+plot(results, var = fit_r.squared, ci = FALSE)
+```
+
+```{=html}
+</details>
+```
+
+### Alternative visualizations
+
+Despite the prominence of this visualization in the literature, we can visualize our results in various other ways. After all, the result is just a distribution of effect sizes (and their 95% confidence intervals).
+
+```{r}
+#| fig-width: 8
+#| fig-height: 5
+# Box plot visualization
+plot(results, type = "boxplot")
+```
+
+```{r}
+#| fig-width: 8
+#| fig-height: 4.5
+# Density distributions
+library(ggridges)
+results %>%
+  as_tibble %>%
+  ggplot(aes(x = estimate, y = x)) +
+  geom_density_ridges2(aes(fill = y), alpha = .5, scale = .6) +
+  theme_minimal()
+```
+
+### Summarization techniques
+
+Descriptively, we can also summarize the effect size distribution using the generic `summary()` function.
+
+```{r}
+summary(results, type = "curve")
+summary(results, type = "curve", group = "x")
+summary(results, type = "curve", group = c("x", "y"))
+summary(results, type = "curve", group = "controls",
+        stats = list(mean = mean,
+                     median = median))
+```
+
+## Inference for specification curve analysis
+
+If we are convinced that our specifications represent a meaningful sample of the entire set of reasonable, non-redundant specifications, we can also run inference tests on the specification curve. Since version 1.1.0, `specr` provides the function `infer_curve()` for this purpose. It implements the procedure described in Simonsohn et al. (2020) for non-experimental data.
+
+### Rerunning the model without subsets
+
+First, we rerun the specification curve analysis with a smaller set of specifications (here without the subset analyses). In contrast to earlier development versions of `specr`, we do not need a custom extract function anymore: `infer_curve()` refits the models itself.
+
+```{r}
+# Setup without subsets
+specs <- setup(data = d,
+               x = c("descriptive_norm", "injunctive_norm", "subjective_norm", "social_norm"),
+               y = c("self_disclosure_all", "self_disclosure_red"),
+               model = "lm",
+               controls = c("media_literacy", "critical_thinking", "age"))
+# Check
+summary(specs)
+
+# Estimate models
+results <- specr(specs)
+
+# Check
+summary(results)
+```
+
+### Resampling under-the-null
+
+Generating distributions for these test statistics under the null hypothesis isn't feasible analytically, but we can create these distributions through resampling under the null hypothesis. This process entails adjusting the observed data to ensure a known true null hypothesis and then randomly sampling from the modified data. The test statistic is then computed on each of these samples.
+
+We can use the function `infer_curve()` to compute "under-the-null" data sets and re-compute the SCA results on them. This process is akin to bootstrapping. For specifications fitted with `lm`, it only takes a few seconds, so that we can directly use 1,000 samples, which is a reasonable minimum for results that are reported. As the procedure relies on random sampling, we set a seed.
+
+```{r}
+# To make it reproducible
+set.seed(42)
+
+# Run resampling under-the-null
+inference <- infer_curve(results, specs, n_samples = 1000)
+```
+
+::: {.callout-note appearance="simple"}
+## If you used `boot_null()` before
+
+Earlier development versions of `specr` included this procedure under the name `boot_null()`. That implementation made the curves under-the-null too narrow and the p-values too small. It was removed in version 1.1.0. Results that were obtained with `boot_null()` should be recomputed with `infer_curve()`.
+:::
+
+### Inference tests
+
+Lastly, if we use the `summary()` function on the resulting object, we get the desired inference tests:
+
+1. A test for whether the median effect across all specifications is more extreme than would be expected if all specifications had a true effect of zero
+2. A test whether the share of specifications with statistically significant effects is more extreme than would be expected if all specifications had an effect of zero
+3. A test whether the aggregated z-value across all specifications (Stouffer's method) is more extreme than would be expected if all specifications had an effect of zero
+
+```{r}
+summary(inference)
+```
+
+As we can see, the data are more extreme than would be expected if all specifications had an effect of zero. By default, the tests are two-sided. If the direction of the effect was predicted before the results were known, one-sided tests can be obtained with the argument `direction`. We can also obtain the tests separately for the levels of a choice:
+
+```{r}
+summary(inference, direction = "greater")
+summary(inference, group = "x")
+```
+
+### Visualizing the inference curve
+
+As shown in Simonsohn et al. (2020), we can also visualize the distribution of the curve under-the-null and compare it with the actually observed specification curve. We can simply do this by plotting the resulting object.
+
+```{r}
+#| fig-width: 8
+#| fig-height: 4.5
+plot(inference)
+```
+
+In this case, the observed curve is clearly outside the resampled curves under-the-null.
+
+## Exercise
+
+Create a full specification curve analysis for the relationship between media literacy and self-disclosure. With regard to potential specifications...
+
+- investigate whether the 20 items actually form a uni-dimensional model (you will find that they do not) and include several dimensions, measures with different items, etc.
+- include a variety of covariates (most importantly the manipulations: norm and profile and their interaction...)
+- create subset analyses (e.g., age groups, gender, educational levels...)
+- are there different model estimation approaches?
+- What about outliers?
+- What about imputation?
+
+```{r}
+#| eval: false
+# Code here
+```
+
+```{=html}
+<details class="mva-solution"><summary>A possible solution</summary>
+```
+
+There are many defensible ways to solve this task. The following is one of them and covers the first three points. We first look at the dimensionality of the 20 media literacy items with a parallel analysis and an exploratory factor analysis.
+
+```{r}
+#| purl: false
+#| fig-width: 7
+#| fig-height: 4
+ml_items <- d %>% select(contains("MLI_CRI"))
+
+# How many factors?
+pa <- fa.parallel(ml_items, fa = "fa")
+
+# Exploratory factor analysis with three factors
+efa <- fa(ml_items, nfactors = 3, rotate = "oblimin")
+print(efa$loadings, cutoff = .30)
+```
+
+The parallel analysis suggests three factors, so the items do not form a uni-dimensional scale. We therefore compute, next to the overall index, one index for each of the three factors by assigning each item to the factor on which it loads highest.
+
+```{r}
+#| purl: false
+# Assign items to factors
+highest <- apply(abs(unclass(efa$loadings)), 1, which.max)
+items_f1 <- names(highest)[highest == 1]
+items_f2 <- names(highest)[highest == 2]
+items_f3 <- names(highest)[highest == 3]
+
+d <- d %>%
+  mutate(media_literacy_f1 = rowMeans(d %>% select(all_of(items_f1))),
+         media_literacy_f2 = rowMeans(d %>% select(all_of(items_f2))),
+         media_literacy_f3 = rowMeans(d %>% select(all_of(items_f3))),
+         age_group = ifelse(age < median(age, na.rm = TRUE), "younger", "older"))
+```
+
+In the setup, the two manipulations and their interaction enter as one set of covariates. With `simplify = TRUE`, we get specifications without covariates, with each (set of) covariate(s) individually, and with all of them together. The subsets are based on gender and age group.
+
+```{r}
+#| purl: false
+specs_ml <- setup(data = d,
+                  x = c("media_literacy", "media_literacy_f1", "media_literacy_f2", "media_literacy_f3"),
+                  y = c("self_disclosure_all", "self_disclosure_red"),
+                  model = "lm",
+                  controls = c("norm * profile", "critical_thinking", "age"),
+                  subsets = list(gender = c("male", "female"),
+                                 age_group = c("younger", "older")),
+                  simplify = TRUE)
+summary(specs_ml)
+
+results_ml <- specr(specs_ml)
+summary(results_ml)
+```
+
+```{r}
+#| purl: false
+#| fig-width: 8
+#| fig-height: 9
+plot(results_ml, choices = c("x", "y", "controls", "subsets"), choice_labels = "left")
+```
+
+```{r}
+#| purl: false
+#| fig-width: 7
+#| fig-height: 4
+plot(results_ml, type = "variance")
+```
+
+Different estimation approaches (e.g., robust regression), outlier rules and imputation can be added in the same way. Exercise III shows how to pass custom model functions and how to include outlier rules as subsets.
+
+```{=html}
+</details>
+```

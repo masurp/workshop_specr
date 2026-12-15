@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a specification curve</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  /* ==========================================================================
+     Session 2 explainer: BUILD A SPECIFICATION CURVE.
+
+     The figure that plot() draws for a specr object, rebuilt live from real
+     results. Each chip is one option of one analytical choice. Switching an
+     option off removes every specification that uses it, and the curve and
+     the choice panel below it close ranks.
+
+     THE DATA are real model results, not a sketch: R/build-curve-builder.R
+     runs setup() and specr() exactly as in the workshop slides (3 x variables,
+     3 y variables, 4 sets of covariates, 3 subsets, lm) on the synthetic
+     pairfam wave and writes the 108 rows to data.js.
+
+     The logic (filtering, sorting, median, shares, classification, reading the
+     address) lives in curve.js and is tested in
+     tests/explainers/curve-builder.test.mjs. This page only draws.
+
+     Address parameters:
+       ?preset=one | sns | depression | all
+       ?x=sns_use,tv_use  ?y=depression  ?controls=none,age,both
+       ?subsets=all,male,female          (several values: comma separated)
+       ?hl=12     highlight the 12th specification of the curve
+       ?compact   hide the lede, the presets and the note (16:9 slides)
+       ?dark      dark ground
+     ========================================================================== */
+  body{display:flex; flex-direction:column; min-height:100%; height:100%}
+  .head{flex:0 0 auto}
+  .lede{flex:0 0 auto; max-width:none}
+  .main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:252px minmax(0,1fr);
+        gap:14px; padding:4px 22px 0}
+  .side{min-height:0; overflow-y:auto; padding:2px 4px 4px 2px}
+  .group{border:0; margin:0 0 11px; padding:0; min-width:0}
+  .group legend{padding:0; margin-bottom:5px; display:block}
+  .group legend .mono{font-size:10.5px; text-transform:none; letter-spacing:0; font-weight:500; color:var(--faint)}
+  .chips{display:flex; flex-wrap:wrap; gap:5px}
+  .chip{font-size:12px; padding:.3rem .62rem; line-height:1.25}
+  .chip:hover{border-color:var(--accent); color:var(--accent-deep)}
+  body.dark .chip:hover{color:var(--ink)}
+  .chip:not(.on){color:var(--muted)}
+  .chip .box{width:9px; height:9px; border-radius:50%; border:1.5px solid var(--faint); flex:0 0 auto}
+  .chip.on .box{background:var(--accent); border-color:var(--accent)}
+  .chip[aria-disabled="true"]{cursor:default}
+  .presets{display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:2px}
+  .presets button{font-size:11.5px; padding:.4rem .4rem; font-weight:500}
+  .hint{min-height:1.5em; margin-top:6px; font-size:11.5px}
+
+  .figure{min-height:0; min-width:0; display:flex; flex-direction:column}
+  .stage{position:relative; flex:1 1 auto; min-height:300px; border-radius:var(--r-lg)}
+  .stage:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .stage svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+
+  .summary{flex:0 0 auto; margin-top:8px; padding:0 0 7px; overflow:hidden}
+  .stats{display:flex; flex-wrap:wrap; align-items:stretch; padding:7px 4px 0}
+  .stat{padding:1px 14px; border-left:1px solid var(--hair); min-width:0}
+  .stat:first-child{border-left:0}
+  .stat .num{font-size:20px; line-height:1.15; display:block; white-space:nowrap}
+  .stat .num small{font-size:11.5px; font-weight:500; color:var(--muted); letter-spacing:0}
+  .stat .lab{display:flex; align-items:center; gap:5px; white-space:nowrap}
+  .dot{width:9px; height:9px; border-radius:50%; flex:0 0 auto}
+  .dot.pos{background:var(--pos)} .dot.ns{background:var(--ns)} .dot.neg{background:var(--neg)}
+  .sharebar{display:flex; height:6px; background:var(--hair)}
+  .sharebar span{display:block; height:100%; transition:width .45s ease}
+  .sharebar .neg{background:var(--neg)} .sharebar .ns{background:var(--ns)} .sharebar .pos{background:var(--pos)}
+
+  .foot{flex:0 0 auto; padding:7px 22px 10px}
+
+  /* ---- the figure ------------------------------------------------------- */
+  .grid{stroke:var(--hair); stroke-width:1}
+  .zero{stroke:var(--ink-3); stroke-width:1; stroke-dasharray:4 3}
+  .rowline{stroke:var(--hair); stroke-width:1}
+  .ytick{font-size:11px; fill:var(--muted); text-anchor:end; font-variant-numeric:tabular-nums}
+  .ytitle{font-size:11px; fill:var(--ink-3); text-anchor:middle}
+  .rowlab{font-size:11px; fill:var(--ink-2); text-anchor:end; transition:opacity .3s ease}
+  .rowlab.off{opacity:.38}
+  .rowlab.hot{fill:var(--accent-deep); font-weight:700}
+  body.dark .rowlab.hot{fill:var(--accent)}
+  .grouplab{font-size:9.5px; font-weight:700; letter-spacing:.09em; fill:var(--muted)}
+  .col{transition:transform .5s cubic-bezier(.3,.1,.2,1), opacity .3s ease}
+  .col.out{opacity:0}
+  .noanim .col, .noanim .sharebar span{transition:none}
+  .col line{stroke-linecap:butt}
+  .col.neg line{stroke:var(--neg)} .col.neg circle{fill:var(--neg)}
+  .col.ns line{stroke:var(--ns)}   .col.ns circle{fill:var(--ns)}
+  .col.pos line{stroke:var(--pos)} .col.pos circle{fill:var(--pos)}
+  .col circle{stroke:var(--surface); stroke-width:.6}
+  .col.hl circle{stroke:var(--ink); stroke-width:1.6}
+  .band{fill:var(--accent); opacity:.13; pointer-events:none}
+  .hit{fill:transparent; cursor:crosshair}
+
+  .tip{position:absolute; z-index:5; pointer-events:none; width:max-content; max-width:300px;
+       padding:8px 11px 9px; font-size:12px; line-height:1.45; color:var(--ink-2);
+       background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md);
+       box-shadow:0 4px 14px rgba(0,0,0,.13)}
+  .tip[hidden]{display:none}
+  .tip .th{font-family:var(--font); font-size:10.5px; font-weight:700; letter-spacing:.08em;
+           text-transform:uppercase; color:var(--muted); margin-bottom:3px;
+           display:flex; align-items:center; gap:6px}
+  .tip dl{margin:0; display:grid; grid-template-columns:auto 1fr; column-gap:10px; row-gap:1px}
+  .tip dt{color:var(--muted)}
+  .tip dd{margin:0}
+  .tip .mono{font-size:10.5px; color:var(--muted); margin-left:3px}
+  .tip .est{font-family:var(--font); font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums}
+  .tip .sep{grid-column:1 / -1; height:1px; background:var(--hair); margin:4px 0 3px}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+
+  body.compact .lede, body.compact .foot, body.compact .presets-wrap{display:none}
+  body.compact .head{padding-top:10px}
+  body.compact .main{padding-bottom:8px}
+
+  @media (max-width:860px){
+    body{height:auto}
+    .main{grid-template-columns:1fr; gap:6px}
+    .side{overflow:visible; display:grid; grid-template-columns:1fr 1fr; column-gap:18px}
+    .hint{grid-column:1 / -1; min-height:0; margin:0}
+    .stage{min-height:430px}
+    .stat{padding:1px 10px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .col, .sharebar span, .rowlab{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="kick">Session 2 · The method</div>
+  <div class="task">Switch analytical choices on and off and watch the specification curve change.</div>
+</div>
+<p class="lede">Every point is one regression of a well-being measure on a media use measure. All models are defensible, and they differ only in the choices listed on the left.</p>
+
+<div class="main">
+  <div class="side" id="side">
+    <div id="groups"></div>
+    <div class="presets-wrap">
+      <div class="lab" id="presets-lab" style="margin-bottom:5px">Presets</div>
+      <div class="presets" id="presets" role="group" aria-labelledby="presets-lab"></div>
+    </div>
+    <div class="hint note" id="hint" aria-live="polite"></div>
+  </div>
+
+  <div class="figure">
+    <div class="stage panel" id="stage" tabindex="0" role="group"
+         aria-label="Specification curve. Use the left and right arrow keys to step through the specifications.">
+      <svg id="svg" aria-hidden="true"></svg>
+      <div class="tip" id="tip" hidden></div>
+      <div class="sr" id="tip-sr" aria-live="polite"></div>
+    </div>
+    <div class="summary panel" id="summary" aria-live="polite" aria-atomic="true"></div>
+  </div>
+</div>
+
+<div class="foot note">Data: synthetic pairfam wave (CCS Amsterdam R course material, CC BY 4.0). Estimates are standardized regression coefficients from lm().</div>
+
+<script src="../shared/base.js"></script>
+<script src="data.js"></script>
+<script src="curve.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.MVACurve, DATA = window.MVA_CURVE;
+  var SPECS = DATA.specs, CHOICES = DATA.choices, TOTAL = SPECS.length;
+  var query = window.location.search || "";
+  if (/[?&]compact\b/.test(query)) document.body.classList.add("compact");
+
+  // ---------------------------------------------------------------- labels
+  var GROUPS = [
+    { key: "x",        title: "Independent variable", code: "x",        short: "X" },
+    { key: "y",        title: "Dependent variable",   code: "y",        short: "Y" },
+    { key: "controls", title: "Control variables",    code: "controls", short: "CONTROLS" },
+    { key: "subsets",  title: "Subset",               code: "subsets",  short: "SUBSET" }
+  ];
+  var LABELS = {
+    sns_use: "SNS use", tv_use: "TV use", internet_use: "Internet use",
+    depression: "Depression", life_satisfaction_r: "Life satisfaction (reversed)",
+    self_esteem: "Self-esteem (reversed)",
+    "no covariates": "no covariates", friend_satisfaction: "Friend satisfaction", age: "Age",
+    "friend_satisfaction + age": "Friend satisfaction + age",
+    all: "all", male: "male", female: "female"
+  };
+  // What the option looks like in the R code, for the tooltip.
+  var CODE = { "no covariates": "", all: "", male: 'gender == "male"', female: 'gender == "female"' };
+  var CLASS_TEXT = { pos: "positive and significant", ns: "not significant", neg: "negative and significant" };
+  function label(o) { return LABELS[o] || o; }
+  function code(o) { return CODE[o] === undefined ? o : CODE[o]; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  // ----------------------------------------------------------------- state
+  var active = C.stateFromQuery(query, CHOICES);
+  var shown = [];          // the included specifications, sorted
+  var hl = -1;             // index into `shown` of the highlighted one
+  var Y = C.yDomain(SPECS, 0.05);
+
+  // --------------------------------------------------------------- controls
+  var groupsEl = document.getElementById("groups");
+  var hintEl = document.getElementById("hint");
+  var hintTimer = null;
+  GROUPS.forEach(function (g) {
+    var fs = document.createElement("fieldset");
+    fs.className = "group";
+    fs.innerHTML = '<legend class="lab">' + g.title + ' <span class="mono">' + g.code + '</span></legend>';
+    var box = document.createElement("div");
+    box.className = "chips";
+    CHOICES[g.key].forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip";
+      b.dataset.choice = g.key; b.dataset.option = o;
+      b.innerHTML = '<span class="box" aria-hidden="true"></span>' + esc(label(o));
+      b.addEventListener("click", function () {
+        var next = C.toggleOption(active, CHOICES, g.key, o);
+        if (next === active) {
+          say("At least one option per choice has to stay switched on.");
+          return;
+        }
+        say("");
+        setState(next);
+      });
+      box.appendChild(b);
+    });
+    fs.appendChild(box);
+    groupsEl.appendChild(fs);
+  });
+  function say(text) {
+    hintEl.textContent = text;
+    clearTimeout(hintTimer);
+    if (text) hintTimer = setTimeout(function () { hintEl.textContent = ""; }, 4000);
+  }
+
+  var presetsEl = document.getElementById("presets");
+  [["one", "One specification"], ["sns", "Only SNS use"],
+   ["depression", "Only depression"], ["all", "All " + TOTAL]].forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = p[1];
+    b.addEventListener("click", function () { say(""); setState(C.presetState(p[0], CHOICES)); });
+    presetsEl.appendChild(b);
+  });
+
+  // ----------------------------------------------------------------- figure
+  var NS = "http://www.w3.org/2000/svg";
+  var stage = document.getElementById("stage"), svg = document.getElementById("svg");
+  var tip = document.getElementById("tip"), tipSr = document.getElementById("tip-sr");
+  var G = null;            // geometry of the current drawing
+  var cols = [], rowLabs = {}, band = null;
+
+  function el(tag, attrs, parent, text) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    (parent || svg).appendChild(n);
+    return n;
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  // Builds every element once for the current size of the stage. The y axis
+  // and the rows are fixed, so a specification's column never changes inside;
+  // a change of selection only moves columns sideways (see place()).
+  function build() {
+    var W = stage.clientWidth, H = stage.clientHeight;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = "";
+    cols = []; rowLabs = {};
+
+    var narrow = W < 560;
+    var L = narrow ? 178 : 208, R = 14, T = 12, B = 9;
+    var nRows = 0;
+    GROUPS.forEach(function (g) { nRows += CHOICES[g.key].length; });
+    var groupGap = 6, panelGap = 16;
+    var rowH = clamp((H * 0.43 - groupGap * (GROUPS.length - 1)) / nRows, 11, 17);
+    var panelH = rowH * nRows + groupGap * (GROUPS.length - 1);
+    var curveH = H - T - B - panelGap - panelH;
+    var top2 = T + curveH + panelGap;
+    var y = function (v) { return T + (Y[1] - v) / (Y[1] - Y[0]) * curveH; };
+    G = { W: W, H: H, L: L, R: R, T: T, B: B, plotW: W - L - R, top2: top2, y: y };
+
+    // curve panel: grid, axis, zero line
+    for (var k = Math.round(Y[0] / 0.05); k <= Math.round(Y[1] / 0.05); k++) {
+      var v = k * 0.05, yy = Math.round(y(v)) + 0.5;
+      if (k !== 0) el("line", { class: "grid", x1: L, x2: W - R, y1: yy, y2: yy });
+      if (k % 2 === 0) el("text", { class: "ytick", x: L - 8, y: yy + 4 }, svg, C.fmtNumber(v, 1));
+    }
+    var yMid = T + curveH / 2;
+    el("text", { class: "ytitle", x: L - 50, y: yMid, transform: "rotate(-90 " + (L - 50) + " " + yMid + ")" },
+       svg, curveH > 150 ? "Standardized estimate (95% CI)" : "Estimate");
+
+    // choice panel: one row per option
+    var rowY = {}, yRow = top2;
+    GROUPS.forEach(function (g, gi) {
+      if (gi) yRow += groupGap;
+      rowY[g.key] = {};
+      CHOICES[g.key].forEach(function (o, oi) {
+        var cy = yRow + rowH / 2;
+        rowY[g.key][o] = cy;
+        el("line", { class: "rowline", x1: L, x2: W - R, y1: Math.round(cy) + 0.5, y2: Math.round(cy) + 0.5 });
+        if (oi === 0) el("text", { class: "grouplab", x: 6, y: cy + 3.5 }, svg, g.short);
+        rowLabs[g.key + "|" + o] = el("text", { class: "rowlab", x: L - 8, y: cy + 3.8 }, svg, label(o));
+        yRow += rowH;
+      });
+    });
+
+    band = el("rect", { class: "band", x: 0, y: T - 4, width: 0, height: H - T - B + 8, rx: 3, visibility: "hidden" });
+
+    var zy = Math.round(y(0)) + 0.5;
+    el("line", { class: "zero", x1: L, x2: W - R, y1: zy, y2: zy });
+
+    var tickH = Math.max(rowH - 4, 6);
+    SPECS.forEach(function (s, i) {
+      var g = el("g", { class: "col out " + C.classify(s) });
+      el("line", { class: "ci", x1: 0, x2: 0, y1: y(s["conf.high"]), y2: y(s["conf.low"]) }, g);
+      el("circle", { cx: 0, cy: y(s.estimate), r: 3 }, g);
+      GROUPS.forEach(function (gr) {
+        var cy = rowY[gr.key][s[gr.key]];
+        el("line", { class: "tick", x1: 0, x2: 0, y1: cy - tickH / 2, y2: cy + tickH / 2 }, g);
+      });
+      cols[i] = g;
+    });
+
+    var hit = el("rect", { class: "hit", x: L, y: T, width: W - L - R, height: H - T - B });
+    hit.addEventListener("mousemove", onMove);
+    hit.addEventListener("mouseleave", function () { if (document.activeElement !== stage) setHl(-1); });
+    hit.addEventListener("click", onMove);
+  }
+
+  function colX(i) { return G.L + (i + 0.5) * G.plotW / Math.max(shown.length, 1); }
+
+  // Moves every column to its place in the sorted curve, or fades it out.
+  function place() {
+    var n = shown.length, step = G.plotW / Math.max(n, 1);
+    var r = clamp(step * 0.36, 2.1, 5.5);
+    var wCi = clamp(step * 0.22, 1, 2.2), wTick = clamp(step * 0.42, 1.4, 4);
+    var pos = new Map();
+    shown.forEach(function (s, i) { pos.set(s, i); });
+    SPECS.forEach(function (s, i) {
+      var g = cols[i], at = pos.get(s);
+      if (at === undefined) { g.classList.add("out"); return; }
+      g.classList.remove("out");
+      g.style.transform = "translate(" + colX(at).toFixed(2) + "px,0)";
+      g.children[0].setAttribute("stroke-width", wCi);
+      g.children[1].setAttribute("r", r);
+      for (var k = 2; k < g.children.length; k++) g.children[k].setAttribute("stroke-width", wTick);
+    });
+    GROUPS.forEach(function (g) {
+      CHOICES[g.key].forEach(function (o) {
+        rowLabs[g.key + "|" + o].classList.toggle("off", active[g.key].indexOf(o) === -1);
+      });
+    });
+  }
+
+  // ------------------------------------------------------------- highlight
+  function setHl(i) {
+    hl = i >= 0 && i < shown.length ? i : -1;
+    cols.forEach(function (g) { g.classList.remove("hl"); });
+    Object.keys(rowLabs).forEach(function (k) { rowLabs[k].classList.remove("hot"); });
+    if (hl === -1) {
+      band.setAttribute("visibility", "hidden");
+      tip.hidden = true; tipSr.textContent = "";
+      return;
+    }
+    var s = shown[hl], step = G.plotW / shown.length, w = Math.max(Math.min(step, 60), 9), cx = colX(hl);
+    cols[SPECS.indexOf(s)].classList.add("hl");
+    GROUPS.forEach(function (g) { rowLabs[g.key + "|" + s[g.key]].classList.add("hot"); });
+    band.setAttribute("x", cx - w / 2); band.setAttribute("width", w);
+    band.setAttribute("visibility", "visible");
+
+    var cls = C.classify(s);
+    var est = C.fmtNumber(s.estimate, 3) + " [" + C.fmtNumber(s["conf.low"], 3) + ", " + C.fmtNumber(s["conf.high"], 3) + "]";
+    var rows = GROUPS.map(function (g) {
+      return "<dt>" + (g.key === "subsets" ? "Subset" : g.key === "controls" ? "Controls" : g.key) + "</dt><dd>" +
+             esc(label(s[g.key])) + ' <span class="mono">' + esc(code(s[g.key])) + "</span></dd>";
+    }).join("");
+    tip.innerHTML =
+      '<div class="th"><span class="dot ' + cls + '"></span>Specification ' + (hl + 1) + " of " + shown.length + "</div>" +
+      "<dl>" + rows + '<div class="sep"></div>' +
+      '<dt>Estimate</dt><dd><span class="est">' + est + "</span></dd>" +
+      "<dt>p</dt><dd>" + C.fmtP(s["p.value"]) + " (" + CLASS_TEXT[cls] + ")</dd>" +
+      "<dt>n</dt><dd>" + s.n.toLocaleString("en-US") + "</dd></dl>";
+    tip.hidden = false;
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = cx + w / 2 + 10;
+    if (left + tw > G.W - 6) left = cx - w / 2 - 10 - tw;
+    left = clamp(left, 6, G.W - tw - 6);
+    // next to the point, but below the upper edge and above the lower one
+    var topPx = clamp(G.y(s.estimate) - th / 2, 6, G.H - th - 6);
+    tip.style.left = left + "px"; tip.style.top = topPx + "px";
+    tipSr.textContent = "Specification " + (hl + 1) + " of " + shown.length + ": " +
+      label(s.x) + " on " + label(s.y) + ", controls " + label(s.controls) + ", subset " + label(s.subsets) +
+      ". Estimate " + est + ", p " + C.fmtP(s["p.value"]) + ", n " + s.n + ".";
+  }
+  function onMove(e) {
+    var box = svg.getBoundingClientRect();
+    var mx = e.clientX - box.left;
+    var i = Math.floor((mx - G.L) / (G.plotW / Math.max(shown.length, 1)));
+    setHl(clamp(i, 0, shown.length - 1));
+  }
+  stage.addEventListener("keydown", function (e) {
+    var n = shown.length, to = null;
+    if (e.key === "ArrowRight") to = hl === -1 ? 0 : Math.min(hl + 1, n - 1);
+    else if (e.key === "ArrowLeft") to = hl === -1 ? n - 1 : Math.max(hl - 1, 0);
+    else if (e.key === "Home") to = 0;
+    else if (e.key === "End") to = n - 1;
+    else if (e.key === "Escape") to = -1;
+    if (to === null) return;
+    e.preventDefault(); setHl(to);
+  });
+  stage.addEventListener("focus", function () {
+    if (hl === -1 && stage.matches(":focus-visible")) setHl(Math.floor((shown.length - 1) / 2));
+  });
+  stage.addEventListener("blur", function () { setHl(-1); });
+
+  // ---------------------------------------------------------------- summary
+  var summaryEl = document.getElementById("summary");
+  function renderSummary() {
+    var s = C.summarize(shown);
+    var stat = function (num, lab) { return '<div class="stat"><span class="num">' + num + '</span><span class="lab">' + lab + "</span></div>"; };
+    summaryEl.innerHTML =
+      '<div class="sharebar" aria-hidden="true">' +
+        '<span class="neg" style="width:' + s.shareNeg * 100 + '%"></span>' +
+        '<span class="ns" style="width:' + s.shareNs * 100 + '%"></span>' +
+        '<span class="pos" style="width:' + s.sharePos * 100 + '%"></span></div>' +
+      '<div class="stats">' +
+      stat(s.n + " <small>of " + TOTAL + "</small>", s.n === 1 ? "Specification" : "Specifications") +
+      stat(C.fmtNumber(s.median, 3), "Median estimate") +
+      stat(C.fmtShare(s.sharePos), '<span class="dot pos"></span>Positive, p &lt; .05') +
+      stat(C.fmtShare(s.shareNs), '<span class="dot ns"></span>Not significant') +
+      stat(C.fmtShare(s.shareNeg), '<span class="dot neg"></span>Negative, p &lt; .05') +
+      "</div>";
+  }
+
+  function renderChips() {
+    Array.prototype.forEach.call(groupsEl.querySelectorAll(".chip"), function (b) {
+      var on = active[b.dataset.choice].indexOf(b.dataset.option) !== -1;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      // the only option left of a choice cannot be switched off
+      if (on && active[b.dataset.choice].length === 1) b.setAttribute("aria-disabled", "true");
+      else b.removeAttribute("aria-disabled");
+    });
+  }
+
+  function setState(next) {
+    active = next;
+    shown = C.sortSpecs(C.filterSpecs(SPECS, active));
+    setHl(-1);
+    renderChips(); place(); renderSummary();
+  }
+
+  // ------------------------------------------------------------------ start
+  function redraw() {
+    svg.classList.add("noanim");
+    build(); place();
+    var keep = hl; hl = -1; setHl(keep);
+    void svg.getBoundingClientRect();
+    requestAnimationFrame(function () { svg.classList.remove("noanim"); });
+  }
+  svg.classList.add("noanim");
+  build();
+  setState(active);
+  var m = /[?&]hl=(\d+)/.exec(query);
+  if (m) setHl(parseInt(m[1], 10) - 1);
+  requestAnimationFrame(function () { svg.classList.remove("noanim"); });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(redraw, 60);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (hl !== -1) setHl(hl); });
+})();
+</script>
+</body>
+</html>

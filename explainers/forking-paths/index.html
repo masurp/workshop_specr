@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The statistical garden of forking paths</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  html, body { overflow: hidden; }
+  svg#chart { display: block; width: 100%; height: 100%; }
+  /* The look of the decks: hairlines, white pills, one accent. A decision is a
+     quiet column with a small tracked heading, not a coloured band. */
+  .band rect { fill: var(--ink); opacity: .028; }
+  .band line { stroke: var(--border); stroke-width: 1; }
+  .band text { font-size: 11.5px; font-weight: 500; letter-spacing: .16em; fill: var(--muted); }
+  .edge { stroke: var(--ink); stroke-opacity: .26; stroke-width: 1.2; fill: none; stroke-linecap: round; }
+  .node rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.2;
+               transition: stroke .45s ease, stroke-width .45s ease, fill .45s ease; }
+  .node text { font-family: var(--body); font-size: 14px; font-weight: 500; fill: var(--ink-2);
+               text-anchor: middle; transition: fill .45s ease; }
+  .node.d0 rect { fill: var(--ink-2); stroke: var(--ink-2); }
+  .node.d0 text { fill: var(--paper); font-weight: 600; }
+  .node.d3 text { font-size: 13px; }
+  .leaf { fill: var(--faint); stroke: var(--play); stroke-width: 0; transition: fill .45s ease, stroke-width .45s ease; }
+  .trail { stroke: var(--play); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round;
+           transition: stroke-dashoffset .9s ease; }
+  .picked .node.on rect { stroke: var(--play); stroke-width: 1.8; fill: var(--play-tint); }
+  .picked .node.on text { fill: var(--play); font-weight: 600; }
+  .picked .leaf.on { fill: var(--play); }
+  .results .leaf.r-neg { fill: var(--neg); }
+  .results .leaf.r-ns  { fill: var(--ns); }
+  .results .leaf.r-pos { fill: var(--pos); }
+  .results .leaf.on { stroke-width: 3; }
+  .claim text { font-size: 17px; font-weight: 600; fill: var(--play); }
+  .legend text { font-family: var(--body); font-size: 14px; fill: var(--ink-2); }
+  .legend .lab { font-family: var(--font); font-size: 11.5px; font-weight: 500; letter-spacing: .16em; fill: var(--muted); }
+  .legend .k-neg { fill: var(--neg); } .legend .k-ns { fill: var(--ns); } .legend .k-pos { fill: var(--pos); }
+  .step { font-size: 13px; }
+  .instant .fade, .instant .trail, .instant .leaf, .instant .node rect, .instant .node text { transition: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .fade, .trail, .leaf, .node rect, .node text { transition: none !important; }
+  }
+</style>
+</head>
+<!-- ===========================================================================
+  The statistical garden of forking paths (Gelman & Loken): one data set, four
+  analytic decisions, 2 x 3 x 2 x 2 = 24 ways through.
+  Steps: 0 data set and Subset · 1 + Model · 2 + Estimation · 3 + Imputation
+  (24 end points) · 4 one path picked out · 5 every end point as an
+  illustrative result (negative / not significant / positive).
+  Click or arrow keys; #N opens step N; ?to=N ends the sequence at step N;
+  ?dark for dark slides. No caption: the narration is in the speaker notes.
+=========================================================================== -->
+<body>
+<svg id="chart" viewBox="0 0 1136 520" preserveAspectRatio="xMidYMid meet" role="img"
+     aria-label="A tree that starts at one data set and forks at four decisions: subset (with or without outliers), model (linear, negative binomial or Poisson regression), estimation (manifest indicator or latent variable) and imputation (two options), ending in 24 different analyses. One path is highlighted and asks: best estimation, significant result? Finally every end point is coloured as an illustrative result: negative, not significant or positive.">
+  <g id="bands"></g>
+  <g id="edges"></g>
+  <g id="trail"></g>
+  <g id="nodes"></g>
+  <g id="notes"></g>
+  <g id="hud"></g>
+</svg>
+<noscript><p style="max-width:34em;margin:2em;font-family:sans-serif">Needs JavaScript: the garden of forking paths.</p></noscript>
+
+<script src="../shared/base.js"></script>
+<script src="../shared/stepnav.js"></script>
+<script src="steps.js"></script>
+<script src="tree.js"></script>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(t, a) { var e = document.createElementNS(NS, t); for (var k in a) if (a[k] != null) e.setAttribute(k, a[k]); return e; }
+  function g(p, a) { var e = el("g", a || {}); p.appendChild(e); return e; }
+  function txt(p, s, a) { var t = el("text", a || {}); t.textContent = s; p.appendChild(t); return t; }
+  var svg = document.getElementById("chart");
+  var gBands = document.getElementById("bands"), gEdges = document.getElementById("edges"),
+      gTrail = document.getElementById("trail"), gNodes = document.getElementById("nodes"),
+      gNotes = document.getElementById("notes"), gHud = document.getElementById("hud");
+
+  /* ---- geometry (viewBox units) ---------------------------------------- */
+  var BAND_Y = 8, BAND_H = 504, LEAF_TOP = 58, LEAF_GAP = 19, LEAF_X = 792, NOTE_X = 856;
+  var COL = [                                    /* one entry per depth */
+    { x: 14,  w: 92,  h: 36 },                                                     /* data set   */
+    { x: 142, w: 142, h: 36, band: [128, 170], q: "Subset?" },                     /* subset     */
+    { x: 330, w: 152, h: 34, band: [314, 184], q: "Model?" },                      /* model      */
+    { x: 528, w: 146, h: 28, band: [514, 174], q: "Estimation?" },                 /* estimation */
+    { band: [704, 128], q: "Imputation?" }                                         /* imputation */
+  ];
+  var PICK = MVATree.PICK, RESULT = MVATree.RESULTS;      /* the picked path; illustrative results per end point */
+
+  var tree = MVATree.layout(MVATree.build(MVATree.LEVELS), LEAF_TOP, LEAF_GAP);
+  var picked = MVATree.path(tree, PICK);
+  function left(n)  { return n.depth === 4 ? LEAF_X : COL[n.depth].x; }
+  /* a branch from (x1,y1) to (x2,y2): leaves and arrives horizontally */
+  function bend(x1, y1, x2, y2) {
+    var m = (x1 + x2) / 2;
+    return "C" + m + "," + y1 + " " + m + "," + y2 + " " + x2 + "," + y2;
+  }
+  function right(n) { return n.depth === 4 ? LEAF_X : COL[n.depth].x + COL[n.depth].w; }
+
+  /* ---- bands ------------------------------------------------------------ */
+  COL.forEach(function (c, d) {
+    if (!c.band) return;
+    var b = g(gBands, { "class": "band fade", "data-depth": d });
+    b.appendChild(el("rect", { x: c.band[0], y: BAND_Y, width: c.band[1], height: BAND_H, rx: 10 }));
+    txt(b, c.q.replace("?", "").toUpperCase(), { x: c.band[0] + 14, y: BAND_Y + 24 });
+    b.appendChild(el("line", { x1: c.band[0] + 14, y1: BAND_Y + 34, x2: c.band[0] + c.band[1] - 14, y2: BAND_Y + 34 }));
+  });
+
+  /* ---- edges, boxes, end points ------------------------------------------ */
+  tree.byDepth.forEach(function (row, d) {
+    row.forEach(function (n) {
+      if (n.parent) {
+        gEdges.appendChild(el("path", { "class": "edge fade", "data-depth": d,
+          d: "M" + right(n.parent) + "," + n.parent.y + " " + bend(right(n.parent), n.parent.y, left(n), n.y) }));
+      }
+      var on = picked.indexOf(n) >= 0 && d > 0 ? " on" : "";
+      if (d === 4) {
+        n.el = el("circle", { "class": "leaf fade r-" + RESULT[n.leaf] + on, "data-depth": d, cx: LEAF_X, cy: n.y, r: 3.5 });
+        gNodes.appendChild(n.el);
+      } else {
+        var c = COL[d], box = g(gNodes, { "class": "node fade d" + d + on, "data-depth": d });
+        box.appendChild(el("rect", { x: c.x, y: n.y - c.h / 2, width: c.w, height: c.h, rx: c.h / 2 }));
+        n.text = txt(box, n.label, { x: c.x + c.w / 2, y: n.y, dy: "0.35em" });
+        n.el = box;
+      }
+    });
+  });
+
+  /* ---- the picked path: one line from the data set to its end point ------ */
+  var dTrail = "M" + right(picked[0]) + "," + picked[0].y;
+  picked.forEach(function (n, i) {
+    if (i === 0) return;
+    var p = picked[i - 1];
+    dTrail += " " + bend(right(p), p.y, left(n), n.y);
+    if (n.depth < 4) dTrail += " L" + right(n) + "," + n.y;
+  });
+  var trail = el("path", { "class": "trail", d: dTrail });
+  gTrail.appendChild(trail);
+  var trailLen = trail.getTotalLength();
+  trail.setAttribute("stroke-dasharray", trailLen);
+
+  /* ---- notes beside the tree --------------------------------------------- */
+  var leafPick = picked[4];
+  var claim = g(gNotes, { "class": "claim fade" });
+  txt(claim, "Best estimation?", { x: NOTE_X, y: leafPick.y - 5 });
+  txt(claim, "Significant result?", { x: NOTE_X, y: leafPick.y + 17 });
+
+  var legend = g(gNotes, { "class": "legend fade" }), LY = 300;
+  txt(legend, "ILLUSTRATIVE RESULTS", { x: NOTE_X, y: LY, "class": "lab" });
+  [["neg", "negative"], ["ns", "not significant"], ["pos", "positive"]].forEach(function (d, i) {
+    var y = LY + 28 + i * 26;
+    legend.appendChild(el("circle", { "class": "k-" + d[0], cx: NOTE_X + 6, cy: y, r: 6 }));
+    txt(legend, d[1], { x: NOTE_X + 22, y: y, dy: "0.35em" });
+  });
+
+  /* ---- labels must fit their boxes: measured once the font is there ------ */
+  function fit() {
+    tree.byDepth.forEach(function (row, d) {
+      row.forEach(function (n) {
+        if (!n.text) return;
+        n.text.removeAttribute("textLength");
+        var room = COL[d].w - 14;
+        if (n.text.getComputedTextLength() > room) {
+          n.text.setAttribute("textLength", room); n.text.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        }
+      });
+    });
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  /* ---- steps ------------------------------------------------------------- */
+  var fades = Array.prototype.slice.call(svg.querySelectorAll("[data-depth]"));
+  function render(n) {
+    fades.forEach(function (e) { e.classList.toggle("hid", +e.getAttribute("data-depth") > n + 1); });
+    svg.classList.toggle("picked", n >= 4);
+    svg.classList.toggle("results", n >= 5);
+    trail.style.strokeDashoffset = n >= 4 ? 0 : trailLen;
+    claim.classList.toggle("hid", n < 4);
+    legend.classList.toggle("hid", n < 5);
+    tree.leaves.forEach(function (leaf) {
+      var on = leaf === leafPick;
+      leaf.el.setAttribute("r", n >= 4 && on ? 8 : n >= 5 ? 5.5 : 3.5);
+    });
+  }
+
+  var plan = MVASteps.resolve(location.search, location.hash);
+  svg.classList.add("instant");            /* the opening step appears without animation */
+  render(plan.start);
+  svg.getBoundingClientRect();
+  MVAStepNav.attach({ max: plan.max, hud: gHud, x: 1122, y: 506, go: function (n) { render(n); } });
+  requestAnimationFrame(function () { requestAnimationFrame(function () { svg.classList.remove("instant"); }); });
+})();
+</script>
+</body>
+</html>

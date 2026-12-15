@@ -1,114 +1,91 @@
-Multiverse Analysis in R
-================
+# Multiverse Analysis in R
 
-<div style="padding: 2em;">
+Website, slides, exercises and interactive explainers for the workshop
+*Multiverse Analysis in R: How to run and interpret specification curve
+analyses with `specr`* by Philipp K. Masur (Vrije Universiteit Amsterdam).
 
-<img src="https://github.com/masurp/specr/raw/master/man/figures/README-unnamed-chunk-2-1.png" width = 380 align="right" />
+The site is published at <https://masurp.github.io/workshop_specr/>.
 
-</div>
+The materials are written to be reused: nothing in them refers to a specific
+date or venue. The timetable lives in one file and can be adapted for each run
+of the workshop.
 
-Welcome to the workshop on *Multiverse Analysis in R*. This page will be
-used to distribute the slides, handouts, and other materials for this
-course. All material is free to re-use under the
-[CC-BY](https://github.com/masurp/workshop_bayes/blob/main/LICENSE.md)
-license.
+## Layout
 
-Empirical results depend on the conceptual and analytical choices made
-by the researcher. For example, researchers need to decide how variables
-should be operationalized and estimated, which variables to control for,
-which observations to exclude, what to do with missing values, which
-functional form to assume, which subgroups to analyse, what model to
-choose and so on. When interpreting study outcomes, we seek genuine
-insights into the underlying relationships under scrutiny. Achieving
-this goal hinges on the premise that reported analyses accurately
-represent the pool of valid analyses that could have been conducted – a
-condition frequently unmet. One issue is that published results may
-hinge upon arbitrary decisions made by researchers. Another concern is
-the inclination of researchers to favor evidence that aligns with their
-assumptions rather than presenting contrary evidence.
-
-Multiverse-style methods (also known as specification curve analysis or
-vibration of effects) have been proposed as a possible solution to this
-dilemma. The idea is to estimate an effect across the entire set of
-possible specifications to expose the impact of hidden degrees of
-freedom and/or obtain robust, less biased estimates of the effect of
-interest. However, this does not come with potential pitfalls: if the
-investigated specifications are not truly arbitrary, multiverse-style
-analyses can produce misleading results, potentially hiding meaningful
-effects within a mass of poorly justified alternatives.
-
-The workshop aims to equip participants with the knowledge to
-meaningfully apply multiverse/specification curve analyses to their own
-research. The 1-day workshop covers (1) a theoretical introduction to
-the concept of researcher’s degrees of freedom and the problem of
-undisclosed flexibility in data analyses, (2) an in-depth discussion of
-how multiverse approaches may help to establish better practices and
-more transparency in this regard, and (3) practical tutorial sessions
-illustrating how to use the package `specr` to conduct
-multiverse/specification curve analyses in R.
-
-The workshop will be held by [Dr. Philipp K.
-Masur](https://www.philippmasur.de) (Vrije Universiteit Amsterdam), who
-is the developer of the R package `specr`. As we will run practical
-analyses in R, prior programming experience in R and familiarity with
-RStudio is an asset.
-
-<br><br>
-
-## Preparation
-
-All materials and slides can be found on this webpage:
-<https://masurp.github.io/workshop_specr/>.
-
-For this 1-day workshop, I expect you…
-
-1.  …to have R and RStudio installed. If you haven’t done so yet, have a
-    look at this [getting
-    started](https://github.com/ccs-amsterdam/r-course-material/blob/master/tutorials/R_basics_1_getting_started.md)
-    tutorial, which walks you through the installation and helps you get
-    some first hands-on experience using R. If possible, try to install
-    the R package `specr`, which we will use to run multiverse analyses:
-
-``` r
-install.packages("specr")
+```
+_quarto.yml        site configuration (theme, navigation, what is rendered)
+schedule.yml       the timetable: days, blocks, times (single source for the programme page)
+index.qmd          home
+programme.qmd      programme, rendered from schedule.yml
+sessions/          one page per session: slides, learning goals, explainers, readings
+slides/            three revealjs decks, one per session (same theme as the site)
+exercises/         three exercise pages with output and solutions
+exercises/files/   the same exercises as plain R scripts (generated, see below)
+explainers/        self-contained interactive figures (plain HTML and JavaScript)
+data/              the data sets used in slides and exercises
+R/                 theme_mva() for figures, build script for the curve builder
+assets/            style sheets, fonts, logos
+_extensions/mva/   Quarto shortcodes used by the pages (route, procedure, deck, ...)
+tests/             tests for the explainers, the data and the built site
+tools/             helper scripts
 ```
 
-2.  …to have some basic knowledge of R and particularly data wrangling
-    skills (at best, some knowledge about the `tidyverse`). If this is
-    still new to you, we have several videos and tutorials on our [R
-    course material GitHub
-    page](https://github.com/ccs-amsterdam/r-course-material) that can
-    help you getting started. I would suggest to check out the tutorials
-    on transforming, summarizing, visualizing and reshaping data in the
-    “data wrangling with the tidyverse” category.
+## Rendering
 
-3.  …some basic knowledge of regression models (e.g., linear regression,
-    logistic regression, multilevel linear regression).
+Requirements: [Quarto](https://quarto.org) 1.5 or later, R 4.2 or later, and
+the R packages `tidyverse`, `specr` (1.1.0 or later), `here`, `ragg`, `psych`,
+`texreg`, `ggridges`, `lavaan` and `broom`.
 
-**Note:** The workshop will NOT provide an introduction to R!
+```sh
+quarto render      # builds the whole site into _site/
+quarto preview     # live preview
+```
 
-<br><br>
+`quarto render <one-file>` does not copy the explainers again. After editing an
+explainer, run a full `quarto render`.
 
-### Morning
+## Adapting the workshop
 
-| Time          | Topic                                                  |
-|:--------------|:-------------------------------------------------------|
-| 09:00 - 09:30 | Statistical Fortune-Telling                            |
-| 09:30 - 10:00 | A Garden of Forking Paths                              |
-| 10:00 - 11:00 | R: Exercise I: Basic Mechanisms of Multiverse Analysis |
-| 11:00 - 12:00 | Into the Multiverse                                    |
+- **Timetable:** edit `schedule.yml`. The programme page and the session pages
+  read from it.
+- **Slides:** each deck in `slides/` is a Quarto document. The file
+  `slides/_template.qmd` shows the available slide types.
+- **Exercises:** after changing an exercise page, regenerate the R scripts
+  with `python3 tools/make-exercise-scripts.py`.
+- **Schematic figures in the decks** (tea leaves, flowchart, the two
+  solutions, data multiverse, resampling steps): drawn by
+  `python3 tools/make-slide-figures.py`, which writes `slides/_fig/`. Their
+  colours are set in `assets/_mva-workshop.scss`.
+- **Curve builder:** the explainer `explainers/curve-builder/` shows results
+  that were computed with `specr`. To rebuild them, run
+  `Rscript R/build-curve-builder.R`.
 
-### Afternoon
+## Tests
 
-| Time          | Topic                                            |
-|:--------------|:-------------------------------------------------|
-| 13:00 - 13:45 | Arbitrary Decisions                              |
-| 13:45 - 14:45 | R: Exercise II: Multiverse Analysis with `specr` |
-| 14:45 - 15:30 | A Mass of Poorly Justified Alternatives          |
-| 16:00 - 16:30 | R: Exercise III: Advanced Specifications         |
+```sh
+node --test tests/explainers/*.test.mjs                  # logic of the explainers
+Rscript -e 'testthat::test_dir("tests/testthat")'        # data behind the curve builder, slide helpers
+python3 tests/test-site.py                               # the built site (run after quarto render)
+```
 
-<br><br>
-<hr>
+The site test checks that every page and deck was built, that internal links
+resolve, and that no page, deck or explainer loads anything from another
+server. The last point is what the privacy statement on the site promises.
 
-This course is published under the following
-[license](https://github.com/masurp/workshop_specr/blob/main/LICENSE).
+## Licence and citation
+
+Text, slides, figures and explainers are licensed under
+[CC BY 4.0](LICENSE). The code is licensed under the [MIT License](LICENSE-CODE).
+Third-party data keeps its own terms; see the
+[licence page](https://masurp.github.io/workshop_specr/license.html).
+
+Please cite the materials as:
+
+> Masur, P. K. (2026). *Multiverse analysis in R* [Workshop materials]. Vrije
+> Universiteit Amsterdam. https://masurp.github.io/workshop_specr/
+
+If you use `specr` in your research, please cite the package:
+
+> Masur, P. K., & Scharkow, M. (2020). *specr: Conducting and visualizing
+> specification curve analyses* [R package].
+> https://CRAN.R-project.org/package=specr

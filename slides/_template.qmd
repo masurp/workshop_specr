@@ -1,0 +1,271 @@
+---
+pagetitle: "TEMPLATE — MVA lecture deck"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`. Pandoc turns any content before the
+# first heading — an HTML comment included — into a blank leading slide.
+---
+
+## {.center .dark background-color="#291c37"}
+
+::: {.mva-label}
+Week N · Lecture
+:::
+
+::: {.mva-title}
+Lecture title\
+goes here
+:::
+
+```{=html}
+<span class="mva-era" data-era="1" hidden></span>
+<img class="mva-titlefig" src="../assets/glyphs/move-N-dark.svg" alt="">
+<div class="mva-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Data Science: Visualisation and Analytics in R · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+
+<!-- ===========================================================================
+  THE HOUSE TEMPLATE. Copy this file to build a new lecture deck — don't edit
+  it in place as a deck. Leading underscore means Quarto's project render
+  skips it automatically, so it never appears on the site. It also means
+  `quarto render slides/_template.qmd` renders it OUTSIDE the project, which
+  silently drops slides/_metadata.yml — you get a plain HTML page with the
+  wrong graphics device instead of a deck. To check the design, copy it to a
+  real filename first and render that.
+
+  HOW TO USE
+    1. cp slides/_template.qmd slides/0N_topic-name.qmd
+    2. Fill in the title slide above (eyebrow, title; footer stays). Set
+       data-era to the week's strip segment, and point the .mva-titlefig
+       at the week's glyph — move-N-dark.svg is the same figure the home page
+       files the week under. Give it a one-line alt.
+    3. Below is one example of each slide type this deck uses: bullets+take,
+       a chart with its explanation, code+explanation, code alone, a table,
+       and a gallery slide. Copy whichever pattern a slide needs and delete
+       the rest.
+
+  THE RULE THIS DECK IS BUILT AROUND
+    Every chart is an EXECUTED ggplot chunk. Not a screenshot, not an
+    exported PNG dropped into img/. Students make their charts in ggplot, so
+    the charts they are shown are made the same way and styled with the same
+    theme_mva() they will be handed. A figure on a slide that a student has
+    no way to inspect undercuts the argument this whole course is making.
+
+    The one exception: an iconic historical original — Minard, Nightingale,
+    Snow — where the artefact itself is the point. Those go in slides/img/
+    and get a source line. If you are reaching for that exception for any
+    other reason, rebuild the chart instead.
+
+  House rules (eight sizes, one accent device, bullets by default, etc.) are
+  documented at the top of theme.scss — read that before changing anything
+  here structurally.
+=========================================================================== -->
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+
+# theme_mva() and the scales. Same file the site uses, so a chart looks the
+# same wherever it lands.
+source(here::here("R", "theme-mva.R"))
+
+knitr::opts_chunk$set(dev.args = list(bg = "transparent"))
+
+# Set once here; individual chunks should not re-theme. If a chart needs
+# something theme_mva() does not give it, that is usually a sign the theme
+# should grow rather than the chunk.
+theme_set(theme_mva(base_size = 13))
+```
+
+
+## A slide of bullets {background-color="#faf8f4"}
+
+- The default form of a content slide is a title and a list
+- One idea per bullet, and the bullet is a sentence, not a heading
+- Sub-points exist and are the same size, with a quieter marker
+  - Like this one
+- Four to six bullets is the working range
+
+::: {.mva-take}
+And one takeaway line, set below body size so it reads as an aside rather than
+competing with the list.
+:::
+
+::: {.mva-ref}
+Cleveland, W. S., & McGill, R. (1984). Graphical perception: Theory,
+experimentation, and application to the development of graphical methods.
+*Journal of the American Statistical Association, 79*(387), 531–554.
+:::
+
+
+## A chart and its explanation {background-color="#faf8f4"}
+
+```{r}
+#| label: demo-data
+#| include: false
+set.seed(3)
+demo <- tibble(
+  year  = 1980:2023,
+  value = cumsum(rnorm(44, mean = 0.02, sd = 0.09)) + 0.1
+)
+```
+
+::: {.columns}
+::: {.column width="52%"}
+
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.4
+ggplot(demo, aes(year, value)) +
+  geom_hline(yintercept = 0, colour = "#e7e3d9", linewidth = .4) +
+  geom_line(colour = mva_accent(), linewidth = .9) +
+  labs(title = NULL, x = NULL, y = "Anomaly (°C)")
+```
+
+::: {.mva-aside}
+Caption. Small, muted, directly under the figure it belongs to — never beside
+it in the text column. This is also where the n and the source go.
+:::
+:::
+
+::: {.column width="48%"}
+- Text sits in the narrower column, the chart in the wider one
+- The chart is real R output, built when the deck is rendered
+- Colour comes from `mva_accent()`, never from a hex typed into the chunk
+:::
+:::
+
+
+## Code beside its explanation {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="55%"}
+```r
+library(tidyverse)
+
+gistemp |>
+  filter(year >= 1880) |>
+  ggplot(aes(year, anomaly)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = .18) +
+  geom_line(linewidth = .9) +
+  theme_mva()
+```
+:::
+
+::: {.column width="45%"}
+- Code is small on purpose — chunks get long later
+- The panel runs the full width of its column
+- Prose explains the decision, not the syntax
+
+::: {.mva-take}
+The ribbon is not decoration. It is the standing uncertainty rule, in one geom.
+:::
+:::
+:::
+
+
+## Code on its own {background-color="#faf8f4"}
+
+```r
+# The panel spans the full content width of the slide.
+plot_pair <- function(data, span, ylim) {
+  data |>
+    ggplot(aes(year, anomaly)) +
+    geom_point(alpha = .35, size = 1) +
+    geom_smooth(span = span, se = TRUE, colour = mva_accent()) +
+    coord_cartesian(ylim = ylim) +
+    theme_mva()
+}
+
+# Same data, same function, two defensible arguments.
+plot_pair(gistemp, span = 0.20, ylim = c(-0.5, 1.2))
+plot_pair(gistemp, span = 0.95, ylim = c(-0.5, 4.0))
+```
+
+::: {.mva-take}
+Long chunks get their own slide rather than being squeezed into a column.
+:::
+
+
+## A table {background-color="#faf8f4"}
+
+| Encoding | Rank | What it is good for |
+|---|---|---|
+| Position on a common scale | 1 | Nearly everything |
+| Length | 2 | Amounts, from a zero baseline |
+| Angle / slope | 3 | Rates of change |
+| Area | 4 | Rough magnitude only |
+| Colour saturation | 5 | Ordered variables, coarsely |
+
+- Column heads are small, tracked and muted
+- Rules are hairlines; there are no vertical rules and no fills
+
+::: {.mva-ref}
+Cleveland, W. S., & McGill, R. (1984). Graphical perception. *JASA, 79*(387),
+531–554. Replicated at scale by Heer, J., & Bostock, M. (2010), *CHI '10*.
+:::
+
+
+## Executed — the honest/dishonest pair {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.mva-label}
+Honest
+:::
+
+```{r}
+#| echo: false
+#| fig-width: 4.6
+#| fig-height: 3.2
+ggplot(demo, aes(year, value)) +
+  geom_col(fill = mva_accent(), width = .7) +
+  labs(x = NULL, y = NULL)
+```
+:::
+
+::: {.column width="50%"}
+::: {.mva-label}
+Same data, truncated
+:::
+
+```{r}
+#| echo: false
+#| fig-width: 4.6
+#| fig-height: 3.2
+ggplot(demo, aes(year, value)) +
+  geom_col(fill = mva_accent(), width = .7) +
+  coord_cartesian(ylim = c(0.6, max(demo$value))) +
+  labs(x = NULL, y = NULL)
+```
+:::
+:::
+
+::: {.mva-take}
+Two charts, one dataset, one line of difference. Build both — it is much harder
+to be fooled by a chart you have already made on purpose.
+:::
+
+
+## A gallery slide {.dark background-color="#291c37"}
+
+::: {.mva-label}
+Gallery
+:::
+
+::: {.mva-title}
+What is this chart\
+claiming?
+:::
+
+::: {.mva-take}
+Describe, analyse, interpret, judge — in that order. No judging before
+describing. Principles get written on the board as the room's conclusions, not
+read off a list beforehand.
+:::

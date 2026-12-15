@@ -1,0 +1,31 @@
+/*-- scss:defaults --*/
+// MVA — dark mode base. Same type and hues, inverted ground; hues lift so contrast holds.
+
+
+$font-family-sans-serif: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif !default;
+
+$body-bg:        #291c37 !default;
+$body-color:     #e7ebea !default;
+$primary:        #ac94ec !default;
+$link-color:     #b8a4f1 !default;
+$link-hover-color: #cdbff9 !default;
+
+$navbar-bg:      #291c37 !default;
+$navbar-fg:      #c3b6d4 !default;
+$footer-bg:      #291c37 !default;
+$footer-fg:      #a08eb5 !default;
+
+$border-color:   #4b3a5f !default;
+$border-radius:  9px !default;
+
+$headings-font-weight: 700 !default;
+$h1-font-size:   2.9rem !default;
+$h2-font-size:   1.45rem !default;
+$h3-font-size:   1.15rem !default;
+
+$code-color:     #ccd8d6 !default;
+$code-bg:        #1b1325 !default;
+// Code BLOCKS are a separate variable from inline code, and leaving it unset
+// fell back to Bootstrap's light grey at 65% under the dark syntax theme's
+// pale text: every code block on the site was cream on grey in dark mode.
+$code-block-bg:  #1e1528 !default;

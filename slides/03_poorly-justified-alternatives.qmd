@@ -1,0 +1,677 @@
+---
+pagetitle: "Session 3 · A mass of poorly justified alternatives"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#291c37"}
+
+```{=html}
+<span class="mva-era" data-era="3" hidden></span>
+```
+
+::: {.mva-label}
+Session 3 · Multiverse Analysis in R
+:::
+
+::: {.mva-title}
+A mass of poorly\
+justified alternatives
+:::
+
+```{=html}
+<div class="mva-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Multiverse Analysis in R · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(specr)
+source(here::here("R", "theme-mva.R"))
+knitr::opts_chunk$set(dev.args = list(bg = "transparent"))
+theme_set(theme_mva(base_size = 13))
+options(width = 110)
+```
+
+## Dangers and pitfalls {background-color="#faf8f4"}
+
+- The main danger of multiverse-style methods lies in their potential for
+  combinatorial explosion
+- Just a few choices considered arbitrary can lead to a vast multiverse,
+  overshadowing reasonable effect estimates with unjustified alternatives.
+  - A single decision with two options doubles the number of specifications
+  - Five binary decisions expand the multiverse by 32 times
+  - If one option is consistently justifiable in each case, justified choices
+    represent only 3% of the entire multiverse
+
+::: {.mva-ref}
+Del Giudice & Gangestad (2021)
+:::
+
+## Combinatorial explosion {background-color="#faf8f4"}
+
+```{r}
+#| echo: true
+#| fig-width: 11
+#| fig-height: 2.3
+specs1 <- setup(data = example_data,
+                x = c("x1", "x2", "x3", "x4"),
+                y = c("y1", "y2", "y3", "y4"),
+                model = "lm")
+results1 <- specr(specs1)
+plot(results1, type = "curve")
+```
+
+::: {.mva-take}
+`r nrow(specs1$specs)` specifications
+:::
+
+## Combinatorial explosion {background-color="#faf8f4"}
+
+```{r}
+#| echo: true
+#| fig-width: 11
+#| fig-height: 2.2
+specs2 <- setup(data = example_data,
+                x = c("x1", "x2", "x3", "x4"),
+                y = c("y1", "y2", "y3", "y4"),
+                model = "lm",
+                controls = "c1")
+results2 <- specr(specs2)
+plot(results2, type = "curve")
+```
+
+::: {.mva-take}
+`r nrow(specs2$specs)` specifications
+:::
+
+## Combinatorial explosion {background-color="#faf8f4"}
+
+```{r}
+#| echo: true
+#| fig-width: 11
+#| fig-height: 2.0
+specs3 <- setup(data = example_data,
+                x = c("x1", "x2", "x3", "x4"),
+                y = c("y1", "y2", "y3", "y4"),
+                model = c("lm", "glm"),
+                controls = c("c1", "c2", "c3", "c4"),
+                simplify = FALSE)
+results3 <- specr(specs3)
+plot(results3, type = "curve")
+```
+
+::: {.mva-take}
+`r nrow(specs3$specs)` specifications
+:::
+
+## Combinatorial explosion {background-color="#faf8f4"}
+
+```{r}
+#| echo: true
+#| fig-width: 11
+#| fig-height: 1.8
+specs4 <- setup(data = example_data,
+                x = c("x1", "x2", "x3", "x4"),
+                y = c("y1", "y2", "y3", "y4"),
+                model = c("lm", "glm"),
+                controls = c("c1", "c2", "c3", "c4"),
+                subsets = list(group1 = c("young", "middle", "old")),
+                simplify = FALSE)
+results4 <- specr(specs4)
+plot(results4, type = "curve")
+```
+
+::: {.mva-take}
+`r format(nrow(specs4$specs), big.mark = ",")` specifications
+:::
+
+## Count the specifications yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="mva-figfill">
+  <iframe data-src="../explainers/explosion/index.html?preset=five"
+          title="A counter of specifications. Adding independent variables, dependent variables, control variables, subsets and models multiplies the number of specifications, and the share of justified specifications shrinks"
+          style="background:transparent"></iframe>
+</div>
+```
+
+::: {.notes}
+This slide is new. The tool counts specifications the way `setup()` does. The
+presets reproduce the four set-ups of the previous slides (16, 32, 512 and
+2,048 specifications).
+:::
+
+## Comparison of the curves {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 2.1
+plot(results1, type = "curve") + labs(subtitle = paste(nrow(specs1$specs), "specifications"))
+```
+
+```{r}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 2.1
+plot(results4, type = "curve") +
+  labs(subtitle = paste(format(nrow(specs4$specs), big.mark = ","), "specifications"))
+```
+
+## Comparison of the variance decomposition {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 4.4
+#| results: hide
+plot(results2, type = "variance") + labs(subtitle = paste(nrow(specs2$specs), "specifications"))
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 4.4
+#| results: hide
+plot(results4, type = "variance") +
+  labs(subtitle = paste(format(nrow(specs4$specs), big.mark = ","), "specifications"))
+```
+:::
+:::
+
+## What exactly is the problem? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+- The explosion of unjustified specifications, by expanding the analysis
+  space, paradoxically amplifies the appearance of comprehensiveness and
+  credibility within the multiverse
+- Simultaneously, it significantly diminishes the informative portion of the
+  multiverse
+- The vastness of the specification space can complicate the examination of
+  results for potentially valuable insights.
+
+::: {.mva-smalltable .mva-fittable}
+| Orben & Przybylski (2019) | Specifications |
+|---|--:|
+| YRBS | 372 |
+| MTF | 40,966 |
+| MCS | 603,979,752 |
+:::
+:::
+
+::: {.column width="50%"}
+```{=html}
+<figure class="mva-excerpt" style="--excerpt-h: 380px">
+  <img src="img/orben-2019-curve.png" alt="Specification curve from Orben and Przybylski (2019) for the MTF data: about 41,000 regression coefficients sorted by size, from about minus 0.07 to plus 0.05. The panel below the curve is almost solid black: with this many specifications, it can no longer be read which choice leads to which result.">
+  <figcaption>MTF: 40,966 specifications in one figure</figcaption>
+</figure>
+```
+:::
+:::
+
+::: {.mva-ref}
+Orben, A., & Przybylski, A. K. (2019). The association between adolescent
+well-being and digital technology use. *Nature Human Behaviour, 3*(2),
+173–182.
+:::
+
+::: {.notes}
+The figure is the specification curve for the MTF data from Session 1. Ask the
+room to read the lower panel: which measure of technology use gives negative
+estimates? Social media use sits at the far left, TV on weekends at the far
+right, and the twelve well-being items cannot be told apart at all. The table
+gives the number of specifications the authors report for the three data sets.
+:::
+
+## Discussion {background-color="#faf8f4"}
+
+::: {.mva-pair .mva-pair--ask}
+::: {.mva-panel}
+::: {.mva-label}
+About the paper
+:::
+
+- Social media use and TV on weekends enter the same curve. Are they
+  equivalent measures of "technology use"?
+- The median over 40,966 specifications is close to zero. What does this
+  median estimate?
+- Would a smaller, argued set of specifications have led to a different
+  conclusion?
+:::
+
+::: {.mva-panel}
+::: {.mva-label}
+About your own work
+:::
+
+- How many specifications can you still inspect and explain one by one?
+- Which of your decisions would you defend as type E, and with what evidence?
+- When does a large multiverse make a paper more convincing, and when less?
+:::
+:::
+
+::: {.notes}
+This slide is new. Ten minutes in pairs, then in the plenary. The first
+column returns to the paper from Session 1 with the typology of Session 2: the
+lower panel of the curve shows that the estimates sort by the measure of
+technology use, which speaks against treating the measures as equivalent. The
+second column prepares Exercise III.
+:::
+
+## Keeping the multiverse small and argued {background-color="#faf8f4"}
+
+```{=html}
+<div class="mva-steps mva-steps--grid">
+  <div class="mva-step">
+    <p class="mva-step__n">1 &middot; ARGUE</p>
+    <h3>Justify every option</h3>
+    <p>An option enters the set only with an argument for why it is as good as the others. What you would have dismissed beforehand stays out.</p>
+  </div>
+  <div class="mva-step">
+    <p class="mva-step__n">2 &middot; SEPARATE</p>
+    <h3>Do not pool what is not equivalent</h3>
+    <p>Type <span class="mva-type mva-type--n">&ne;</span> options get their own curve each. One curve per measure can be read; one curve over all measures cannot.</p>
+  </div>
+  <div class="mva-step">
+    <p class="mva-step__n">3 &middot; COMMIT</p>
+    <h3>Preregister the set</h3>
+    <p>Write down the decisions and their options before seeing the data. The set itself is then no longer a forking path.</p>
+  </div>
+  <div class="mva-step">
+    <p class="mva-step__n">4 &middot; DECOMPOSE</p>
+    <h3>Find the choices that matter</h3>
+    <p>The variance decomposition shows which decisions move the estimate. Report the results by these and collapse the rest.</p>
+  </div>
+  <div class="mva-step">
+    <p class="mva-step__n">5 &middot; DRAW</p>
+    <h3>Sample if it is still too large</h3>
+    <p>A random draw of an argued set estimates its curve. It does not repair a set that was not argued.</p>
+  </div>
+  <div class="mva-step">
+    <p class="mva-step__n">6 &middot; LABEL</p>
+    <h3>Say what kind of analysis it is</h3>
+    <p>With type <span class="mva-type mva-type--u">?</span> options in the set, the analysis is exploratory: describe the differences and run no joint test.</p>
+  </div>
+</div>
+```
+
+::: {.mva-ref}
+The first, second and sixth point follow Del Giudice, M., & Gangestad, S. W.
+(2021). A traveler's guide to the multiverse. *Advances in Methods and
+Practices in Psychological Science, 4*(1). The others are our recommendations.
+:::
+
+::: {.notes}
+This slide is new. It closes the arc that the combinatorial explosion opened:
+the answer to a multiverse that is too large is a smaller one with reasons.
+Points 4 and 5 use tools from Session 2 (variance decomposition, random
+draws). Point 2 is what panel B of Masur and Ranzini (2025) did in Session 2.
+:::
+
+## {.center .dark background-color="#291c37"}
+
+::: {.mva-label}
+R
+:::
+
+::: {.mva-title}
+Exercise III
+:::
+
+::: {.mva-lede}
+Advanced specifications
+:::
+
+## {.center .dark background-color="#291c37"}
+
+::: {.mva-title}
+Conclusion
+:::
+
+## Other ways to probe the robustness of a result {background-color="#faf8f4"}
+
+::: {.mva-smalltable .mva-approaches}
+| | What is varied | Who chooses the paths | What we learn |
+|--------------------|--------------------|-------------------------|-----------------------------------|
+| **Specification curve / multiverse** | The analysis of one data set | One team lists every path | How the estimate changes across the paths the team could think of |
+| **Many-analysts study** | The analysis of one data set | Many teams take one path each | Which paths researchers really take, and how far their results lie apart |
+| **Multiverse meta-analysis** | The synthesis of many studies | One team lists which studies to pool, and how | Whether the summary effect depends on the choices of the meta-analyst |
+| **Sensitivity analysis** | An assumption that cannot be tested | Nobody: the violation is varied in steps | How strong a violation has to be to overturn the conclusion |
+:::
+
+::: {.mva-take}
+A specification curve is one member of a family. The next three slides
+introduce its relatives.
+:::
+
+::: {.notes}
+This slide is new, as are the following three. A further relative from
+epidemiology is the "vibration of effects"
+(Patel, Burford, & Ioannidis, 2015): an association is re-estimated with every combination of a set of
+adjustment variables. In our terms it is a specification curve with one
+decision, the set of controls.
+:::
+
+## Many-analysts studies {background-color="#faf8f4"}
+
+::: {.mva-pair}
+::: {.mva-panel}
+::: {.mva-label}
+How it works
+:::
+
+### The same data and question, many independent teams
+
+- Each team decides on its own how to analyse the data and reports one result
+- The spread of these results shows how much the analyst matters
+- 29 teams, one data set: odds ratios from 0.89 to 2.93, significant for 20
+  teams (Silberzahn et al., 2018)
+- 70 teams, one brain-imaging data set: no two teams chose the same workflow
+  (Botvinik-Nezer et al., 2020)
+- 120 teams on religiosity and well-being: all but three found a positive
+  relation (Hoogeveen et al., 2023)
+:::
+
+::: {.mva-panel}
+::: {.mva-label}
+Compared with a specification curve
+:::
+
+### Real choices instead of listed choices
+
+- **It adds**: paths that a single team would never have listed, including
+  different models and different readings of the question
+- **It lacks**: the full crossing of choices. Each team contributes one path,
+  so it is hard to say *which* decision causes the spread
+- 73 teams on immigration and support for social policy: the coded decisions
+  left more than 95% of the variance in results unexplained
+  (Breznau et al., 2022)
+- **It costs**: dozens of teams and months of coordination
+:::
+:::
+
+::: {.mva-ref}
+Silberzahn et al. (2018), *AMPPS, 1*(3). Botvinik-Nezer et al. (2020),
+*Nature, 582*, 84–88. Breznau et al. (2022), *PNAS, 119*(44), e2203150119.
+Hoogeveen et al. (2023), *Religion, Brain & Behavior, 13*(3), 237–283.
+:::
+
+::: {.notes}
+Session 1 opened with Silberzahn et al. The many-analysts design samples the
+paths that researchers take; the specification curve enumerates the paths
+that one team can think of. The first is closer to practice, the second can
+attribute differences to decisions. Hoogeveen et al. show that a robust
+result is possible; Breznau et al. show how little of the spread may be
+traceable to decisions that can be named.
+:::
+
+## Multiverse meta-analysis {background-color="#faf8f4"}
+
+::: {.mva-pair}
+::: {.mva-panel}
+::: {.mva-label}
+How it works
+:::
+
+### The specification is a meta-analysis
+
+- A meta-analyst also walks through a garden of forking paths
+- **"Which" decisions**: which studies enter. Only published ones? Which
+  populations, designs, and measures of the outcome?
+- **"How" decisions**: how they are pooled. Fixed or random effects? Which
+  estimator, which correction for publication bias?
+- Every combination gives one summary effect. They are sorted and plotted as
+  a specification curve, with the decisions below
+:::
+
+::: {.mva-panel}
+::: {.mva-label}
+Compared with a specification curve
+:::
+
+### One level higher: studies instead of cases
+
+- **It adds**: a view on whether the conclusion of a whole literature
+  depends on inclusion criteria that are rarely argued
+- **It needs** only the effect sizes of the primary studies and no raw data
+- **It inherits** every problem of this session: non-equivalent options
+  (published and unpublished studies) and combinatorial explosion
+- An inference test exists here as well: the curve is compared with curves
+  simulated under a true effect of zero
+:::
+:::
+
+::: {.mva-ref}
+Voracek, M., Kossmeier, M., & Tran, U. S. (2019). Which data to meta-analyze,
+and how? A specification-curve and multiverse-analysis approach to
+meta-analysis. *Zeitschrift für Psychologie, 227*(1), 64–82.
+:::
+
+::: {.notes}
+The logic is the one of Session 2, moved one level up: the unit that enters
+the model is a study, and the estimate of interest is the pooled effect. The
+typology of Del Giudice and Gangestad applies in the same way: pooling
+published and unpublished studies in one curve is a type N or U decision.
+:::
+
+## Sensitivity analysis {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="56%"}
+- A multiverse varies what we measured and what we thought of. It is silent
+  about what we did **not** measure
+- A sensitivity analysis asks: how strong would an unmeasured confounder have
+  to be to explain the result away?
+- **E-value** (VanderWeele & Ding, 2017): the smallest risk ratio a
+  confounder needs with both the treatment and the outcome to fully explain
+  an observed risk ratio
+- **Robustness value** (Cinelli & Hazlett, 2020): the same idea for
+  regression, as the share of residual variance of treatment and outcome a
+  confounder has to explain
+- The two approaches are complements: a curve can be flat and still be
+  confounded in every specification
+:::
+
+::: {.column width="44%"}
+```{=html}
+<div class="mva-eq mva-eq--slim">
+  <p class="mva-eq__f">E <span class="op">=</span> RR <span class="op">+</span> &radic;<span style="border-top:2px solid currentColor;padding:0 .15em">RR &times; (RR &minus; 1)</span></p>
+  <p class="mva-eq__ex"><small>observed risk ratio RR &gt; 1</small></p>
+</div>
+```
+
+::: {.mva-aside}
+**Example.** An observed risk ratio of 2 gives E = 2 + √2 = 3.41. Only a
+confounder that is related to both the treatment and the outcome by a risk
+ratio of 3.41 each could explain the association away. A weaker one could not.
+:::
+:::
+:::
+
+::: {.mva-ref}
+VanderWeele, T. J., & Ding, P. (2017). *Annals of Internal Medicine, 167*(4),
+268–274. Cinelli, C., & Hazlett, C. (2020). *Journal of the Royal Statistical
+Society: Series B, 82*(1), 39–67.
+:::
+
+::: {.notes}
+A different question from the one of a multiverse. The multiverse stays
+inside the data that were collected. The sensitivity analysis leaves them and
+asks about a variable that is missing in all specifications. The robustness
+value is implemented in the R package sensemakr. Note for questions: this
+E-value has nothing to do with the e-values of anytime-valid inference.
+:::
+
+## So what? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="58%"}
+- It makes little sense to include in the multiverse a specification that, a
+  priori, one would have dismissed as inferior to other specifications
+- Researchers conducting a multiverse-style analysis should provide a clear
+  rationale for treating alternatives as equivalent (preregistration!)
+- However, type U decisions will likely not be uncommon
+- Strong call for systematic *exploratory* multiverse analysis!
+:::
+
+::: {.column width="42%"}
+> "Specification curve analysis will not end debates about what specifications
+> should be run. Specification curve analysis will instead facilitate those
+> debates" (Simonsohn et al., 2020, p. 1209).
+:::
+:::
+
+## Want to learn more? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+- Visit the [website of specr](https://masurp.github.io/specr/)
+- Several extra tutorials (e.g., parallelization, incorporating SEM,
+  multilevel, Bayesian estimation)
+- Continuous development (e.g., inference tests with `infer_curve()` since
+  version 1.1.0, speed improvements)
+:::
+
+::: {.column width="50%"}
+::: {.mva-label}
+Vignettes on the website
+:::
+
+::: {.mva-smalltable}
+| | |
+|---|---|
+| Getting started | An introduction to specr |
+| Specifications | Setting up different types of specifications |
+| Plots | Visualizing specification curve analyses |
+| Inference | Inference with specification curve analysis |
+| Models | Multilevel models, structural equation models, Bayesian statistics |
+| Speed | Using parallelization |
+:::
+:::
+:::
+
+## {.mva-bleed background-color="#0d0a14"}
+
+```{=html}
+<div class="mva-figfill mva-figfill--bleed">
+  <iframe data-src="../explainers/orion/index.html?to=5#3"
+          title="The night sky from the first session. The lines of Orion are drawn through the stars, then the same stars are joined into other figures"
+          style="background:transparent"></iframe>
+</div>
+```
+
+::: {.notes}
+Back to the sky of Session 1. The same stars carry Orion and, on the next
+clicks, other figures. Which figure we draw is our choice, and a multiverse
+analysis shows the figures next to each other.
+:::
+
+## {.center .dark background-color="#0d0a14"}
+
+::: {.mva-title}
+Thank you!
+:::
+
+## References {background-color="#faf8f4"}
+
+::: {.mva-reflist}
+- Aczel, B., Szaszi, B., Clelland, H. T., Kovacs, M., Holzmeister, F., van
+  Ravenzwaaij, D., ... & Nosek, B. A. (2026). Investigating the analytical
+  robustness of the social and behavioural sciences. *Nature*.
+  https://doi.org/10.1038/s41586-025-09844-9
+- Botvinik-Nezer, R., Holzmeister, F., Camerer, C. F., Dreber, A., Huber, J.,
+  Johannesson, M., ... & Schonberg, T. (2020). Variability in the analysis of
+  a single neuroimaging dataset by many teams. *Nature, 582*, 84--88.
+  https://doi.org/10.1038/s41586-020-2314-9
+- Breznau, N., Rinke, E. M., Wuttke, A., Nguyen, H. H. V., Adem, M.,
+  Adriaans, J., ... & Żółtak, T. (2022). Observing many researchers using the
+  same data and hypothesis reveals a hidden universe of uncertainty. *PNAS,
+  119*(44), e2203150119. https://doi.org/10.1073/pnas.2203150119
+- Cinelli, C., & Hazlett, C. (2020). Making sense of sensitivity: Extending
+  omitted variable bias. *Journal of the Royal Statistical Society: Series B,
+  82*(1), 39--67. https://doi.org/10.1111/rssb.12348
+- Del Giudice, M., & Gangestad, S. W. (2021). A traveler's guide to the
+  multiverse: Promises, pitfalls, and a framework for the evaluation of
+  analytic decisions. *Advances in Methods and Practices in Psychological
+  Science, 4*(1). https://doi.org/10.1177/2515245920954925
+- Eisenberg, L. (2018). *The tree of life*. https://www.evogeneao.com/en
+- Gelman, A., & Loken, E. (2014). The statistical crisis in science.
+  *American Scientist, 102*(6), 460--465.
+  https://doi.org/10.1511/2014.111.460
+- Hoogeveen, S., Sarafoglou, A., Aczel, B., Aditya, Y., Alayan, A. J., Allen,
+  P. J., ... & Wagenmakers, E.-J. (2023). A many-analysts approach to the
+  relation between religiosity and well-being. *Religion, Brain & Behavior,
+  13*(3), 237--283. https://doi.org/10.1080/2153599X.2022.2070255
+- Huinink, J., Brüderl, J., Nauck, B., Walper, S., Castiglioni, L., &
+  Feldhaus, M. (2011). Panel analysis of intimate relationships and family
+  dynamics (pairfam): Conceptual framework and design. *Zeitschrift für
+  Familienforschung, 23*(1), 77--101.
+- Masur, P. K., & Ranzini, G. (2025). Privacy calculus, privacy paradox, and
+  context collapse: A replication of three key studies in communication
+  privacy research. *Journal of Communication*.
+  https://doi.org/10.1093/joc/jqaf007
+- Masur, P. K., & Scharkow, M. (2020). *specr: Conducting and visualizing
+  specification curve analyses* \[R package\].
+  https://CRAN.R-project.org/package=specr
+- McElreath, R. (2020). *Statistical rethinking: A Bayesian course with
+  examples in R and Stan* (2nd ed.). CRC Press.
+:::
+
+## References (continued) {background-color="#faf8f4"}
+
+::: {.mva-reflist}
+- McElreath, R. (2023). *Statistical Rethinking 2023: Horoscopes* \[Video\].
+  YouTube. https://www.youtube.com/watch?v=qwF-st2NGTU
+- Nosek, B. A., Ebersole, C. R., DeHaven, A. C., & Mellor, D. T. (2018). The
+  preregistration revolution. *PNAS, 115*(11), 2600--2606.
+  https://doi.org/10.1073/pnas.1708274114
+- Orben, A., & Przybylski, A. K. (2019). The association between adolescent
+  well-being and digital technology use. *Nature Human Behaviour, 3*(2),
+  173--182. https://doi.org/10.1038/s41562-018-0506-1
+- Patel, C. J., Burford, B., & Ioannidis, J. P. A. (2015). Assessment of
+  vibration of effects due to model specification can demonstrate the
+  instability of observational associations. *Journal of Clinical
+  Epidemiology, 68*(9), 1046--1058.
+  https://doi.org/10.1016/j.jclinepi.2015.05.029
+- Schemer, C., Masur, P. K., Geiß, S., Müller, P., & Schäfer, S. (2021). The
+  impact of Internet and social media use on well-being: A longitudinal
+  analysis of adolescents across nine years. *Journal of Computer-Mediated
+  Communication, 26*(1), 1--21. https://doi.org/10.1093/jcmc/zmaa014
+- Silberzahn, R., Uhlmann, E. L., Martin, D. P., Anselmi, P., Aust, F.,
+  Awtrey, E., ... & Nosek, B. A. (2018). Many analysts, one data set: Making
+  transparent how variations in analytic choices affect results. *Advances in
+  Methods and Practices in Psychological Science, 1*(3), 337--356.
+- Simmons, J. P., Nelson, L. D., & Simonsohn, U. (2011). False-positive
+  psychology: Undisclosed flexibility in data collection and analysis allows
+  presenting anything as significant. *Psychological Science, 22*(11),
+  1359--1366.
+- Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve
+  analysis. *Nature Human Behaviour, 4*, 1208--1214.
+  https://doi.org/10.1038/s41562-020-0912-z
+- Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016). Increasing
+  transparency through a multiverse analysis. *Perspectives on Psychological
+  Science, 11*(5), 702--712. https://doi.org/10.1177/1745691616658637
+- Szollosi, A., Kellen, D., Navarro, D. J., Shiffrin, R., van Rooij, I., Van
+  Zandt, T., & Donkin, C. (2020). Is preregistration worthwhile? *Trends in
+  Cognitive Sciences, 24*(2), 94--95.
+  https://doi.org/10.1016/j.tics.2019.11.009
+- VanderWeele, T. J., & Ding, P. (2017). Sensitivity analysis in
+  observational research: Introducing the E-value. *Annals of Internal
+  Medicine, 167*(4), 268--274. https://doi.org/10.7326/M16-2607
+- Voracek, M., Kossmeier, M., & Tran, U. S. (2019). Which data to
+  meta-analyze, and how? A specification-curve and multiverse-analysis
+  approach to meta-analysis. *Zeitschrift für Psychologie, 227*(1), 64--82.
+  https://doi.org/10.1027/2151-2604/a000357
+:::

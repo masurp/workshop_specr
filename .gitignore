@@ -1,5 +1,20 @@
-.Rproj.user
+# --- R / RStudio
+.Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
+.Renviron
+
+# --- Quarto / knitr (everything here is rebuilt by `quarto render`)
+/_site/
+/.quarto/
+/_freeze/
+*_files/
+*_cache/
+**/*.quarto_ipynb
+
+# --- OS / editors
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/

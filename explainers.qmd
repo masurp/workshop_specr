@@ -1,0 +1,25 @@
+---
+pagetitle: "Explainers"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.mva-page}
+
+::: {.mva-eyebrow}
+Explainers
+:::
+
+# Interactive explainers {.mva-h1}
+
+::: {.mva-lede}
+Some of the concepts in this workshop are easier to understand when you can
+change something and see what happens. The explainers run in your browser, so
+there is nothing to install. Use them during the session, or later when a
+concept is still unclear.
+:::
+
+{{< explainers >}}
+
+:::

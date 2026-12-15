@@ -1,0 +1,143 @@
+---
+pagetitle: "Session 1 · A garden of forking paths"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.mva-page}
+
+{{< route variant="bar" active="1" >}}
+
+::: {.mva-pagehead}
+::: {.mva-eyebrow}
+Session 1 of 3 · Day 1
+:::
+
+# A garden of forking paths
+
+::: {.mva-lede}
+Statistical procedures only acquire meaning from scientific models. We open with horoscopes and tea leaves, and with one dataset that supports two different conclusions. Every analysis is one path through a garden of forking paths. We look at what happens when many analysts walk through the same data, and at how undisclosed flexibility produces false positives.
+:::
+:::
+
+::: {.mva-block}
+::: {.mva-section-label}
+THE SESSION
+:::
+
+::: {.mva-lecture style="--mva-accent:var(--mva-era-1)"}
+::: {.mva-lecture__meta}
+120 minutes
+:::
+## A garden of forking paths
+
+Fortune-telling works by turning vague facts into vague advice that applies to any case. A flowchart for choosing a statistical test can be used in much the same way. Using a simulated study on social media use and mental health, we see how one (somewhat arbitrary) modelling choice changes the conclusion, and why a subjective responsibility cannot be offloaded to an objective procedure. An overview of the workshop follows.
+
+From raw data to a result, a researcher decides on subsets, models, estimation and imputation, and each decision opens further paths. We discuss the study by Silberzahn et al. (2018), in which 29 teams analysed the same data and came to different conclusions, and the simulations by Simmons et al. (2011) on undisclosed flexibility. Two solutions follow: choosing one analytical pathway beforehand (preregistration), or examining all plausible pathways (specification curve or multiverse analysis). The session closes with Orben and Przybylski (2019) as a prominent application.
+
+{{< deck file="01_garden-of-forking-paths" base="../" >}}
+:::
+
+::: {.mva-caption}
+The slides open in their own tab, so you can keep them beside this page. Press `S` in the deck for the speaker notes. The order of all sessions is on the [programme](../programme.qmd).
+:::
+:::
+
+::: {.mva-block}
+::: {.mva-section-label}
+AFTER THIS SESSION, YOU CAN
+:::
+
+- explain why a statistical procedure cannot justify the choices that give it meaning
+- describe how a single modelling choice (linear or curvilinear) can change the conclusion drawn from the same data
+- state why multiverse-style methods deserve the same caution as any other seemingly complex procedure
+- describe the garden of forking paths and the concept of researcher degrees of freedom
+- summarize what the many-analysts study and the false-positive simulations show
+- distinguish the two solutions: one preregistered pathway, or all theoretically plausible pathways
+:::
+
+::: {.mva-block}
+::: {.mva-section-label}
+THE EXERCISE
+:::
+
+::: {.mva-card style="--mva-accent:var(--mva-play)"}
+::: {.mva-card__label}
+Exercise I · 60 minutes · R
+:::
+### Basic mechanisms of multiverse analysis
+Rather than using an existing package, you program a small specification curve yourself: from simple robustness tests to mapping across all combinations of analytical choices.
+:::
+
+[Open the exercise](../exercises/exercise-01.qmd){.mva-cta}
+:::
+
+::: {.mva-block}
+::: {.mva-section-label}
+EXPLAINERS
+:::
+
+{{< explainers names="orion,forking-paths,false-positives" base="../" text="short" >}}
+:::
+
+::: {.mva-block}
+::: {.mva-section-label}
+READINGS
+:::
+
+::: {.mva-cards .mva-cards--3}
+::: {.mva-card}
+::: {.mva-card__label}
+Lecture
+:::
+### Statistical Rethinking 2023: Horoscopes
+The opening of this session is taken and adapted from this lecture and from
+Chapter 17 of McElreath's book *Statistical Rethinking* (2nd ed., 2020).
+
+::: {.mva-card__cite}
+McElreath, R. (2023). *Statistical Rethinking 2023: Horoscopes* [Video]. YouTube. <https://www.youtube.com/watch?v=qwF-st2NGTU>
+:::
+:::
+
+::: {.mva-card}
+::: {.mva-card__label}
+Article
+:::
+### Many analysts, one data set
+Twenty-nine teams, one dataset, one question.
+
+::: {.mva-card__cite}
+Silberzahn, R., Uhlmann, E. L., Martin, D. P., Anselmi, P., Aust, F., Awtrey, E., ... & Nosek, B. A. (2018). Many analysts, one data set: Making transparent how variations in analytic choices affect results. *Advances in Methods and Practices in Psychological Science, 1*(3), 337–356. <https://doi.org/10.1177/2515245917747646>
+:::
+:::
+
+::: {.mva-card}
+::: {.mva-card__label}
+Article
+:::
+### False-positive psychology
+How flexibility in data collection and analysis allows presenting anything as significant.
+
+::: {.mva-card__cite}
+Simmons, J. P., Nelson, L. D., & Simonsohn, U. (2011). False-positive psychology: Undisclosed flexibility in data collection and analysis allows presenting anything as significant. *Psychological Science, 22*(11), 1359–1366. <https://doi.org/10.1177/0956797611417632>
+:::
+:::
+
+::: {.mva-card}
+::: {.mva-card__label}
+Article
+:::
+### Adolescent well-being and digital technology use
+A prominent application of specification curve analysis.
+
+::: {.mva-card__cite}
+Orben, A., & Przybylski, A. K. (2019). The association between adolescent well-being and digital technology use. *Nature Human Behaviour, 3*(2), 173–182. <https://doi.org/10.1038/s41562-018-0506-1>
+:::
+:::
+:::
+:::
+
+{{< sessionnav n="1" >}}
+
+:::

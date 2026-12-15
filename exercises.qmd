@@ -1,0 +1,42 @@
+---
+pagetitle: "Exercises"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.mva-page}
+
+::: {.mva-pagehead}
+::: {.mva-eyebrow}
+Three practical sessions in R
+:::
+
+# Exercises
+
+::: {.mva-lede}
+On this page, you will find all relevant materials for the practical sessions.
+The procedure is straightforward: open the respective exercise below. Each one
+contains comments and R code that we will go through together, and a script you
+can download and run yourself.
+:::
+:::
+
+{{< exercises >}}
+
+::: {.mva-block}
+::: {.mva-section-label}
+HOW TO WORK WITH THEM
+:::
+
+Each exercise page shows the code together with its output. The same code is
+available as a plain R script (the download link is at the top of each page),
+so you can run it line by line in RStudio during the session. The tasks marked
+**Exercise** are yours to solve. A possible solution is included on the page,
+folded in below each task: try first, then open it.
+
+Before the first exercise, please check that your installation works. The
+[preparation page](setup.qmd) lists what you need.
+:::
+
+:::

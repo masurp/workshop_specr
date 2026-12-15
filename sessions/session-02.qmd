@@ -1,0 +1,158 @@
+---
+pagetitle: "Session 2 · Into the multiverse"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.mva-page}
+
+{{< route variant="bar" active="2" >}}
+
+::: {.mva-pagehead}
+::: {.mva-eyebrow}
+Session 2 of 3 · Day 1
+:::
+
+# Into the multiverse
+
+::: {.mva-lede}
+Specification curve analysis as a formalization of robustness tests: the formal problem, the general procedure, and all three steps in R with specr. The central notion of multiverse-style methods is that the included alternatives are arbitrary or equally reasonable. The second part of the session asks how to evaluate that.
+:::
+:::
+
+{{< procedure active="1,2,3" >}}
+
+<div style="height:3rem"></div>
+
+::: {.mva-block}
+::: {.mva-section-label}
+THE SESSION
+:::
+
+::: {.mva-lecture style="--mva-accent:var(--mva-era-3)"}
+::: {.mva-lecture__meta}
+90 minutes, including a discussion round on your own projects
+:::
+## Into the multiverse
+
+We start from the two seminal papers (Steegen et al., 2016; Simonsohn et al., 2020) and the long tradition of robustness tests they extend. A formal representation shows why the specifications reported in a paper are a small, non-random sample of all reasonable ones. We then go through the general procedure with `specr`: setting up specifications, estimating all models, describing and visualizing the curve, decomposing its variance, and testing the curve as a whole with `infer_curve()`. A discussion round on your own projects follows.
+
+There is little guidance or consensus on how to evaluate arbitrariness. We introduce the framework by Del Giudice and Gangestad (2021), which distinguishes decisions of principled equivalence (type E), principled non-equivalence (type N) and uncertainty (type U). From this follow two different uses of the method: obtaining robust estimates of an effect of interest, which is confirmatory and allows inference tests, and exposing the impact of hidden degrees of freedom, which is exploratory and descriptive. An example from a replication study (Masur & Ranzini, 2025) shows both side by side.
+
+{{< deck file="02_into-the-multiverse" base="../" >}}
+:::
+
+::: {.mva-caption}
+The slides open in their own tab, so you can keep them beside this page. Press `S` in the deck for the speaker notes. The order of all sessions is on the [programme](../programme.qmd).
+:::
+:::
+
+::: {.mva-block}
+::: {.mva-section-label}
+AFTER THIS SESSION, YOU CAN
+:::
+
+- explain the difference between the set of all reasonable specifications and the specifications reported in a paper
+- set up, estimate, summarize and plot a specification curve with `setup()`, `specr()`, `summary()` and `plot()`
+- describe how inference on the curve works (resampling under the null) and what the three test statistics mean
+- classify analytical decisions as type E, type N or type U
+- decide which types of decisions may enter a multiverse, depending on its purpose
+- explain when inference tests on a specification curve are appropriate and when they are not
+:::
+
+::: {.mva-block}
+::: {.mva-section-label}
+THE EXERCISE
+:::
+
+::: {.mva-card style="--mva-accent:var(--mva-play)"}
+::: {.mva-card__label}
+Exercise II · 90 minutes · R
+:::
+### Multiverse analysis with specr
+You run a complete specification curve analysis on data from an experiment on social norms and self-disclosure: setup, estimation, visualization, summary and inference.
+:::
+
+[Open the exercise](../exercises/exercise-02.qmd){.mva-cta}
+:::
+
+::: {.mva-block}
+::: {.mva-section-label}
+EXPLAINERS
+:::
+
+{{< explainers names="specification-universe,curve-builder" base="../" text="short" >}}
+:::
+
+::: {.mva-block}
+::: {.mva-section-label}
+READINGS
+:::
+
+::: {.mva-cards .mva-cards--3}
+::: {.mva-card}
+::: {.mva-card__label}
+Article
+:::
+### Specification curve analysis
+The procedure in three steps, including the inference tests.
+
+::: {.mva-card__cite}
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. *Nature Human Behaviour, 4*, 1208–1214. <https://doi.org/10.1038/s41562-020-0912-z>
+:::
+:::
+
+::: {.mva-card}
+::: {.mva-card__label}
+Article
+:::
+### Increasing transparency through a multiverse analysis
+The data multiverse and the statistical multiverse.
+
+::: {.mva-card__cite}
+Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016). Increasing transparency through a multiverse analysis. *Perspectives on Psychological Science, 11*(5), 702–712. <https://doi.org/10.1177/1745691616658637>
+:::
+:::
+
+::: {.mva-card}
+::: {.mva-card__label}
+Software
+:::
+### specr
+Documentation and vignettes of the package.
+
+::: {.mva-card__cite}
+Masur, P. K., & Scharkow, M. (2020). *specr: Conducting and visualizing specification curve analyses* (Version 1.1.0) [R package]. <https://CRAN.R-project.org/package=specr>
+:::
+:::
+
+::: {.mva-card}
+::: {.mva-card__label}
+Article
+:::
+### A traveler's guide to the multiverse
+Promises, pitfalls, and the framework for evaluating analytic decisions.
+
+::: {.mva-card__cite}
+Del Giudice, M., & Gangestad, S. W. (2021). A traveler's guide to the multiverse: Promises, pitfalls, and a framework for the evaluation of analytic decisions. *Advances in Methods and Practices in Psychological Science, 4*(1). <https://doi.org/10.1177/2515245920954925>
+:::
+:::
+
+::: {.mva-card}
+::: {.mva-card__label}
+Article
+:::
+### Privacy calculus, privacy paradox, and context collapse
+The replication from which the example in this session is taken.
+
+::: {.mva-card__cite}
+Masur, P. K., & Ranzini, G. (2025). Privacy calculus, privacy paradox, and context collapse: A replication of three key studies in communication privacy research. *Journal of Communication*. <https://doi.org/10.1093/joc/jqaf007>
+:::
+:::
+:::
+:::
+
+{{< sessionnav n="2" >}}
+
+:::

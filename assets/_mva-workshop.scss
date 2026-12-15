@@ -1,0 +1,737 @@
+/* ============================================================================
+   What the workshop site adds to the shared design system.
+
+     .mva-route      the five sessions, in order (home page)
+     .mva-routebar   the same five as a thin strip on a session page
+     .mva-proc       the three steps of a specification curve analysis
+     .mva-prog       the timetable rows inside a day
+     .mva-sign       the three colours of a specification curve
+
+   The curve colours are the only place the site leaves the violet family:
+   red, grey and blue mean negative, not significant and positive, as they do
+   in every plot specr draws. They are never used for decoration.
+   ========================================================================= */
+
+:root {
+  --mva-neg:  #c8443c;
+  --mva-ns:   #9a9a90;
+  --mva-pos:  #2f74b5;
+}
+body.quarto-dark {
+  --mva-neg:  #ec8179;
+  --mva-ns:   #a79bb4;
+  --mva-pos:  #7fb4e6;
+}
+
+/* ---------------------------------------------------------------- the route */
+
+.mva-route {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem;
+}
+a.mva-stop {
+  display: flex; flex-direction: column; gap: .35rem;
+  padding: 1rem 1rem 1.1rem;
+  background: var(--mva-surface);
+  border: 1px solid var(--mva-hairline);
+  border-top: 4px solid var(--mva-accent, var(--mva-primary));
+  border-radius: var(--mva-r-lg);
+  text-decoration: none; color: var(--mva-ink);
+  transition: transform .15s ease, border-color .15s ease;
+}
+a.mva-stop:hover { transform: translateY(-2px); border-color: var(--mva-accent, var(--mva-primary)); }
+.mva-stop__n {
+  font-size: 1.7rem; font-weight: 700; line-height: 1; letter-spacing: -.03em;
+  color: var(--mva-accent, var(--mva-primary));
+}
+.mva-stop__name { font-size: 1rem; font-weight: 700; line-height: 1.25; }
+.mva-stop__meta { font-size: .78rem; line-height: 1.45; color: var(--mva-ink-3); }
+
+.mva-routebar {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+  margin: 0 0 2.2rem;
+}
+a.mva-routebar__stop {
+  display: flex; align-items: baseline; gap: .45rem;
+  padding: .45rem .1rem 0;
+  border-top: 4px solid var(--mva-hairline);
+  font-size: .72rem; line-height: 1.3; text-decoration: none;
+  color: var(--mva-faint);
+}
+a.mva-routebar__stop:hover { color: var(--mva-ink-2); border-top-color: var(--mva-accent); }
+a.mva-routebar__stop.is-here {
+  border-top-color: var(--mva-accent, var(--mva-primary)); color: var(--mva-ink);
+  font-weight: 700;
+}
+.mva-routebar__n { font-weight: 700; }
+
+/* ------------------------------------------------------------ the procedure */
+
+.mva-proc {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem;
+  counter-reset: none;
+}
+.mva-proc__step {
+  position: relative;
+  display: flex; flex-direction: column; gap: .5rem;
+  padding: .8rem .9rem .9rem;
+  background: var(--mva-surface);
+  border: 1px solid var(--mva-hairline); border-radius: var(--mva-r-lg);
+  opacity: .45; filter: grayscale(.85);
+  transition: opacity .2s, filter .2s;
+}
+.mva-proc__step.is-on {
+  opacity: 1; filter: none;
+  border: 2px solid var(--mva-primary);
+  background: color-mix(in oklab, var(--mva-primary) 5%, var(--mva-surface));
+}
+/* the arrow between two steps */
+.mva-proc__step + .mva-proc__step::before {
+  content: ""; position: absolute; left: -.8rem; top: 50%;
+  width: .8rem; height: 2px; background: var(--mva-hairline);
+}
+.mva-proc__art {
+  border-radius: var(--mva-r-md);
+  background: color-mix(in oklab, var(--mva-primary) 4%, var(--mva-bg, #fff));
+  padding: .45rem .5rem .35rem;
+}
+.mva-proc__pic { display: block; width: 100%; height: auto; max-height: 118px; overflow: visible; }
+.mva-proc__head { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.mva-proc__n {
+  font-size: 1.5rem; font-weight: 700; line-height: 1; letter-spacing: -.03em;
+  color: var(--mva-primary);
+}
+.mva-proc__label { font-size: 1.02rem; font-weight: 700; color: var(--mva-ink); }
+.mva-proc__fn {
+  margin-left: auto; font-size: .76rem;
+  background: var(--mva-strip); color: var(--mva-ink-2);
+  padding: .1rem .4rem; border-radius: 5px;
+}
+.mva-proc__note { font-size: .82rem; line-height: 1.45; color: var(--mva-ink-3); }
+pre.mva-proc__code {
+  margin: auto 0 0; padding: .55rem .65rem;
+  background: #241a30; color: #e9e4f2;
+  border: 0; border-radius: var(--mva-r-md);
+  font-size: .7rem; line-height: 1.5; white-space: pre; overflow-x: auto;
+}
+pre.mva-proc__code code { background: none; color: inherit; padding: 0; font-size: inherit; white-space: inherit; }
+.mva-proc__code .f { color: #c8b4ff; }
+.mva-proc__code .s { color: #f2c27b; }
+.mva-proc__caption { margin-top: .55rem; font-size: .8rem; color: var(--mva-muted); }
+
+/* compact: one row per step, for the top of a slide */
+.mva-proc--compact .mva-proc__step {
+  flex-direction: row; align-items: center; gap: .6rem; padding: .35rem .6rem;
+}
+.mva-proc--compact .mva-proc__art { flex: 0 0 34%; padding: .2rem .25rem; }
+.mva-proc--compact .mva-proc__pic { max-height: 44px; }
+.mva-proc--compact .mva-proc__head { flex: 1; flex-wrap: wrap; row-gap: .1rem; }
+.mva-proc--compact .mva-proc__fn { margin-left: 0; }
+
+/* pictogram marks: options of the three choices, the curve colours */
+.mva-proc__pic .t { font: 600 9px/1 "IBM Plex Mono", ui-monospace, monospace; fill: var(--mva-ink-3); }
+.mva-proc__pic .ln { stroke: var(--mva-ink-3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mva-proc__pic .o-a0 { fill: var(--mva-primary); }
+.mva-proc__pic .o-a1 { fill: color-mix(in oklab, var(--mva-primary) 62%, var(--mva-surface)); }
+.mva-proc__pic .o-a2 { fill: color-mix(in oklab, var(--mva-primary) 32%, var(--mva-surface)); }
+.mva-proc__pic .o-b0 { fill: var(--mva-play); }
+.mva-proc__pic .o-b1 { fill: color-mix(in oklab, var(--mva-play) 45%, var(--mva-surface)); }
+.mva-proc__pic .o-c0 { fill: var(--mva-ink-3); }
+/* in a deck: fixed pixel sizes like the rest of the slide type */
+.reveal .mva-proc { gap: 14px; margin-bottom: 14px; }
+.reveal .mva-proc__step { padding: 10px 12px; gap: 6px; }
+.reveal .mva-proc__step + .mva-proc__step::before { left: -14px; width: 14px; }
+.reveal .mva-proc__n { font-size: 24px; }
+.reveal .mva-proc__label { font-size: 19px; }
+.reveal .mva-proc__fn { font-size: 13px; }
+.reveal .mva-proc__pic { max-height: 92px; }
+.reveal .mva-proc--compact .mva-proc__step { padding: 5px 10px; }
+.reveal .mva-proc--compact { margin-bottom: 24px; }
+.reveal .mva-proc--compact .mva-proc__pic { max-height: 40px; }
+.reveal .mva-proc--compact .mva-proc__n { font-size: 20px; }
+.reveal .mva-proc--compact .mva-proc__label { font-size: 16px; }
+.reveal .mva-proc--compact .mva-proc__fn { font-size: 12px; }
+.mva-proc__pic .o-c1 { fill: color-mix(in oklab, var(--mva-ink-3) 35%, var(--mva-surface)); }
+.mva-proc__pic .zero { stroke: var(--mva-ink-3); stroke-width: .8; stroke-dasharray: 3 3; }
+.mva-proc__pic .ci { stroke-width: 1.4; opacity: .55; }
+.mva-proc__pic .ci.neg { stroke: var(--mva-neg); }
+.mva-proc__pic .ci.ns  { stroke: var(--mva-ns); }
+.mva-proc__pic .ci.pos { stroke: var(--mva-pos); }
+.mva-proc__pic .pt.neg { fill: var(--mva-neg); }
+.mva-proc__pic .pt.ns  { fill: var(--mva-ns); }
+.mva-proc__pic .pt.pos { fill: var(--mva-pos); }
+.mva-proc__pic .null { fill: none; stroke: var(--mva-ns); stroke-width: 1; opacity: .45; }
+.mva-proc__pic .obs  { fill: none; stroke: var(--mva-primary); stroke-width: 1.6; }
+
+/* ---------------------------------------------------------------- programme */
+
+.mva-prog {
+  background: var(--mva-surface);
+  border: 1px solid var(--mva-hairline);
+  border-left: 4px solid var(--mva-accent, var(--mva-primary));
+  border-radius: var(--mva-r-lg);
+  overflow: hidden; margin-bottom: 1rem;
+}
+.mva-sess--exercise { background: color-mix(in oklab, var(--mva-play) 7%, transparent); }
+.mva-sess--exercise .mva-sess__kind { color: var(--mva-play); }
+.mva-sess--discussion .mva-sess__kind { color: var(--mva-ink-2); }
+.mva-sess--break { padding-top: .45rem; padding-bottom: .45rem; }
+.mva-sess--break .mva-sess__title { font-weight: 400; color: var(--mva-muted); font-size: .85rem; }
+
+/* ------------------------------------------------------- the curve's colours */
+
+.mva-sign { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.mva-sign::before {
+  content: ""; width: .7em; height: .7em; border-radius: 50%;
+  background: var(--mva-ns);
+}
+.mva-sign--neg::before { background: var(--mva-neg); }
+.mva-sign--pos::before { background: var(--mva-pos); }
+
+/* ------------------------------------------------------ solutions, on a page */
+
+details.mva-solution {
+  margin: 1rem 0 1.4rem;
+  border: 1px solid var(--mva-hairline);
+  border-left: 4px solid var(--mva-play);
+  border-radius: var(--mva-r-md);
+  background: var(--mva-surface);
+}
+details.mva-solution > summary {
+  cursor: pointer; padding: .65rem 1rem;
+  font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--mva-play);
+}
+details.mva-solution[open] > summary { border-bottom: 1px solid var(--mva-hairline); }
+details.mva-solution > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
+details.mva-solution > :last-child { margin-bottom: 1rem; }
+details.mva-solution > summary + * { margin-top: .9rem; }
+
+@media (max-width: 900px) {
+  .mva-route { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mva-proc { grid-template-columns: 1fr; }
+  .mva-routebar__t { display: none; }
+}
+
+/* ---------------------------------------------------- a paper, on a slide
+
+   Stands where a screenshot of a journal page used to stand. The card names
+   the paper; it does not reproduce it. A sheet of white paper on the slide:
+   a short accent rule, the journal and year, the title, the authors. No
+   coloured edge. Two cards side by side go into .mva-cites, which makes them
+   the same size whatever the length of their titles. */
+.reveal .mva-cite {
+  display: flex; flex-direction: column;
+  box-sizing: border-box;
+  border: 1px solid var(--mva-hairline);
+  border-radius: var(--mva-r-lg); background: var(--mva-surface);
+  box-shadow: 0 1px 2px rgba(41, 28, 55, .05), 0 14px 30px -20px rgba(41, 28, 55, .35);
+  padding: 1.5rem 1.6rem 1.35rem; margin: 0;
+}
+.reveal .mva-cite::before {
+  content: ""; flex: 0 0 auto;
+  width: 34px; height: 3px; border-radius: 2px; margin: 0 0 .95rem;
+  background: var(--mva-accent, var(--mva-primary));
+}
+.reveal .mva-cite__journal {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-cap); font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--mva-muted); margin: 0 0 .7rem;
+}
+.reveal .mva-cite__title {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em;
+  color: var(--mva-ink); margin: 0 0 1.1rem; max-width: none;
+}
+.reveal .mva-cite__gist {
+  font-size: var(--fs-note); line-height: 1.45; color: var(--mva-ink-2);
+  margin: 0 0 1.1rem; max-width: none;
+}
+.reveal .mva-cite__authors {
+  margin: auto 0 0; padding-top: .8rem; border-top: 1px solid var(--mva-hairline);
+  font-size: var(--fs-note); line-height: 1.4; color: var(--mva-ink-3); max-width: none;
+}
+.reveal .mva-cite p { max-width: none; margin: 0; }
+.reveal .mva-cites {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem;
+  align-items: stretch;
+}
+
+/* A formula set in HTML (no math library is loaded, see privacy.qmd). */
+.reveal .mva-formula, .mva-formula {
+  font-family: "Newsreader", Georgia, serif; font-style: italic;
+  font-size: 1.5em; text-align: center; margin: 1.1rem 0 1.2rem; max-width: none;
+  color: var(--mva-ink);
+}
+
+/* THE EQUATION PANEL (decks). A formula is the point of its slide, so it gets
+   a ground of its own, and under it a key that says in words what each symbol
+   stands for:
+
+     <div class="mva-eq">
+       <p class="mva-eq__f">y = F(x, Z) + e</p>
+       <div class="mva-eq__key">
+         <div><b>y</b><span>the outcome</span></div> ...
+       </div>
+     </div>
+
+   The key is a row of equal cells. A cell with .is-on carries the accent, for
+   the one symbol a slide is about. */
+.reveal .mva-eq {
+  box-sizing: border-box;
+  border: 1px solid color-mix(in oklab, var(--mva-primary) 16%, var(--mva-hairline));
+  border-radius: var(--mva-r-lg);
+  background: color-mix(in oklab, var(--mva-primary) 5%, var(--mva-surface));
+  padding: 1.05rem 1.5rem 1rem; margin: .2rem 0 1.1rem;
+}
+.reveal .mva-eq__f {
+  font-family: "Newsreader", Georgia, serif; font-style: italic;
+  font-size: 40px; line-height: 1.25; text-align: center;
+  color: var(--mva-ink); margin: 0; max-width: none;
+}
+.reveal .mva-eq__f sub { font-size: .58em; }
+.reveal .mva-eq__f sub sub { font-size: .8em; }
+.reveal .mva-eq__f .op { font-style: normal; color: var(--mva-muted); padding: 0 .12em; }
+.reveal .mva-eq__key {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem;
+  margin: .85rem 0 0; padding-top: .8rem;
+  border-top: 1px solid color-mix(in oklab, var(--mva-primary) 14%, var(--mva-hairline));
+}
+.reveal .mva-eq__key > div { display: flex; flex-direction: column; gap: .12rem; text-align: center; }
+.reveal .mva-eq__key b {
+  font-family: "Newsreader", Georgia, serif; font-style: italic; font-weight: 500;
+  font-size: 24px; line-height: 1.1; color: var(--mva-primary);
+}
+.reveal .mva-eq__key b sub { font-size: .6em; }
+.reveal .mva-eq__key span { font-size: var(--fs-cap); line-height: 1.35; color: var(--mva-ink-3); }
+.reveal .mva-eq__key .is-on b { color: var(--mva-play); }
+/* a worked example under the formula: same panel, numbers instead of symbols */
+.reveal .mva-eq__ex {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  font-size: var(--fs-take); font-weight: 500; text-align: center;
+  color: var(--mva-ink-2); margin: .75rem 0 0; max-width: none;
+}
+.reveal .mva-eq__ex b { color: var(--mva-primary); font-weight: 700; }
+.reveal .mva-eq__ex small { display: block; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: var(--fs-cap); font-weight: 400; color: var(--mva-muted); margin-top: .2rem; }
+.reveal .mva-eq--slim { padding: .9rem 1.2rem .85rem; margin-bottom: 1.1rem; }
+.reveal .mva-eq--slim .mva-eq__f { font-size: 32px; }
+.mva-formula sub, .mva-math sub { font-size: .62em; }
+.mva-formula sub sub, .mva-math sub sub { font-size: .8em; }
+.mva-math { font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 1.08em; }
+
+/* A full-bleed figure: the explainer fills the whole slide, under the chrome. */
+.reveal .slides section.mva-bleed { padding: 0 !important; }
+.reveal .slides section.mva-bleed .mva-body { padding: 0; margin: 0; height: 100%; flex: 1 1 auto; }
+.reveal .mva-figfill--bleed { position: absolute; inset: 0; }
+.reveal .mva-figfill--bleed > iframe { width: 100%; height: 100%; border: 0; max-width: none; max-height: none; }
+
+/* Code on the left, what it prints on the right. */
+.reveal .columns.mva-io > .column { font-size: 1em; }
+.reveal .columns.mva-io > .column > .mva-readout:first-child { margin-top: .4rem; }
+.reveal .cell-output-stdout > pre { max-height: 500px; }
+
+/* A long quotation on a dark statement slide, and the line under a divider
+   title. Both are deck-only. */
+.reveal .mva-quote {
+  font-family: "Newsreader", Georgia, serif;
+  font-style: italic;
+  font-size: 34px;
+  line-height: 1.38;
+  max-width: 30em;
+  color: #f2f0ea;
+}
+.reveal .mva-quote p { margin: 0; max-width: none; font-size: inherit; }
+.reveal section.dark .mva-lede,
+.reveal .mva-lede {
+  font-size: var(--fs-body, 23px);
+  margin-top: .6em;
+  color: #c9bfe0;
+}
+.reveal .mva-lede p { margin: 0; font-size: inherit; max-width: none; }
+
+/* The reference list at the end of a deck: ten entries in two columns.
+   The selectors repeat the class to outrank .mva-body ul > li (0,2,3). */
+.reveal .mva-body .mva-reflist.mva-reflist ul {
+  list-style: none; margin: 0; padding: 0;
+  columns: 2; column-gap: 44px;
+}
+.reveal .mva-body .mva-reflist.mva-reflist ul > li {
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 0 0 .7em;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+  max-width: none;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+  color: var(--mva-ink-2, #3a3a36);
+}
+.reveal .mva-body .mva-reflist.mva-reflist ul > li::before { content: none; display: none; }
+
+/* ------------------------------------------------ explainer cards, pictograms
+
+   Each explainer card carries a small drawing of its idea, generated by
+   tools/make-explainer-icons.py. Colours come from the tokens, so the
+   drawings follow dark mode. */
+.mva-toolcard--pic { display: flex; flex-direction: column; padding-top: 14px; }
+.mva-toolcard__pic {
+  margin: 0 0 .85rem;
+  border-radius: var(--mva-r-md);
+  background: color-mix(in oklab, var(--mva-accent, var(--mva-primary)) 5%, var(--mva-surface));
+  padding: .55rem .6rem .45rem;
+}
+.mva-xicon { display: block; width: 100%; height: auto; max-height: 120px; overflow: visible; }
+a.mva-toolcard--pic:hover .mva-xicon { transform: scale(1.02); }
+.mva-xicon { transition: transform .2s ease; }
+
+.mva-xicon .pn   { fill: color-mix(in oklab, var(--mva-ink) 4%, var(--mva-surface)); }
+.mva-xicon .gd   { stroke: var(--mva-surface); stroke-width: 1.2; }
+.mva-xicon .ax   { font: 500 8.5px/1 "IBM Plex Mono", ui-monospace, monospace; fill: var(--mva-ink-3); }
+.mva-xicon .zero { stroke: var(--mva-ink-3); stroke-width: .8; stroke-dasharray: 3 3; }
+
+/* orion */
+.mva-xicon .star-f { fill: var(--mva-ink-3); opacity: .35; }
+.mva-xicon .star   { fill: var(--mva-ink); }
+.mva-xicon .fig    { stroke: var(--mva-primary); stroke-width: 1.6; stroke-linecap: round; }
+.mva-xicon .fig2   { fill: none; stroke: var(--mva-play); stroke-width: 1.2; stroke-dasharray: 3 3; }
+
+/* forking paths */
+.mva-xicon .br    { fill: none; stroke: var(--mva-ns); stroke-width: 1; opacity: .6; }
+.mva-xicon .br-on { fill: none; stroke: var(--mva-play); stroke-width: 2.4; stroke-linecap: round; }
+.mva-xicon .nd    { fill: var(--mva-surface); stroke: var(--mva-ns); stroke-width: 1.2; }
+.mva-xicon .nd-on { fill: var(--mva-play); }
+
+/* specification curves */
+.mva-xicon .pt.neg { fill: var(--mva-neg); }
+.mva-xicon .pt.ns  { fill: var(--mva-ns); }
+.mva-xicon .pt.pos { fill: var(--mva-pos); }
+.mva-xicon .ci     { stroke-width: 1.3; opacity: .5; }
+.mva-xicon .ci.neg { stroke: var(--mva-neg); }
+.mva-xicon .ci.ns  { stroke: var(--mva-ns); }
+.mva-xicon .ci.pos { stroke: var(--mva-pos); }
+.mva-xicon .tick   { fill: var(--mva-ink-3); }
+.mva-xicon .chip    { fill: color-mix(in oklab, var(--mva-ink) 12%, var(--mva-surface)); }
+.mva-xicon .chip-on { fill: var(--mva-primary); }
+.mva-xicon .knob    { fill: var(--mva-surface); }
+.mva-xicon .knob-on { fill: var(--mva-surface); }
+
+/* false positives */
+.mva-xicon .bar  { fill: var(--mva-primary); }
+.mva-xicon .bar0 { fill: var(--mva-ns); }
+.mva-xicon .nom  { stroke: var(--mva-play); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.mva-xicon .nomt { fill: var(--mva-play); }
+
+/* universe */
+.mva-xicon .u0 { fill: color-mix(in oklab, var(--mva-primary) 10%, var(--mva-surface)); stroke: color-mix(in oklab, var(--mva-primary) 35%, var(--mva-surface)); }
+.mva-xicon .u1 { fill: color-mix(in oklab, var(--mva-primary) 22%, var(--mva-surface)); stroke: color-mix(in oklab, var(--mva-primary) 50%, var(--mva-surface)); }
+.mva-xicon .u2 { fill: color-mix(in oklab, var(--mva-primary) 40%, var(--mva-surface)); stroke: var(--mva-primary); }
+.mva-xicon .rep { fill: var(--mva-play); stroke: var(--mva-surface); stroke-width: 1; }
+
+/* explosion */
+.mva-xicon .dot  { fill: var(--mva-ns); opacity: .7; }
+.mva-xicon .just { fill: var(--mva-primary); }
+
+/* exercise pictograms */
+.mva-xicon .code { font: 600 9.5px/1 "IBM Plex Mono", ui-monospace, monospace; fill: var(--mva-primary); }
+.mva-xicon .ci-thick { stroke-width: 2.2; opacity: .6; }
+.mva-xicon .cell0 { fill: var(--mva-primary); }
+.mva-xicon .cell1 { fill: color-mix(in oklab, var(--mva-primary) 55%, var(--mva-surface)); }
+.mva-xicon .cell2 { fill: var(--mva-play); opacity: .8; }
+.mva-xicon .cell3 { fill: color-mix(in oklab, var(--mva-ink) 35%, var(--mva-surface)); }
+.mva-xicon .cell-off { fill: color-mix(in oklab, var(--mva-ink) 10%, var(--mva-surface)); }
+.mva-xicon .strike { stroke: var(--mva-neg); stroke-width: 1.4; }
+.mva-xicon .arr { stroke: var(--mva-primary); stroke-width: 1.6; }
+
+/* card grids: three cards in one row on wide screens, and air before the
+   block that follows */
+.mva-toolgrid--3 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.mva-toolgrid { margin-bottom: 3.2rem; }
+.mva-toolgrid + .mva-block,
+.mva-block .mva-toolgrid { margin-bottom: 0; }
+.mva-toolgrid + .mva-block { margin-top: 3.2rem; }
+
+/* ============================================================================
+   Deck furniture of the workshop. Everything below is used on slides only.
+   ========================================================================= */
+
+/* A statement on a dark slide: one sentence the room should take along. It is
+   a sentence, not a title, so it is set smaller and lighter than .mva-title
+   and keeps a readable measure. The one phrase in <strong> carries the accent. */
+.reveal .mva-statement {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 38px; font-weight: 500; line-height: 1.26; letter-spacing: -.018em;
+  max-width: 24em; margin: 1.1rem 0 0; color: #f2f0ea;
+}
+.reveal .mva-statement p { margin: 0; max-width: none; font-size: inherit; }
+.reveal section.dark .mva-statement strong { font-weight: 700; color: #c3b4ff; }
+
+/* ------------------------------------------------------------ who is talking
+   A portrait and two short lists. The portrait column is fixed; the lists
+   share the rest. */
+.reveal .mva-who {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 2.4rem; align-items: start;
+}
+.reveal .mva-who__photo { margin: 0; }
+.reveal .mva-who__photo img {
+  display: block; width: 230px; height: 230px; object-fit: cover; margin: 0;
+  border-radius: var(--mva-r-lg);
+  box-shadow: 0 1px 2px rgba(41, 28, 55, .06), 0 16px 32px -20px rgba(41, 28, 55, .4);
+}
+.reveal .mva-who__name {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 700;
+  font-size: var(--fs-take); color: var(--mva-ink); margin: .9rem 0 .1rem;
+}
+.reveal .mva-who__role { font-size: var(--fs-note); line-height: 1.4; color: var(--mva-ink-3); margin: 0; }
+.reveal .mva-who .mva-label { margin-bottom: .8rem; }
+.reveal .mva-who ul > li { font-size: var(--fs-take); margin-bottom: .55em; }
+
+/* ---------------------------------------------------------- schematic figures
+   Inline SVG drawn by tools/make-slide-figures.py. The drawings carry classes
+   only; the colours are set here. */
+.reveal .mva-fig { display: block; width: 100%; height: auto; overflow: visible; margin: 0; }
+.reveal .mva-fig--sample { max-width: 320px; margin: 0 auto; }
+.mva-fig text { font-family: "IBM Plex Sans", system-ui, sans-serif; }
+.mva-fig .fg-line   { fill: none; stroke: color-mix(in oklab, var(--mva-ink) 24%, var(--mva-paper, #faf8f4)); stroke-width: 1.3; stroke-linecap: round; }
+.mva-fig .fg-on     { fill: none; stroke: var(--mva-primary); stroke-width: 3; stroke-linecap: round; }
+.mva-fig .fg-on-thin{ fill: none; stroke: var(--mva-primary); stroke-width: 1.5; stroke-linecap: round; }
+.mva-fig .fg-dash   { fill: none; stroke: var(--mva-muted); stroke-width: 1.4; stroke-dasharray: 4 4; stroke-linecap: round; }
+.mva-fig .fg-arrow  { fill: none; stroke: var(--mva-muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mva-fig .fg-zero   { stroke: var(--mva-muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.mva-fig .fg-root   { fill: var(--mva-ink-2); }
+.mva-fig .fg-dot    { fill: color-mix(in oklab, var(--mva-ink) 30%, var(--mva-paper, #faf8f4)); }
+.mva-fig .fg-dot-on { fill: var(--mva-primary); }
+.mva-fig .fg-dot-off{ fill: color-mix(in oklab, var(--mva-primary) 14%, var(--mva-surface)); }
+.mva-fig .fg-ci     { stroke-width: 1.6; stroke-linecap: round; opacity: .55; }
+.mva-fig .fg-ci.fg-neg { stroke: var(--mva-neg); } .mva-fig .fg-pt.fg-neg { fill: var(--mva-neg); }
+.mva-fig .fg-ci.fg-ns  { stroke: var(--mva-ns); }  .mva-fig .fg-pt.fg-ns  { fill: var(--mva-ns); }
+.mva-fig .fg-ci.fg-pos { stroke: var(--mva-pos); } .mva-fig .fg-pt.fg-pos { fill: var(--mva-pos); }
+.mva-fig .fg-null   { fill: none; stroke: var(--mva-ns); stroke-width: 1.1; opacity: .6; }
+
+/* nodes and labels of a flowchart */
+.mva-fig .fg-q    { fill: var(--mva-surface); stroke: var(--mva-border); stroke-width: 1.2; }
+.mva-fig .fg-leaf { fill: color-mix(in oklab, var(--mva-primary) 11%, var(--mva-surface)); stroke: none; }
+.mva-fig .fg-t    { font-size: 15px; font-weight: 500; fill: var(--mva-ink-2); text-anchor: middle; }
+.mva-fig .fg-leaf + .fg-t { fill: var(--mva-primary); font-weight: 600; }
+.mva-fig .fg-lab  {
+  font-size: 12.5px; fill: var(--mva-muted); text-anchor: middle;
+  paint-order: stroke; stroke: var(--mva-paper, #faf8f4); stroke-width: 5px; stroke-linejoin: round;
+}
+.mva-fig .fg-lab--plain { stroke: none; }
+.mva-fig .fg-head {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 10.5px; font-weight: 500;
+  letter-spacing: .14em; fill: var(--mva-muted); text-anchor: middle;
+}
+/* small tables: a data set, and what processing did to it */
+.mva-fig .fg-cell     { fill: color-mix(in oklab, var(--mva-ink) 26%, var(--mva-paper, #faf8f4)); }
+.mva-fig .fg-cell-off { fill: color-mix(in oklab, var(--mva-ink) 8%, var(--mva-paper, #faf8f4)); }
+.mva-fig .fg-cell-a   { fill: var(--mva-primary); }
+.mva-fig .fg-cell-b   { fill: var(--mva-play); }
+.mva-fig .fg-row0 { fill: var(--mva-primary); }
+.mva-fig .fg-row1 { fill: color-mix(in oklab, var(--mva-primary) 55%, var(--mva-surface)); }
+.mva-fig .fg-row2 { fill: color-mix(in oklab, var(--mva-primary) 25%, var(--mva-surface)); }
+.mva-fig .fg-row3 { fill: var(--mva-play); }
+.mva-fig .fg-row4 { fill: color-mix(in oklab, var(--mva-play) 50%, var(--mva-surface)); }
+.mva-fig .fg-row5 { fill: color-mix(in oklab, var(--mva-ink) 40%, var(--mva-surface)); }
+
+/* tea leaves: the one place the decks use the warm second colour for a drawing */
+.fg-tea  { fill: none; stroke: #7d4d12; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.fg-tea .fg-teaf, .mva-fig .fg-teaf { fill: #7d4d12; stroke: #7d4d12; }
+.mva-fig--cup .fg-teaf { stroke: none; }
+.mva-fig--cup .fg-shadow    { fill: rgba(41, 28, 55, .07); }
+.mva-fig--cup .fg-saucer    { fill: var(--mva-surface); stroke: var(--mva-border); stroke-width: 1.2; }
+.mva-fig--cup .fg-saucer-in { fill: none; stroke: var(--mva-hairline); stroke-width: 1; }
+.mva-fig--cup .fg-handle    { fill: none; stroke: var(--mva-border); stroke-width: 13; stroke-linecap: round; }
+.mva-fig--cup .fg-cup       { fill: var(--mva-surface); stroke: var(--mva-border); stroke-width: 1.4; }
+.mva-fig--cup .fg-tea-ground{ fill: #f8eedd; stroke: #ecdcc0; stroke-width: 1; }
+
+/* A reading chart: a pattern, an arrow, what it is said to mean. Used for the
+   tea leaves; .mva-chart--tiles lays the entries out as tiles in two columns. */
+.reveal .mva-chart { display: grid; row-gap: .5rem; margin: 0; }
+.reveal .mva-chart__row {
+  display: grid; grid-template-columns: 44px 5.2em 1.4em minmax(0, 1fr); align-items: center;
+  column-gap: .55rem; padding: .4rem 0; border-bottom: 1px solid var(--mva-hairline);
+  font-size: var(--fs-note); line-height: 1.35; color: var(--mva-ink-2);
+}
+.reveal .mva-chart__row:last-child { border-bottom: 0; }
+.reveal .mva-chart__row svg { width: 40px; height: 40px; display: block; }
+.reveal .mva-chart__row b { font-weight: 600; color: var(--mva-ink); }
+.reveal .mva-chart__row i { font-style: normal; color: var(--mva-faint); }
+.reveal .mva-chart--tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.reveal .mva-chart--tiles .mva-chart__row {
+  grid-template-columns: 46px minmax(0, 1fr); column-gap: .7rem;
+  padding: .6rem .75rem; border: 1px solid var(--mva-hairline); border-radius: var(--mva-r-md);
+  background: var(--mva-surface);
+}
+.reveal .mva-chart--tiles .mva-chart__row:last-child { border: 1px solid var(--mva-hairline); }
+.reveal .mva-chart--tiles .mva-chart__row span { display: block; font-size: var(--fs-cap); color: var(--mva-ink-3); }
+
+/* cup and chart side by side */
+.reveal .mva-reading { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 1.3rem; align-items: center; }
+
+/* Two panels that make one comparison: same frame, a label on top, a figure
+   or a list inside. */
+.reveal .mva-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; align-items: stretch; }
+.reveal .mva-panel {
+  box-sizing: border-box; display: flex; flex-direction: column;
+  border: 1px solid var(--mva-hairline); border-radius: var(--mva-r-lg);
+  background: var(--mva-surface); padding: 1.05rem 1.3rem 1.15rem;
+}
+.reveal .mva-panel > .mva-label { margin: 0 0 .75rem; }
+.reveal .mva-panel__fig {
+  border-radius: var(--mva-r-md); padding: .7rem .9rem;
+  background: color-mix(in oklab, var(--mva-primary) 4%, var(--mva-paper, #faf8f4));
+  margin: 0 0 .95rem;
+}
+.reveal .mva-panel h3 {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: var(--fs-take); font-weight: 700;
+  line-height: 1.22; letter-spacing: -.01em; text-transform: none; color: var(--mva-ink); margin: 0 0 .7rem;
+}
+.reveal .mva-panel ul > li { font-size: var(--fs-note); line-height: 1.42; margin-bottom: .45em; max-width: none; }
+.reveal .mva-panel ul > li::before { top: .52em; }
+.reveal .mva-panel p { font-size: var(--fs-note); max-width: none; }
+/* questions for a discussion are read from the back of the room */
+.reveal .mva-pair--ask .mva-panel ul > li { font-size: var(--fs-take); line-height: 1.38; margin-bottom: .7em; }
+.reveal .mva-pair--ask .mva-panel { padding: 1.3rem 1.5rem 1.2rem; }
+.reveal .mva-pair--figs .mva-panel { padding: 1.1rem 1.4rem 1.2rem; justify-content: center; }
+
+/* A paper's own figure or table, quoted on a slide: shown as a sheet, with the
+   source under it. Height is the scarce dimension, so the image is sized by
+   it. */
+.reveal .mva-excerpt { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.reveal .mva-excerpt img {
+  display: block; margin: 0; width: auto; max-width: 100%; height: var(--excerpt-h, 400px);
+  object-fit: contain; background: #fff;
+  border: 1px solid var(--mva-hairline); border-radius: var(--mva-r-md);
+  box-shadow: 0 1px 2px rgba(41, 28, 55, .05), 0 14px 30px -20px rgba(41, 28, 55, .35);
+}
+.reveal .mva-excerpt figcaption {
+  font-size: var(--fs-cap); line-height: 1.4; color: var(--mva-muted); margin-top: .6rem; text-align: center;
+}
+
+/* Notes under the three boxes of the procedure: same three columns, same gap,
+   and air between the boxes and the text. */
+.reveal .mva-under3 {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+  margin-top: 2rem;
+}
+.reveal .mva-under3 > div { padding: 0 12px; }
+.reveal .mva-under3 p { font-size: var(--fs-take); line-height: 1.3; max-width: none; margin: 0 0 .9rem; }
+.reveal .mva-under3 ul > li { font-size: var(--fs-note); line-height: 1.42; margin-bottom: .5em; max-width: none; }
+.reveal .mva-under3 ul > li::before { top: .52em; }
+
+/* What a chunk does and what its output shows: a short list under the code,
+   quieter than a slide of bullets. */
+.reveal .mva-readout { margin-top: 1rem; }
+.reveal .mva-body > .mva-readout:first-child { margin-top: 0; margin-bottom: .8rem; }
+.reveal .mva-readout .mva-label { margin-bottom: .55rem; }
+.reveal .mva-readout ul > li { font-size: var(--fs-note); line-height: 1.42; margin-bottom: .5em; max-width: none; }
+.reveal .mva-readout ul > li::before { top: .52em; }
+/* a grid, not CSS columns: the items of a row then start on one line */
+.reveal .mva-readout--cols ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.6rem; }
+.reveal .mva-readout--cols ul > li { margin-bottom: .3em; }
+
+/* Steps of a procedure as cards with a pictogram: number, picture, name, one
+   or two lines. Four across. */
+.reveal .mva-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; margin: 1rem 0 0; }
+.reveal .mva-steps + .mva-take { margin-top: 1.6rem; }
+/* the same cards as a set of points that are not a sequence: three to a row,
+   no arrows between them */
+.reveal .mva-steps--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem 1.1rem; margin-top: .4rem; }
+.reveal .mva-steps--grid .mva-step { padding: .75rem 1rem .85rem; }
+.reveal .mva-steps--grid .mva-step + .mva-step::before { content: none; }
+.reveal .mva-steps--grid .mva-type { font-size: .8em; vertical-align: .05em; }
+/* a table that compares approaches: the first column names them */
+.reveal .mva-approaches table { table-layout: fixed; width: 100%; }
+.reveal .mva-approaches td:first-child { color: var(--mva-ink); }
+.reveal .mva-approaches td { vertical-align: top; padding-top: .7em; padding-bottom: .7em; line-height: 1.4; }
+.reveal .mva-approaches + .mva-take { margin-top: 1.4rem; }
+.reveal .mva-step {
+  position: relative; box-sizing: border-box; display: flex; flex-direction: column;
+  border: 1px solid var(--mva-hairline); border-radius: var(--mva-r-lg);
+  background: var(--mva-surface); padding: .9rem 1rem 1rem;
+}
+.reveal .mva-step + .mva-step::before {
+  content: "\2192"; position: absolute; left: -.55rem; top: 66px; transform: translate(-50%, -50%);
+  font-size: 16px; color: var(--mva-muted);
+}
+.reveal .mva-step__pic {
+  border-radius: var(--mva-r-md); padding: .45rem .5rem;
+  background: color-mix(in oklab, var(--mva-primary) 4%, var(--mva-paper, #faf8f4)); margin: 0 0 .8rem;
+}
+.reveal .mva-step__pic svg { display: block; width: 100%; height: 70px; }
+.reveal .mva-step__n {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: var(--fs-cap); font-weight: 700;
+  letter-spacing: .12em; color: var(--mva-primary); margin: 0 0 .25rem;
+}
+.reveal .mva-step h3 {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: var(--fs-take); font-weight: 700;
+  line-height: 1.2; letter-spacing: -.01em; text-transform: none; color: var(--mva-ink); margin: 0 0 .45rem;
+}
+.reveal .mva-step p { font-size: var(--fs-note); line-height: 1.42; color: var(--mva-ink-3); margin: 0; max-width: none; }
+.reveal .mva-step p + p { margin-top: .45rem; }
+.reveal .mva-step .mva-math { color: var(--mva-ink); font-size: 1.2em; white-space: nowrap; }
+
+/* ------------------------------------------------ the three types of decisions
+   E, N and U (Del Giudice & Gangestad, 2021). Each type has a mark: equal,
+   not equal, unknown. The mark returns wherever a type is named. */
+.reveal .mva-type {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 1.9em; height: 1.9em; border-radius: 50%;
+  font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 700; font-size: 1em; line-height: 1;
+  color: #fff; background: var(--mva-ink-3);
+}
+.reveal .mva-type--e { background: var(--mva-primary); }
+.reveal .mva-type--n { background: var(--mva-ink-2); }
+.reveal .mva-type--u { background: var(--mva-play); }
+.reveal .mva-type--open { background: none; color: var(--mva-faint); border: 1.5px dashed var(--mva-border); font-weight: 500; }
+
+.reveal .mva-types { display: grid; row-gap: .7rem; }
+.reveal .mva-types__row {
+  display: grid; grid-template-columns: 76px 11.5em minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 1.3rem;
+  align-items: center;
+  border: 1px solid var(--mva-hairline); border-radius: var(--mva-r-lg); background: var(--mva-surface);
+  padding: .85rem 1.2rem .9rem 1rem;
+}
+.reveal .mva-types__mark { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+.reveal .mva-types__mark .mva-type { font-size: 25px; width: 54px; height: 54px; }
+.reveal .mva-types__mark small {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: var(--fs-ref); font-weight: 700;
+  letter-spacing: .12em; color: var(--mva-muted);
+}
+.reveal .mva-types__row h3 {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: var(--fs-take); font-weight: 700;
+  line-height: 1.2; letter-spacing: -.01em; text-transform: none; color: var(--mva-ink); margin: 0;
+}
+.reveal .mva-types__row p { font-size: var(--fs-note); line-height: 1.42; color: var(--mva-ink-2); margin: 0; max-width: none; }
+.reveal .mva-types__row p.eg { color: var(--mva-ink-3); padding-left: 1.2rem; border-left: 1px solid var(--mva-hairline); }
+.reveal .mva-types__row p.eg b {
+  display: block; font-family: "Space Grotesk", system-ui, sans-serif; font-size: var(--fs-ref); font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--mva-muted); margin-bottom: .15rem;
+}
+
+/* one card per analytical decision, with its options as chips and the three
+   marks left open for the room to decide */
+.reveal .mva-decide { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+.reveal .mva-decide__card {
+  display: flex; flex-direction: column; box-sizing: border-box;
+  border: 1px solid var(--mva-hairline); border-radius: var(--mva-r-lg); background: var(--mva-surface);
+  padding: .95rem 1rem 1rem;
+}
+.reveal .mva-decide__card .mva-label { font-size: var(--fs-cap); margin-bottom: .2rem; }
+.reveal .mva-decide__card code { font-size: var(--fs-cap); background: none; padding: 0; color: var(--mva-primary); }
+.reveal .mva-decide__card h3 {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: var(--fs-take); font-weight: 700;
+  line-height: 1.2; text-transform: none; color: var(--mva-ink); margin: 0 0 .75rem;
+}
+.reveal .mva-decide__opts { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1.1rem; }
+.reveal .mva-decide__opts span {
+  font-size: var(--fs-note); line-height: 1.25; padding: .38em .7em; border-radius: 6px;
+  background: color-mix(in oklab, var(--mva-primary) 8%, transparent); color: var(--mva-ink-2);
+}
+.reveal .mva-decide__marks {
+  margin-top: auto; padding-top: .8rem; border-top: 1px solid var(--mva-hairline);
+  display: flex; gap: .5rem; font-size: 15px;
+}
+
+/* a table whose columns are sized by their content, not stretched to the slide */
+.reveal .mva-fittable table { width: auto; }
