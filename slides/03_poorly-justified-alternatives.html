@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a80805fb9204df0454a85aec670eb5fe.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.19">
+
+  <title>Multiverse Analysis in R – Session 3 · A mass of poorly justified alternatives</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #abb2bf;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #abb2bf; } /* Normal */
+    code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+    code span.an { color: #98c379; } /* Annotation */
+    code span.at { color: #c678dd; } /* Attribute */
+    code span.bn { color: #d19a66; } /* BaseN */
+    code span.bu { color: #c678dd; } /* BuiltIn */
+    code span.cf { color: #c678dd; } /* ControlFlow */
+    code span.ch { color: #98c379; } /* Char */
+    code span.cn { color: #d19a66; } /* Constant */
+    code span.co { color: #5c6370; font-style: italic; } /* Comment */
+    code span.cv { color: #e06c75; font-style: italic; } /* CommentVar */
+    code span.do { color: #a43340; } /* Documentation */
+    code span.dt { color: #c678dd; } /* DataType */
+    code span.dv { color: #d19a66; } /* DecVal */
+    code span.er { color: #f44747; text-decoration: underline; } /* Error */
+    code span.ex { color: #61afef; font-weight: bold; } /* Extension */
+    code span.fl { color: #d19a66; } /* Float */
+    code span.fu { color: #61afef; } /* Function */
+    code span.im { color: #98c379; } /* Import */
+    code span.in { color: #c45b00; } /* Information */
+    code span.kw { color: #c678dd; } /* Keyword */
+    code span.op { color: #c678dd; } /* Operator */
+    code span.ot { color: #27ae60; } /* Other */
+    code span.pp { color: #c678dd; } /* Preprocessor */
+    code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+    code span.sc { color: #56b6c2; } /* SpecialChar */
+    code span.ss { color: #da4453; } /* SpecialString */
+    code span.st { color: #98c379; } /* String */
+    code span.va { color: #e06c75; } /* Variable */
+    code span.vs { color: #da4453; } /* VerbatimString */
+    code span.wa { color: #da4453; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-c8b7bdc2709421c1acfd2a6c3ad34f9c.css">
+  <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="section" class="slide level2 center dark" data-background-color="#291c37">
+<h2></h2>
+<span class="mva-era" data-era="3" hidden=""></span>
+<div class="mva-label">
+<p>Session 3 · Multiverse Analysis in R</p>
+</div>
+<div class="mva-title">
+<p>A mass of poorly<br>
+justified alternatives</p>
+</div>
+<div class="mva-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Multiverse Analysis in R · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+</section>
+<section id="dangers-and-pitfalls" class="slide level2" data-background-color="#faf8f4">
+<h2>Dangers and pitfalls</h2>
+<ul>
+<li>The main danger of multiverse-style methods lies in their potential for combinatorial explosion</li>
+<li>Just a few choices considered arbitrary can lead to a vast multiverse, overshadowing reasonable effect estimates with unjustified alternatives.
+<ul>
+<li>A single decision with two options doubles the number of specifications</li>
+<li>Five binary decisions expand the multiverse by 32 times</li>
+<li>If one option is consistently justifiable in each case, justified choices represent only 3% of the entire multiverse</li>
+</ul></li>
+</ul>
+<div class="mva-ref">
+<p>Del Giudice &amp; Gangestad (2021)</p>
+</div>
+</section>
+<section id="combinatorial-explosion" class="slide level2" data-background-color="#faf8f4">
+<h2>Combinatorial explosion</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a>specs1 <span class="ot">&lt;-</span> <span class="fu">setup</span>(<span class="at">data =</span> example_data,</span>
+<span id="cb1-2"><a aria-label="2"></a>                <span class="at">x =</span> <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x3"</span>, <span class="st">"x4"</span>),</span>
+<span id="cb1-3"><a aria-label="3"></a>                <span class="at">y =</span> <span class="fu">c</span>(<span class="st">"y1"</span>, <span class="st">"y2"</span>, <span class="st">"y3"</span>, <span class="st">"y4"</span>),</span>
+<span id="cb1-4"><a aria-label="4"></a>                <span class="at">model =</span> <span class="st">"lm"</span>)</span>
+<span id="cb1-5"><a aria-label="5"></a>results1 <span class="ot">&lt;-</span> <span class="fu">specr</span>(specs1)</span>
+<span id="cb1-6"><a aria-label="6"></a><span class="fu">plot</span>(results1, <span class="at">type =</span> <span class="st">"curve"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="03_poorly-justified-alternatives_files/figure-revealjs/unnamed-chunk-1-1.png" width="2200"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="mva-take">
+<p>16 specifications</p>
+</div>
+</section>
+<section id="combinatorial-explosion-1" class="slide level2" data-background-color="#faf8f4">
+<h2>Combinatorial explosion</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-label="1"></a>specs2 <span class="ot">&lt;-</span> <span class="fu">setup</span>(<span class="at">data =</span> example_data,</span>
+<span id="cb2-2"><a aria-label="2"></a>                <span class="at">x =</span> <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x3"</span>, <span class="st">"x4"</span>),</span>
+<span id="cb2-3"><a aria-label="3"></a>                <span class="at">y =</span> <span class="fu">c</span>(<span class="st">"y1"</span>, <span class="st">"y2"</span>, <span class="st">"y3"</span>, <span class="st">"y4"</span>),</span>
+<span id="cb2-4"><a aria-label="4"></a>                <span class="at">model =</span> <span class="st">"lm"</span>,</span>
+<span id="cb2-5"><a aria-label="5"></a>                <span class="at">controls =</span> <span class="st">"c1"</span>)</span>
+<span id="cb2-6"><a aria-label="6"></a>results2 <span class="ot">&lt;-</span> <span class="fu">specr</span>(specs2)</span>
+<span id="cb2-7"><a aria-label="7"></a><span class="fu">plot</span>(results2, <span class="at">type =</span> <span class="st">"curve"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="03_poorly-justified-alternatives_files/figure-revealjs/unnamed-chunk-2-1.png" width="2200"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="mva-take">
+<p>32 specifications</p>
+</div>
+</section>
+<section id="combinatorial-explosion-2" class="slide level2" data-background-color="#faf8f4">
+<h2>Combinatorial explosion</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-label="1"></a>specs3 <span class="ot">&lt;-</span> <span class="fu">setup</span>(<span class="at">data =</span> example_data,</span>
+<span id="cb3-2"><a aria-label="2"></a>                <span class="at">x =</span> <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x3"</span>, <span class="st">"x4"</span>),</span>
+<span id="cb3-3"><a aria-label="3"></a>                <span class="at">y =</span> <span class="fu">c</span>(<span class="st">"y1"</span>, <span class="st">"y2"</span>, <span class="st">"y3"</span>, <span class="st">"y4"</span>),</span>
+<span id="cb3-4"><a aria-label="4"></a>                <span class="at">model =</span> <span class="fu">c</span>(<span class="st">"lm"</span>, <span class="st">"glm"</span>),</span>
+<span id="cb3-5"><a aria-label="5"></a>                <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"c1"</span>, <span class="st">"c2"</span>, <span class="st">"c3"</span>, <span class="st">"c4"</span>),</span>
+<span id="cb3-6"><a aria-label="6"></a>                <span class="at">simplify =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-7"><a aria-label="7"></a>results3 <span class="ot">&lt;-</span> <span class="fu">specr</span>(specs3)</span>
+<span id="cb3-8"><a aria-label="8"></a><span class="fu">plot</span>(results3, <span class="at">type =</span> <span class="st">"curve"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="03_poorly-justified-alternatives_files/figure-revealjs/unnamed-chunk-3-1.png" width="2200"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="mva-take">
+<p>512 specifications</p>
+</div>
+</section>
+<section id="combinatorial-explosion-3" class="slide level2" data-background-color="#faf8f4">
+<h2>Combinatorial explosion</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-label="1"></a>specs4 <span class="ot">&lt;-</span> <span class="fu">setup</span>(<span class="at">data =</span> example_data,</span>
+<span id="cb4-2"><a aria-label="2"></a>                <span class="at">x =</span> <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x3"</span>, <span class="st">"x4"</span>),</span>
+<span id="cb4-3"><a aria-label="3"></a>                <span class="at">y =</span> <span class="fu">c</span>(<span class="st">"y1"</span>, <span class="st">"y2"</span>, <span class="st">"y3"</span>, <span class="st">"y4"</span>),</span>
+<span id="cb4-4"><a aria-label="4"></a>                <span class="at">model =</span> <span class="fu">c</span>(<span class="st">"lm"</span>, <span class="st">"glm"</span>),</span>
+<span id="cb4-5"><a aria-label="5"></a>                <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"c1"</span>, <span class="st">"c2"</span>, <span class="st">"c3"</span>, <span class="st">"c4"</span>),</span>
+<span id="cb4-6"><a aria-label="6"></a>                <span class="at">subsets =</span> <span class="fu">list</span>(<span class="at">group1 =</span> <span class="fu">c</span>(<span class="st">"young"</span>, <span class="st">"middle"</span>, <span class="st">"old"</span>)),</span>
+<span id="cb4-7"><a aria-label="7"></a>                <span class="at">simplify =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-8"><a aria-label="8"></a>results4 <span class="ot">&lt;-</span> <span class="fu">specr</span>(specs4)</span>
+<span id="cb4-9"><a aria-label="9"></a><span class="fu">plot</span>(results4, <span class="at">type =</span> <span class="st">"curve"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="03_poorly-justified-alternatives_files/figure-revealjs/unnamed-chunk-4-1.png" width="2200"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="mva-take">
+<p>2,048 specifications</p>
+</div>
+</section>
+<section id="count-the-specifications-yourself" class="slide level2" data-background-color="#faf8f4">
+<h2>Count the specifications yourself</h2>
+<div class="mva-figfill">
+  <iframe data-src="../explainers/explosion/index.html?preset=five" title="A counter of specifications. Adding independent variables, dependent variables, control variables, subsets and models multiplies the number of specifications, and the share of justified specifications shrinks" style="background:transparent"></iframe>
+</div>
+<aside class="notes">
+<p>This slide is new. The tool counts specifications the way <code>setup()</code> does. The presets reproduce the four set-ups of the previous slides (16, 32, 512 and 2,048 specifications).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="comparison-of-the-curves" class="slide level2" data-background-color="#faf8f4">
+<h2>Comparison of the curves</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="03_poorly-justified-alternatives_files/figure-revealjs/unnamed-chunk-5-1.png" width="2200"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="03_poorly-justified-alternatives_files/figure-revealjs/unnamed-chunk-6-1.png" width="2200"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="comparison-of-the-variance-decomposition" class="slide level2" data-background-color="#faf8f4">
+<h2>Comparison of the variance decomposition</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="03_poorly-justified-alternatives_files/figure-revealjs/unnamed-chunk-7-1.png" width="1080"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="03_poorly-justified-alternatives_files/figure-revealjs/unnamed-chunk-8-1.png" width="1080"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="what-exactly-is-the-problem" class="slide level2" data-background-color="#faf8f4">
+<h2>What exactly is the problem?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>The explosion of unjustified specifications, by expanding the analysis space, paradoxically amplifies the appearance of comprehensiveness and credibility within the multiverse</li>
+<li>Simultaneously, it significantly diminishes the informative portion of the multiverse</li>
+<li>The vastness of the specification space can complicate the examination of results for potentially valuable insights.</li>
+</ul>
+<div class="mva-smalltable mva-fittable">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Orben &amp; Przybylski (2019)</th>
+<th style="text-align: right;">Specifications</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>YRBS</td>
+<td style="text-align: right;">372</td>
+</tr>
+<tr class="even">
+<td>MTF</td>
+<td style="text-align: right;">40,966</td>
+</tr>
+<tr class="odd">
+<td>MCS</td>
+<td style="text-align: right;">603,979,752</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><div class="column" style="width:50%;">
+<figure class="mva-excerpt" style="--excerpt-h: 380px">
+  <img src="img/orben-2019-curve.png" alt="Specification curve from Orben and Przybylski (2019) for the MTF data: about 41,000 regression coefficients sorted by size, from about minus 0.07 to plus 0.05. The panel below the curve is almost solid black: with this many specifications, it can no longer be read which choice leads to which result.">
+  <figcaption>MTF: 40,966 specifications in one figure</figcaption>
+</figure>
+</div></div>
+<div class="mva-ref">
+<p>Orben, A., &amp; Przybylski, A. K. (2019). The association between adolescent well-being and digital technology use. <em>Nature Human Behaviour, 3</em>(2), 173–182.</p>
+</div>
+<aside class="notes">
+<p>The figure is the specification curve for the MTF data from Session 1. Ask the room to read the lower panel: which measure of technology use gives negative estimates? Social media use sits at the far left, TV on weekends at the far right, and the twelve well-being items cannot be told apart at all. The table gives the number of specifications the authors report for the three data sets.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="discussion" class="slide level2" data-background-color="#faf8f4">
+<h2>Discussion</h2>
+<div class="mva-pair mva-pair--ask">
+<div class="mva-panel">
+<div class="mva-label">
+<p>About the paper</p>
+</div>
+<ul>
+<li>Social media use and TV on weekends enter the same curve. Are they equivalent measures of “technology use”?</li>
+<li>The median over 40,966 specifications is close to zero. What does this median estimate?</li>
+<li>Would a smaller, argued set of specifications have led to a different conclusion?</li>
+</ul>
+</div>
+<div class="mva-panel">
+<div class="mva-label">
+<p>About your own work</p>
+</div>
+<ul>
+<li>How many specifications can you still inspect and explain one by one?</li>
+<li>Which of your decisions would you defend as type E, and with what evidence?</li>
+<li>When does a large multiverse make a paper more convincing, and when less?</li>
+</ul>
+</div>
+</div>
+<aside class="notes">
+<p>This slide is new. Ten minutes in pairs, then in the plenary. The first column returns to the paper from Session 1 with the typology of Session 2: the lower panel of the curve shows that the estimates sort by the measure of technology use, which speaks against treating the measures as equivalent. The second column prepares Exercise III.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="keeping-the-multiverse-small-and-argued" class="slide level2" data-background-color="#faf8f4">
+<h2>Keeping the multiverse small and argued</h2>
+<div class="mva-steps mva-steps--grid">
+  <div class="mva-step">
+    <p class="mva-step__n">1 · ARGUE</p>
+    <h3>Justify every option</h3>
+    <p>An option enters the set only with an argument for why it is as good as the others. What you would have dismissed beforehand stays out.</p>
+  </div>
+  <div class="mva-step">
+    <p class="mva-step__n">2 · SEPARATE</p>
+    <h3>Do not pool what is not equivalent</h3>
+    <p>Type <span class="mva-type mva-type--n">≠</span> options get their own curve each. One curve per measure can be read; one curve over all measures cannot.</p>
+  </div>
+  <div class="mva-step">
+    <p class="mva-step__n">3 · COMMIT</p>
+    <h3>Preregister the set</h3>
+    <p>Write down the decisions and their options before seeing the data. The set itself is then no longer a forking path.</p>
+  </div>
+  <div class="mva-step">
+    <p class="mva-step__n">4 · DECOMPOSE</p>
+    <h3>Find the choices that matter</h3>
+    <p>The variance decomposition shows which decisions move the estimate. Report the results by these and collapse the rest.</p>
+  </div>
+  <div class="mva-step">
+    <p class="mva-step__n">5 · DRAW</p>
+    <h3>Sample if it is still too large</h3>
+    <p>A random draw of an argued set estimates its curve. It does not repair a set that was not argued.</p>
+  </div>
+  <div class="mva-step">
+    <p class="mva-step__n">6 · LABEL</p>
+    <h3>Say what kind of analysis it is</h3>
+    <p>With type <span class="mva-type mva-type--u">?</span> options in the set, the analysis is exploratory: describe the differences and run no joint test.</p>
+  </div>
+</div>
+<div class="mva-ref">
+<p>The first, second and sixth point follow Del Giudice, M., &amp; Gangestad, S. W. (2021). A traveler’s guide to the multiverse. <em>Advances in Methods and Practices in Psychological Science, 4</em>(1). The others are our recommendations.</p>
+</div>
+<aside class="notes">
+<p>This slide is new. It closes the arc that the combinatorial explosion opened: the answer to a multiverse that is too large is a smaller one with reasons. Points 4 and 5 use tools from Session 2 (variance decomposition, random draws). Point 2 is what panel B of Masur and Ranzini (2025) did in Session 2.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="section-1" class="slide level2 center dark" data-background-color="#291c37">
+<h2></h2>
+<div class="mva-label">
+<p>R</p>
+</div>
+<div class="mva-title">
+<p>Exercise III</p>
+</div>
+<div class="mva-lede">
+<p>Advanced specifications</p>
+</div>
+</section>
+<section id="section-2" class="slide level2 center dark" data-background-color="#291c37">
+<h2></h2>
+<div class="mva-title">
+<p>Conclusion</p>
+</div>
+</section>
+<section id="other-ways-to-probe-the-robustness-of-a-result" class="slide level2" data-background-color="#faf8f4">
+<h2>Other ways to probe the robustness of a result</h2>
+<div class="mva-smalltable mva-approaches">
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 25%">
+<col style="width: 35%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>What is varied</th>
+<th>Who chooses the paths</th>
+<th>What we learn</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Specification curve / multiverse</strong></td>
+<td>The analysis of one data set</td>
+<td>One team lists every path</td>
+<td>How the estimate changes across the paths the team could think of</td>
+</tr>
+<tr class="even">
+<td><strong>Many-analysts study</strong></td>
+<td>The analysis of one data set</td>
+<td>Many teams take one path each</td>
+<td>Which paths researchers really take, and how far their results lie apart</td>
+</tr>
+<tr class="odd">
+<td><strong>Multiverse meta-analysis</strong></td>
+<td>The synthesis of many studies</td>
+<td>One team lists which studies to pool, and how</td>
+<td>Whether the summary effect depends on the choices of the meta-analyst</td>
+</tr>
+<tr class="even">
+<td><strong>Sensitivity analysis</strong></td>
+<td>An assumption that cannot be tested</td>
+<td>Nobody: the violation is varied in steps</td>
+<td>How strong a violation has to be to overturn the conclusion</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="mva-take">
+<p>A specification curve is one member of a family. The next three slides introduce its relatives.</p>
+</div>
+<aside class="notes">
+<p>This slide is new, as are the following three. A further relative from epidemiology is the “vibration of effects” (Patel, Burford, &amp; Ioannidis, 2015): an association is re-estimated with every combination of a set of adjustment variables. In our terms it is a specification curve with one decision, the set of controls.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="many-analysts-studies" class="slide level2" data-background-color="#faf8f4">
+<h2>Many-analysts studies</h2>
+<div class="mva-pair">
+<div class="mva-panel">
+<div class="mva-label">
+<p>How it works</p>
+</div>
+<h3 id="the-same-data-and-question-many-independent-teams">The same data and question, many independent teams</h3>
+<ul>
+<li>Each team decides on its own how to analyse the data and reports one result</li>
+<li>The spread of these results shows how much the analyst matters</li>
+<li>29 teams, one data set: odds ratios from 0.89 to 2.93, significant for 20 teams (Silberzahn et al., 2018)</li>
+<li>70 teams, one brain-imaging data set: no two teams chose the same workflow (Botvinik-Nezer et al., 2020)</li>
+<li>120 teams on religiosity and well-being: all but three found a positive relation (Hoogeveen et al., 2023)</li>
+</ul>
+</div>
+<div class="mva-panel">
+<div class="mva-label">
+<p>Compared with a specification curve</p>
+</div>
+<h3 id="real-choices-instead-of-listed-choices">Real choices instead of listed choices</h3>
+<ul>
+<li><strong>It adds</strong>: paths that a single team would never have listed, including different models and different readings of the question</li>
+<li><strong>It lacks</strong>: the full crossing of choices. Each team contributes one path, so it is hard to say <em>which</em> decision causes the spread</li>
+<li>73 teams on immigration and support for social policy: the coded decisions left more than 95% of the variance in results unexplained (Breznau et al., 2022)</li>
+<li><strong>It costs</strong>: dozens of teams and months of coordination</li>
+</ul>
+</div>
+</div>
+<div class="mva-ref">
+<p>Silberzahn et al.&nbsp;(2018), <em>AMPPS, 1</em>(3). Botvinik-Nezer et al.&nbsp;(2020), <em>Nature, 582</em>, 84–88. Breznau et al.&nbsp;(2022), <em>PNAS, 119</em>(44), e2203150119. Hoogeveen et al.&nbsp;(2023), <em>Religion, Brain &amp; Behavior, 13</em>(3), 237–283.</p>
+</div>
+<aside class="notes">
+<p>Session 1 opened with Silberzahn et al.&nbsp;The many-analysts design samples the paths that researchers take; the specification curve enumerates the paths that one team can think of. The first is closer to practice, the second can attribute differences to decisions. Hoogeveen et al.&nbsp;show that a robust result is possible; Breznau et al.&nbsp;show how little of the spread may be traceable to decisions that can be named.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="multiverse-meta-analysis" class="slide level2" data-background-color="#faf8f4">
+<h2>Multiverse meta-analysis</h2>
+<div class="mva-pair">
+<div class="mva-panel">
+<div class="mva-label">
+<p>How it works</p>
+</div>
+<h3 id="the-specification-is-a-meta-analysis">The specification is a meta-analysis</h3>
+<ul>
+<li>A meta-analyst also walks through a garden of forking paths</li>
+<li><strong>“Which” decisions</strong>: which studies enter. Only published ones? Which populations, designs, and measures of the outcome?</li>
+<li><strong>“How” decisions</strong>: how they are pooled. Fixed or random effects? Which estimator, which correction for publication bias?</li>
+<li>Every combination gives one summary effect. They are sorted and plotted as a specification curve, with the decisions below</li>
+</ul>
+</div>
+<div class="mva-panel">
+<div class="mva-label">
+<p>Compared with a specification curve</p>
+</div>
+<h3 id="one-level-higher-studies-instead-of-cases">One level higher: studies instead of cases</h3>
+<ul>
+<li><strong>It adds</strong>: a view on whether the conclusion of a whole literature depends on inclusion criteria that are rarely argued</li>
+<li><strong>It needs</strong> only the effect sizes of the primary studies and no raw data</li>
+<li><strong>It inherits</strong> every problem of this session: non-equivalent options (published and unpublished studies) and combinatorial explosion</li>
+<li>An inference test exists here as well: the curve is compared with curves simulated under a true effect of zero</li>
+</ul>
+</div>
+</div>
+<div class="mva-ref">
+<p>Voracek, M., Kossmeier, M., &amp; Tran, U. S. (2019). Which data to meta-analyze, and how? A specification-curve and multiverse-analysis approach to meta-analysis. <em>Zeitschrift für Psychologie, 227</em>(1), 64–82.</p>
+</div>
+<aside class="notes">
+<p>The logic is the one of Session 2, moved one level up: the unit that enters the model is a study, and the estimate of interest is the pooled effect. The typology of Del Giudice and Gangestad applies in the same way: pooling published and unpublished studies in one curve is a type N or U decision.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="sensitivity-analysis" class="slide level2" data-background-color="#faf8f4">
+<h2>Sensitivity analysis</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<ul>
+<li>A multiverse varies what we measured and what we thought of. It is silent about what we did <strong>not</strong> measure</li>
+<li>A sensitivity analysis asks: how strong would an unmeasured confounder have to be to explain the result away?</li>
+<li><strong>E-value</strong> (VanderWeele &amp; Ding, 2017): the smallest risk ratio a confounder needs with both the treatment and the outcome to fully explain an observed risk ratio</li>
+<li><strong>Robustness value</strong> (Cinelli &amp; Hazlett, 2020): the same idea for regression, as the share of residual variance of treatment and outcome a confounder has to explain</li>
+<li>The two approaches are complements: a curve can be flat and still be confounded in every specification</li>
+</ul>
+</div><div class="column" style="width:44%;">
+<div class="mva-eq mva-eq--slim">
+  <p class="mva-eq__f">E <span class="op">=</span> RR <span class="op">+</span> √<span style="border-top:2px solid currentColor;padding:0 .15em">RR × (RR − 1)</span></p>
+  <p class="mva-eq__ex"><small>observed risk ratio RR &gt; 1</small></p>
+</div>
+<div class="mva-aside">
+<p><strong>Example.</strong> An observed risk ratio of 2 gives E = 2 + √2 = 3.41. Only a confounder that is related to both the treatment and the outcome by a risk ratio of 3.41 each could explain the association away. A weaker one could not.</p>
+</div>
+</div></div>
+<div class="mva-ref">
+<p>VanderWeele, T. J., &amp; Ding, P. (2017). <em>Annals of Internal Medicine, 167</em>(4), 268–274. Cinelli, C., &amp; Hazlett, C. (2020). <em>Journal of the Royal Statistical Society: Series B, 82</em>(1), 39–67.</p>
+</div>
+<aside class="notes">
+<p>A different question from the one of a multiverse. The multiverse stays inside the data that were collected. The sensitivity analysis leaves them and asks about a variable that is missing in all specifications. The robustness value is implemented in the R package sensemakr. Note for questions: this E-value has nothing to do with the e-values of anytime-valid inference.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="so-what" class="slide level2" data-background-color="#faf8f4">
+<h2>So what?</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<ul>
+<li>It makes little sense to include in the multiverse a specification that, a priori, one would have dismissed as inferior to other specifications</li>
+<li>Researchers conducting a multiverse-style analysis should provide a clear rationale for treating alternatives as equivalent (preregistration!)</li>
+<li>However, type U decisions will likely not be uncommon</li>
+<li>Strong call for systematic <em>exploratory</em> multiverse analysis!</li>
+</ul>
+</div><div class="column" style="width:42%;">
+<blockquote>
+<p>“Specification curve analysis will not end debates about what specifications should be run. Specification curve analysis will instead facilitate those debates” (Simonsohn et al., 2020, p.&nbsp;1209).</p>
+</blockquote>
+</div></div>
+</section>
+<section id="want-to-learn-more" class="slide level2" data-background-color="#faf8f4">
+<h2>Want to learn more?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>Visit the <a href="https://masurp.github.io/specr/">website of specr</a></li>
+<li>Several extra tutorials (e.g., parallelization, incorporating SEM, multilevel, Bayesian estimation)</li>
+<li>Continuous development (e.g., inference tests with <code>infer_curve()</code> since version 1.1.0, speed improvements)</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="mva-label">
+<p>Vignettes on the website</p>
+</div>
+<div class="mva-smalltable">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Getting started</td>
+<td>An introduction to specr</td>
+</tr>
+<tr class="even">
+<td>Specifications</td>
+<td>Setting up different types of specifications</td>
+</tr>
+<tr class="odd">
+<td>Plots</td>
+<td>Visualizing specification curve analyses</td>
+</tr>
+<tr class="even">
+<td>Inference</td>
+<td>Inference with specification curve analysis</td>
+</tr>
+<tr class="odd">
+<td>Models</td>
+<td>Multilevel models, structural equation models, Bayesian statistics</td>
+</tr>
+<tr class="even">
+<td>Speed</td>
+<td>Using parallelization</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div></div>
+</section>
+<section id="section-3" class="slide level2 mva-bleed" data-background-color="#0d0a14">
+<h2></h2>
+<div class="mva-figfill mva-figfill--bleed">
+  <iframe data-src="../explainers/orion/index.html?to=5#3" title="The night sky from the first session. The lines of Orion are drawn through the stars, then the same stars are joined into other figures" style="background:transparent"></iframe>
+</div>
+<aside class="notes">
+<p>Back to the sky of Session 1. The same stars carry Orion and, on the next clicks, other figures. Which figure we draw is our choice, and a multiverse analysis shows the figures next to each other.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="section-4" class="slide level2 center dark" data-background-color="#0d0a14">
+<h2></h2>
+<div class="mva-title">
+<p>Thank you!</p>
+</div>
+</section>
+<section id="references" class="slide level2" data-background-color="#faf8f4">
+<h2>References</h2>
+<div class="mva-reflist">
+<ul>
+<li>Aczel, B., Szaszi, B., Clelland, H. T., Kovacs, M., Holzmeister, F., van Ravenzwaaij, D., … &amp; Nosek, B. A. (2026). Investigating the analytical robustness of the social and behavioural sciences. <em>Nature</em>. https://doi.org/10.1038/s41586-025-09844-9</li>
+<li>Botvinik-Nezer, R., Holzmeister, F., Camerer, C. F., Dreber, A., Huber, J., Johannesson, M., … &amp; Schonberg, T. (2020). Variability in the analysis of a single neuroimaging dataset by many teams. <em>Nature, 582</em>, 84–88. https://doi.org/10.1038/s41586-020-2314-9</li>
+<li>Breznau, N., Rinke, E. M., Wuttke, A., Nguyen, H. H. V., Adem, M., Adriaans, J., … &amp; Żółtak, T. (2022). Observing many researchers using the same data and hypothesis reveals a hidden universe of uncertainty. <em>PNAS, 119</em>(44), e2203150119. https://doi.org/10.1073/pnas.2203150119</li>
+<li>Cinelli, C., &amp; Hazlett, C. (2020). Making sense of sensitivity: Extending omitted variable bias. <em>Journal of the Royal Statistical Society: Series B, 82</em>(1), 39–67. https://doi.org/10.1111/rssb.12348</li>
+<li>Del Giudice, M., &amp; Gangestad, S. W. (2021). A traveler’s guide to the multiverse: Promises, pitfalls, and a framework for the evaluation of analytic decisions. <em>Advances in Methods and Practices in Psychological Science, 4</em>(1). https://doi.org/10.1177/2515245920954925</li>
+<li>Eisenberg, L. (2018). <em>The tree of life</em>. https://www.evogeneao.com/en</li>
+<li>Gelman, A., &amp; Loken, E. (2014). The statistical crisis in science. <em>American Scientist, 102</em>(6), 460–465. https://doi.org/10.1511/2014.111.460</li>
+<li>Hoogeveen, S., Sarafoglou, A., Aczel, B., Aditya, Y., Alayan, A. J., Allen, P. J., … &amp; Wagenmakers, E.-J. (2023). A many-analysts approach to the relation between religiosity and well-being. <em>Religion, Brain &amp; Behavior, 13</em>(3), 237–283. https://doi.org/10.1080/2153599X.2022.2070255</li>
+<li>Huinink, J., Brüderl, J., Nauck, B., Walper, S., Castiglioni, L., &amp; Feldhaus, M. (2011). Panel analysis of intimate relationships and family dynamics (pairfam): Conceptual framework and design. <em>Zeitschrift für Familienforschung, 23</em>(1), 77–101.</li>
+<li>Masur, P. K., &amp; Ranzini, G. (2025). Privacy calculus, privacy paradox, and context collapse: A replication of three key studies in communication privacy research. <em>Journal of Communication</em>. https://doi.org/10.1093/joc/jqaf007</li>
+<li>Masur, P. K., &amp; Scharkow, M. (2020). <em>specr: Conducting and visualizing specification curve analyses</em> [R package]. https://CRAN.R-project.org/package=specr</li>
+<li>McElreath, R. (2020). <em>Statistical rethinking: A Bayesian course with examples in R and Stan</em> (2nd ed.). CRC Press.</li>
+</ul>
+</div>
+</section>
+<section id="references-continued" class="slide level2" data-background-color="#faf8f4">
+<h2>References (continued)</h2>
+<div class="mva-reflist">
+<ul>
+<li>McElreath, R. (2023). <em>Statistical Rethinking 2023: Horoscopes</em> [Video]. YouTube. https://www.youtube.com/watch?v=qwF-st2NGTU</li>
+<li>Nosek, B. A., Ebersole, C. R., DeHaven, A. C., &amp; Mellor, D. T. (2018). The preregistration revolution. <em>PNAS, 115</em>(11), 2600–2606. https://doi.org/10.1073/pnas.1708274114</li>
+<li>Orben, A., &amp; Przybylski, A. K. (2019). The association between adolescent well-being and digital technology use. <em>Nature Human Behaviour, 3</em>(2), 173–182. https://doi.org/10.1038/s41562-018-0506-1</li>
+<li>Patel, C. J., Burford, B., &amp; Ioannidis, J. P. A. (2015). Assessment of vibration of effects due to model specification can demonstrate the instability of observational associations. <em>Journal of Clinical Epidemiology, 68</em>(9), 1046–1058. https://doi.org/10.1016/j.jclinepi.2015.05.029</li>
+<li>Schemer, C., Masur, P. K., Geiß, S., Müller, P., &amp; Schäfer, S. (2021). The impact of Internet and social media use on well-being: A longitudinal analysis of adolescents across nine years. <em>Journal of Computer-Mediated Communication, 26</em>(1), 1–21. https://doi.org/10.1093/jcmc/zmaa014</li>
+<li>Silberzahn, R., Uhlmann, E. L., Martin, D. P., Anselmi, P., Aust, F., Awtrey, E., … &amp; Nosek, B. A. (2018). Many analysts, one data set: Making transparent how variations in analytic choices affect results. <em>Advances in Methods and Practices in Psychological Science, 1</em>(3), 337–356.</li>
+<li>Simmons, J. P., Nelson, L. D., &amp; Simonsohn, U. (2011). False-positive psychology: Undisclosed flexibility in data collection and analysis allows presenting anything as significant. <em>Psychological Science, 22</em>(11), 1359–1366.</li>
+<li>Simonsohn, U., Simmons, J. P., &amp; Nelson, L. D. (2020). Specification curve analysis. <em>Nature Human Behaviour, 4</em>, 1208–1214. https://doi.org/10.1038/s41562-020-0912-z</li>
+<li>Steegen, S., Tuerlinckx, F., Gelman, A., &amp; Vanpaemel, W. (2016). Increasing transparency through a multiverse analysis. <em>Perspectives on Psychological Science, 11</em>(5), 702–712. https://doi.org/10.1177/1745691616658637</li>
+<li>Szollosi, A., Kellen, D., Navarro, D. J., Shiffrin, R., van Rooij, I., Van Zandt, T., &amp; Donkin, C. (2020). Is preregistration worthwhile? <em>Trends in Cognitive Sciences, 24</em>(2), 94–95. https://doi.org/10.1016/j.tics.2019.11.009</li>
+<li>VanderWeele, T. J., &amp; Ding, P. (2017). Sensitivity analysis in observational research: Introducing the E-value. <em>Annals of Internal Medicine, 167</em>(4), 268–274. https://doi.org/10.7326/M16-2607</li>
+<li>Voracek, M., Kossmeier, M., &amp; Tran, U. S. (2019). Which data to meta-analyze, and how? A specification-curve and multiverse-analysis approach to meta-analysis. <em>Zeitschrift für Psychologie, 227</em>(1), 64–82. https://doi.org/10.1027/2151-2604/a000357</li>
+</ul>
+</div>
+
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'flex',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 7.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <!-- MVA deck chrome: fixed outside .reveal so it persists across every slide.
+         One white-on-transparent VU mark; a CSS filter darkens it on light slides
+         and it stays white on the dark title / section-divider slides. -->
+    <div class="mva-slide-strip">
+      <span class="on" style="background:var(--mva-era-1)"></span>
+      <span style="background:var(--mva-era-3)"></span>
+      <span style="background:var(--mva-era-5)"></span>
+    </div>
+    <img class="mva-slide-logo" src="../assets/img/vu-logo-white.png" alt="Vrije Universiteit Amsterdam">
+
+    <script>
+    // ---------------------------------------------------------------------------
+    // 0. WHICH ERA THIS DECK LIGHTS. A deck declares its week with
+    //      <span class="mva-era" data-era="2" hidden></span>
+    //    anywhere on its title slide. That segment of the strip goes solid and
+    //    --mva-accent takes the era colour, so the take lines, display numbers
+    //    and label ticks follow the strip. Without the tag: era 1, VU blue.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var tag = document.querySelector(".mva-era[data-era]");
+      var era = tag ? parseInt(tag.getAttribute("data-era"), 10) : 1;
+      if (!(era >= 1 && era <= 3)) era = 1;
+      var spans = document.querySelectorAll(".mva-slide-strip > span");
+      for (var i = 0; i < spans.length; i++) spans[i].classList.toggle("on", i === era - 1);
+      // three sessions on a ramp of five tones: session n takes tone 2n - 1
+      if (era !== 1) document.documentElement.style.setProperty("--mva-accent", "var(--mva-era-" + (2 * era - 1) + ")");
+    })();
+    </script>
+
+    <script>
+    // ---------------------------------------------------------------------------
+    // 1. FIXED TITLE. Wrap everything that is not the slide's own heading in a
+    //    .mva-body element, so theme.scss can pin the h2 at a constant top and
+    //    vertically centre the rest underneath it. Pandoc emits the heading and
+    //    the content as siblings, so without this wrapper there is nothing to
+    //    centre independently of the title. Runs immediately, before Reveal's
+    //    first layout.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var sections = document.querySelectorAll(".reveal .slides section");
+      for (var i = 0; i < sections.length; i++) {
+        var s = sections[i];
+        if (s.querySelector(":scope > section")) continue;   // vertical stack wrapper
+        if (s.querySelector(":scope > .mva-body")) continue;
+        var body = document.createElement("div");
+        body.className = "mva-body";
+        var kids = Array.prototype.slice.call(s.children);
+        for (var k = 0; k < kids.length; k++) {
+          var el = kids[k];
+          var tag = el.tagName;
+          if (el === s.firstElementChild && (tag === "H1" || tag === "H2")) continue;
+          if (tag === "ASIDE" && el.classList.contains("notes")) continue;
+          body.appendChild(el);
+        }
+        if (body.childNodes.length) s.appendChild(body);
+      }
+    })();
+
+    // ---------------------------------------------------------------------------
+    // 2. RESERVE THE REFERENCE'S OWN HEIGHT. theme.scss pins .mva-ref to the
+    //    bottom of the slide and reserves a FIXED band for it (--pad-bottom, 68px),
+    //    which fits ONE line. A two or three line APA reference is taller than the
+    //    band, so the vertically centred body — in practice the .mva-take line —
+    //    ran into it (Philipp, 2026-09-14; measured overlap of 2px on the
+    //    fine-tuning slide of deck 4). The reference is absolutely positioned, so
+    //    no flex rule can see its height: measure it and give that section the
+    //    bottom padding it actually needs. The reference does not move — it is
+    //    pinned to the bottom edge — the body is pushed up.
+    //
+    //    MEASURING IS THE WHOLE PROBLEM. reveal keeps every slide that is not on
+    //    screen at display:none, so reading offsetHeight off the references
+    //    themselves returns 0 for all but the current slide (the first version of
+    //    this did exactly that and silently did nothing). Instead: one hidden probe
+    //    INSIDE .reveal — so it inherits --fs-ref and the face — at the reference's
+    //    own width, and every reference's markup is measured through it. Widths are
+    //    layout pixels, which reveal's transform does not touch, so this is the
+    //    design-pixel height. Runs once, before the first paint of any slide, and
+    //    again when the webfont lands, because the wrap depends on it.
+    //    `important` because the print-pdf rule sets padding with !important.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var BOTTOM = 26, GAP = 20;   /* the .mva-ref's own offset, and the clearance above it */
+      var reveal = document.querySelector(".reveal");
+      if (!reveal) return;
+      var refs = document.querySelectorAll(".reveal .slides section .mva-ref");
+      if (!refs.length) return;
+
+      var probe = document.createElement("div");
+      probe.className = "mva-ref";
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:absolute; visibility:hidden; pointer-events:none; left:-9999px; top:0; right:auto; bottom:auto;";
+      reveal.appendChild(probe);
+
+      function refWidth() {
+        var slides = document.querySelector(".reveal .slides");
+        var section = refs[0].closest("section");
+        var cs = getComputedStyle(section);
+        var padX = parseFloat(cs.paddingLeft) || 72;
+        /* .mva-ref is left:var(--pad-x); right:calc(var(--pad-x) + 90px) against the
+           section's padding box, which is the full slide width (no border). */
+        return (slides ? slides.offsetWidth : 1280) - padX - (padX + 90);
+      }
+
+      function fit() {
+        var w = refWidth();
+        if (w > 0) probe.style.width = w + "px";
+        for (var i = 0; i < refs.length; i++) {
+          var r = refs[i], s = r.closest("section");
+          if (!s) continue;
+          probe.innerHTML = r.innerHTML;
+          var h = probe.offsetHeight;
+          if (h) s.style.setProperty("padding-bottom", (BOTTOM + h + GAP) + "px", "important");
+        }
+        probe.innerHTML = "";
+      }
+      /* ---------------------------------------------------------------------
+         AND THE OTHER HALF OF THE SAME PROBLEM. Reserving the reference's height
+         is not enough on a slide whose body is TALLER than the band it is centred
+         in: the overflow is split top and bottom, so the take line still ends up
+         in the reference. Measured on deck 4: three slides overflow by 12 to 18
+         design pixels. The .mva-take carries a 41.6px top margin — deliberately
+         generous, so the takeaway reads as an aside — and on exactly those slides
+         it is the one piece of air that can be spent. Trim it by the overflow,
+         never below FLOOR, and leave anything still too tall alone: that is an
+         editorial problem (cut a bullet), not one a stylesheet should hide.
+         Needs real layout, so it runs after reveal is ready; every slide is
+         forced to lay out behind visibility:hidden for the measurement, because
+         reveal keeps the ones off screen at display:none.
+         --------------------------------------------------------------------- */
+      var FLOOR = 16, GAP_MIN = 20;
+
+      /* AND THE OTHER HALF OF THE SAME PROBLEM. Reserving the reference's height is
+         not enough on a slide whose body is TALLER than the band it is centred in:
+         the overflow is split top and bottom, so the take line still lands in the
+         reference. The .mva-take carries a deliberately generous top margin, and on
+         exactly those slides it is the one piece of air that can be spent.
+
+         Two things this went through before it worked, both worth not repeating.
+         (1) Do not infer the problem from body.scrollHeight vs clientHeight:
+         content overflowing UPWARD out of a centred flex box is not counted in
+         scrollHeight, so a slide could overlap by 15px and report zero. Measure the
+         take's bottom edge against the reference's top edge — the thing we care
+         about. (2) Do not try to measure every slide at once behind a
+         visibility:hidden override: reveal positions off-screen slides differently
+         and the rects that come back are not the ones the viewer will see. Fit the
+         slide that is ON SCREEN, when it is shown. A figure inside it may also
+         still have been loading during any earlier pass, and this is the moment its
+         real height exists.
+
+         Iterated, because shrinking the margin changes what the flex box gives back.
+         Anything still tight after the floor is an editorial problem — cut a bullet
+         or shorten the figure — not something a stylesheet should paper over. */
+      function fitCurrent() {
+        var s = document.querySelector(".reveal .slides section.present");
+        if (!s) return;
+        var inner = s.querySelector("section.present"); if (inner) s = inner;
+        var t = s.querySelector(".mva-take"), ref = s.querySelector(".mva-ref");
+        if (!t || !ref) return;
+        t.style.removeProperty("margin-top");
+        for (var pass = 0; pass < 3; pass++) {
+          var gap = ref.getBoundingClientRect().top - t.getBoundingClientRect().bottom;
+          if (gap >= GAP_MIN) break;
+          var m = parseFloat(getComputedStyle(t).marginTop) || 0;
+          var trimmed = Math.max(FLOOR, m - (GAP_MIN - gap));
+          if (trimmed >= m) break;
+          t.style.setProperty("margin-top", trimmed.toFixed(1) + "px", "important");
+        }
+      }
+
+      function fitAll() { fit(); fitCurrent(); }
+      fit();
+      if (window.Reveal && Reveal.on) Reveal.on("ready", fitAll);
+      else { var tries = 0, iv = setInterval(function () { if (window.Reveal && Reveal.on) { clearInterval(iv); Reveal.on("ready", fitAll); } else if (++tries > 100) clearInterval(iv); }, 50); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+      window.addEventListener("resize", fitAll);
+      /* A knitr figure is an <img> with no width or height attribute, so until it has
+         LOADED the browser lays it out at zero height and the body measures short — the
+         take line then gets no trim and lands on the reference (Philipp, 2026-09-14; it
+         looked like the earlier fix had failed, but the fix was running too early).
+         Re-fit as each figure arrives, and once more when the page is fully loaded. */
+      (function () {
+        var imgs = document.querySelectorAll(".reveal .slides section img");
+        var left = 0;
+        for (var i = 0; i < imgs.length; i++) {
+          if (imgs[i].complete) continue;
+          left++;
+          imgs[i].addEventListener("load", function () { if (--left <= 0) fitAll(); else fitAll(); });
+          imgs[i].addEventListener("error", function () { if (--left <= 0) fitAll(); });
+        }
+        window.addEventListener("load", fitAll);
+      })();
+      /* Belt and braces: re-fit whenever a slide is shown. Reveal lays a slide out
+         only once it is displayed, and a figure inside it may still have been
+         loading when the earlier passes ran, so this is the one moment we can be
+         sure the real heights exist. Cheap, and it removes the timing dependence. */
+      (function () {
+        var pending = null;
+        /* twice: once as soon as the slide is marked present, once after the fade,
+           because a mid-transition layout can still report the old geometry */
+        function later() { clearTimeout(pending); pending = setTimeout(fitAll, 30); setTimeout(fitAll, 260); }
+        function bind() { if (!window.Reveal || !Reveal.on) return false; Reveal.on("slidechanged", later); return true; }
+        if (!bind()) { var n = 0, iv = setInterval(function () { if (bind() || ++n > 100) clearInterval(iv); }, 50); }
+      })();
+    })();
+
+    // ---------------------------------------------------------------------------
+    // 3. Mark the body while a dark slide is showing, so the fixed chrome adapts.
+    // ---------------------------------------------------------------------------
+    (function () {
+      function current() {
+        var s = document.querySelector(".reveal .slides section.present");
+        if (s) { var inner = s.querySelector("section.present"); if (inner) s = inner; }
+        return s;
+      }
+      function sync() {
+        var s = current();
+        document.body.classList.toggle("mva-dark-slide", !!(s && s.classList.contains("dark")));
+      }
+      function bind() {
+        if (!window.Reveal || !window.Reveal.on) return false;
+        Reveal.on("ready", sync);
+        Reveal.on("slidechanged", sync);
+        sync();
+        return true;
+      }
+      if (!bind()) {
+        var tries = 0;
+        var t = setInterval(function () { if (bind() || ++tries > 100) clearInterval(t); }, 50);
+      }
+    })();
+    </script>
+
+    <div class="mva-piecebar" aria-label="Full-screen piece">
+      <button type="button" data-go="prev" aria-label="Previous slide">‹ Back</button>
+      <span class="mva-piecebar__title"></span>
+      <button type="button" data-go="next" aria-label="Next slide">Next slide ›</button>
+    </div>
+    <script>
+    // ---------------------------------------------------------------------------
+    // FULL-SCREEN PIECES. A slide with `background-iframe` and `data-piece="..."`
+    // shows a live page under a thin bar with the slide's title and two buttons.
+    // The buttons matter: once someone clicks inside the page, the arrow keys go
+    // to the page, and the deck would be stuck on that slide.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var bar = document.querySelector(".mva-piecebar");
+      if (!bar) return;
+      function sync() {
+        var s = Reveal.getCurrentSlide();
+        var name = s && s.getAttribute("data-piece");
+        document.body.classList.toggle("mva-piece", !!name);
+        bar.querySelector(".mva-piecebar__title").textContent = name || "";
+      }
+      bar.addEventListener("click", function (e) {
+        var go = e.target.getAttribute && e.target.getAttribute("data-go");
+        if (go === "prev") Reveal.prev();
+        if (go === "next") Reveal.next();
+        window.focus();
+      });
+      // The pieces hand the deck's keys back (see the top of each explainer).
+      window.addEventListener("message", function (e) {
+        var go = e.data && e.data.mvaDeck;
+        if (!document.body.classList.contains("mva-piece")) return;
+        if (go === "next") Reveal.next();
+        if (go === "prev") Reveal.prev();
+        if (go) window.focus();
+      });
+      function start() {
+        if (!window.Reveal || !Reveal.isReady || !Reveal.isReady()) return setTimeout(start, 150);
+        Reveal.on("slidechanged", sync); sync();
+      }
+      start();
+    })();
+    </script>
+
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/masurp\.github\.io\/workshop_specr\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+                // target, if specified
+                link.setAttribute("target", "_blank");
+                if (link.getAttribute("rel") === null) {
+                  link.setAttribute("rel", "noopener");
+                }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

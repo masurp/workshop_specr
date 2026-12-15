@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise II · Multiverse analysis with specr – Multiverse Analysis in R</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-72123c0aee6374710694d747e9cbfa1d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-a5f766e8e28b7cccd1548e17102faf02.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-72123c0aee6374710694d747e9cbfa1d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/img/vu-logo-white.png" alt="Vrije Universiteit Amsterdam" class="navbar-logo light-content">
+    <img src="../assets/img/vu-logo-white.png" alt="Vrije Universiteit Amsterdam" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Multiverse Analysis in R</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../programme.html"> 
+<span class="menu-text">Programme</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../exercises.html"> 
+<span class="menu-text">Exercises</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../explainers.html"> 
+<span class="menu-text">Explainers</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../readings.html"> 
+<span class="menu-text">Readings</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../setup.html"> 
+<span class="menu-text">Preparation</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../info.html"> 
+<span class="menu-text">Info</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#preparation" id="toc-preparation" class="nav-link" data-scroll-target="#preparation">Preparation</a>
+  <ul class="collapse">
+  <li><a href="#getting-data" id="toc-getting-data" class="nav-link" data-scroll-target="#getting-data">Getting data</a></li>
+  <li><a href="#understanding-the-data-set" id="toc-understanding-the-data-set" class="nav-link" data-scroll-target="#understanding-the-data-set">Understanding the data set</a></li>
+  <li><a href="#creating-variables" id="toc-creating-variables" class="nav-link" data-scroll-target="#creating-variables">Creating variables</a></li>
+  </ul></li>
+  <li><a href="#specification-curve-analysis" id="toc-specification-curve-analysis" class="nav-link" data-scroll-target="#specification-curve-analysis">Specification curve analysis</a>
+  <ul class="collapse">
+  <li><a href="#setting-up-specifications" id="toc-setting-up-specifications" class="nav-link" data-scroll-target="#setting-up-specifications">Setting up specifications</a></li>
+  <li><a href="#running-the-analysis" id="toc-running-the-analysis" class="nav-link" data-scroll-target="#running-the-analysis">Running the analysis</a></li>
+  <li><a href="#visualizing-the-curve" id="toc-visualizing-the-curve" class="nav-link" data-scroll-target="#visualizing-the-curve">Visualizing the curve</a></li>
+  <li><a href="#alternative-visualizations" id="toc-alternative-visualizations" class="nav-link" data-scroll-target="#alternative-visualizations">Alternative visualizations</a></li>
+  <li><a href="#summarization-techniques" id="toc-summarization-techniques" class="nav-link" data-scroll-target="#summarization-techniques">Summarization techniques</a></li>
+  </ul></li>
+  <li><a href="#inference-for-specification-curve-analysis" id="toc-inference-for-specification-curve-analysis" class="nav-link" data-scroll-target="#inference-for-specification-curve-analysis">Inference for specification curve analysis</a>
+  <ul class="collapse">
+  <li><a href="#rerunning-the-model-without-subsets" id="toc-rerunning-the-model-without-subsets" class="nav-link" data-scroll-target="#rerunning-the-model-without-subsets">Rerunning the model without subsets</a></li>
+  <li><a href="#resampling-under-the-null" id="toc-resampling-under-the-null" class="nav-link" data-scroll-target="#resampling-under-the-null">Resampling under-the-null</a></li>
+  <li><a href="#inference-tests" id="toc-inference-tests" class="nav-link" data-scroll-target="#inference-tests">Inference tests</a></li>
+  <li><a href="#visualizing-the-inference-curve" id="toc-visualizing-the-inference-curve" class="nav-link" data-scroll-target="#visualizing-the-inference-curve">Visualizing the inference curve</a></li>
+  </ul></li>
+  <li><a href="#exercise-1" id="toc-exercise-1" class="nav-link" data-scroll-target="#exercise-1">Exercise</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Multiverse analysis with <code>specr</code></h1>
+<p class="subtitle lead">Exercise II · after Session 2</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="files/exercise-02.R" class="mva-cta" download="">Download the R script</a></p>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>This tutorial shows how to use the package <code>specr</code> to run specification curve analyses (SCA). The basic idea of SCA is to solve the problem that there always exist a large number of researcher’s degrees of freedom when analyzing a data set. Data are actively “shaped” during the transformation from raw data to analyzable form and researchers often apply multiple processing steps during data preparation. These steps involve numerous decisions, offering various, alternative options at each stage. Taking all of these (often arbitrary) decisions into account, it is important to acknowledge that they generate multiple versions based on the choices made: a data multiverse! The problem is that each data set in this multiverse can produce different statistical outcomes, a statistical multiverse. To solve this problem and provide a systematic assessment of the resulting “garden of forking paths”, SCA usually consists of 2 to 3 steps:</p>
+<ol type="1">
+<li>Define the set of reasonable specifications to estimate</li>
+<li>Estimate all specifications and visualize/analyze results</li>
+<li>Conduct joint statistical tests using an inferential specification curve</li>
+</ol>
+<p><code>specr</code> provides easy to use functions to conduct all three steps (step three since version 1.1.0).</p>
+</section>
+<section id="preparation" class="level2">
+<h2 class="anchored" data-anchor-id="preparation">Preparation</h2>
+<p>For this tutorial, we are going to load the package collection <code>tidyverse</code> (for data wrangling and visualization) and the package <code>specr</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("specr")</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(specr)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(psych)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="getting-data" class="level3">
+<h3 class="anchored" data-anchor-id="getting-data">Getting data</h3>
+<p>To have some data to play around with, we are going to use data from an experiment by Masur, DiFranzo and Bazarova (2021) in which they studied the influence of the collective norm on subsequent social norm perceptions, and self-disclosure behavior on social media. More specifically, they exposed participants to social media feeds that varied with regard to the prevalence of visual disclosure in posts and profiles (3 x 3 between-subject experiment). Subsequently, participants reported descriptive, injunctive, and subjective norm perceptions and the likelihood with which they would disclose themselves visually in such a network.</p>
+<p><strong>Reference:</strong></p>
+<ul>
+<li>Paper: Masur, P. K., DiFranzo, D. J., &amp; Bazarova, N. N. (2021). Behavioral contagion on social media: Effects of social norms, design interventions, and critical media literacy on self-disclosure. <em>PLOS ONE, 16</em>(7), e0254670. <a href="https://doi.org/10.1371/journal.pone.0254670" class="uri">https://doi.org/10.1371/journal.pone.0254670</a></li>
+<li>Data and Code: <a href="https://osf.io/qxjsp/" class="uri">https://osf.io/qxjsp/</a></li>
+</ul>
+<p>A copy of the data set is part of the workshop materials, so we can load it directly from the workshop website.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"https://masurp.github.io/workshop_specr/data/norm-experiment.csv"</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">header =</span> <span class="cn">TRUE</span>, <span class="at">na.strings =</span> <span class="st">"NA"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  as_tibble</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 80
+  id                condition norm  profile duration time_n0_p0_Page.Submit time_n0_p20_Page.Submit
+  &lt;chr&gt;             &lt;chr&gt;     &lt;chr&gt; &lt;chr&gt;      &lt;int&gt;                  &lt;dbl&gt;                   &lt;dbl&gt;
+1 R_2TSpuNLijBCGZzx n0_p20    n0    p20          234                    NA                     13.4
+2 R_3k4E0i5YdQVI7zo n20_p20   n20   p20          305                    NA                     NA  
+3 R_2assCr2JNTb2pmZ n0_p0     n0    p0           405                   155.                    NA  
+4 R_0cwyK7WDOrVDEIx n20_p80   n20   p80          173                    NA                     NA  
+5 R_elnIfO6iL9brEdz n20_p20   n20   p20          446                    NA                     NA  
+6 R_2w0N7Jlu82MDsio n0_p80    n0    p80          487                    NA                     NA  
+# ℹ 73 more variables: time_n0_p80_Page.Submit &lt;dbl&gt;, time_n20_p0_Page.Submit &lt;dbl&gt;,
+#   time_n20_p20_Page.Submit &lt;dbl&gt;, time_n20_p80_Page.Submit &lt;dbl&gt;, time_n80_p0_Page.Submit &lt;dbl&gt;,
+#   time_n80_p20_Page.Submit &lt;dbl&gt;, time_n80_p80_Page.Submit &lt;dbl&gt;, MLI_CRI_01 &lt;int&gt;,
+#   MLI_CRI_02 &lt;int&gt;, MLI_CRI_03 &lt;int&gt;, MLI_CRI_04 &lt;int&gt;, MLI_CRI_05 &lt;int&gt;, MLI_CRI_11 &lt;int&gt;,
+#   MLI_CRI_12 &lt;int&gt;, MLI_CRI_13 &lt;int&gt;, MLI_CRI_14 &lt;int&gt;, MLI_CRI_15 &lt;int&gt;, MLI_CRI_06 &lt;int&gt;,
+#   MLI_CRI_07 &lt;int&gt;, MLI_CRI_08 &lt;int&gt;, MLI_CRI_09 &lt;int&gt;, MLI_CRI_10 &lt;int&gt;, MLI_CRI_16 &lt;int&gt;,
+#   MLI_CRI_17 &lt;int&gt;, MLI_CRI_18 &lt;int&gt;, MLI_CRI_19 &lt;int&gt;, MLI_CRI_20 &lt;int&gt;, CRI_THI_01 &lt;int&gt;, …</code></pre>
+</div>
+</div>
+</section>
+<section id="understanding-the-data-set" class="level3">
+<h3 class="anchored" data-anchor-id="understanding-the-data-set">Understanding the data set</h3>
+<p>The data set consists of the following variables:</p>
+<ul>
+<li><strong>condition</strong>: What condition the participant was assigned to</li>
+<li><strong>norm</strong>: First manipulation, amount of posts (in %) that included visual disclosure in the feed</li>
+<li><strong>profile</strong>: Second manipulation, amount of profile pictures (in %) that included visual disclosure</li>
+<li><strong>MLI_</strong>: Media literacy (20 items)</li>
+<li><strong>CRI_</strong>: Critical thinking disposition (9 items)</li>
+<li><strong>ESL_NOR_</strong>: Norm perceptions (1-4: descriptive, 5-8: injunctive, 9-12: subjective)</li>
+<li><strong>ESL_BEH_</strong>: Self-disclosure intention</li>
+<li><strong>Socio-Demographics</strong>: age, gender, education,…</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Sample description</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">describe</span>(d<span class="sc">$</span>age)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   vars   n  mean    sd median trimmed   mad min max range skew kurtosis   se
+X1    1 677 36.84 11.64     34   35.43 10.38  19  87    68 1.04     0.64 0.45</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(d<span class="sc">$</span>gender) <span class="co"># 0 = male, 1 = female, 2 = other</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+  0   1   2 
+279 397   1 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Experimental conditions</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>d <span class="sc">%&gt;%</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(norm, profile) <span class="sc">%&gt;%</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  tally</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 9 × 3
+# Groups:   norm [3]
+  norm  profile     n
+  &lt;chr&gt; &lt;chr&gt;   &lt;int&gt;
+1 n0    p0         82
+2 n0    p20        71
+3 n0    p80        80
+4 n20   p0         73
+5 n20   p20        72
+6 n20   p80        81
+7 n80   p0         73
+8 n80   p20        72
+9 n80   p80        73</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Variables</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "id"                       "condition"                "norm"                    
+ [4] "profile"                  "duration"                 "time_n0_p0_Page.Submit"  
+ [7] "time_n0_p20_Page.Submit"  "time_n0_p80_Page.Submit"  "time_n20_p0_Page.Submit" 
+[10] "time_n20_p20_Page.Submit" "time_n20_p80_Page.Submit" "time_n80_p0_Page.Submit" 
+[13] "time_n80_p20_Page.Submit" "time_n80_p80_Page.Submit" "MLI_CRI_01"              
+[16] "MLI_CRI_02"               "MLI_CRI_03"               "MLI_CRI_04"              
+[19] "MLI_CRI_05"               "MLI_CRI_11"               "MLI_CRI_12"              
+[22] "MLI_CRI_13"               "MLI_CRI_14"               "MLI_CRI_15"              
+[25] "MLI_CRI_06"               "MLI_CRI_07"               "MLI_CRI_08"              
+[28] "MLI_CRI_09"               "MLI_CRI_10"               "MLI_CRI_16"              
+[31] "MLI_CRI_17"               "MLI_CRI_18"               "MLI_CRI_19"              
+[34] "MLI_CRI_20"               "CRI_THI_01"               "CRI_THI_02"              
+[37] "CRI_THI_03"               "CRI_THI_04"               "CRI_THI_05"              
+[40] "CRI_THI_06"               "CRI_THI_07"               "CRI_THI_08"              
+[43] "CRI_THI_09"               "ESL_NOR_01"               "ESL_NOR_02"              
+[46] "ESL_NOR_03"               "ESL_NOR_04"               "ESL_NOR_05"              
+[49] "ESL_NOR_06"               "ESL_NOR_07"               "ESL_NOR_08"              
+[52] "ESL_NOR_09"               "ESL_NOR_10"               "ESL_NOR_11"              
+[55] "ESL_NOR_12"               "ESL_BEH_01"               "ESL_BEH_02"              
+[58] "ESL_BEH_03"               "ESL_BEH_04"               "ESL_BEH_05"              
+[61] "ESL_BEH_06"               "ESL_EXV_01"               "ESL_EXV_02"              
+[64] "ESL_EXV_03"               "ESL_EXV_04"               "ESL_EXV_05"              
+[67] "ESL_EXV_06"               "ESL_EXV_07"               "ESL_REA_01"              
+[70] "ESL_REA_02"               "ESL_REA_03"               "ESL_REA_04"              
+[73] "ESL_REA_05"               "ESL_REA_06"               "age"                     
+[76] "gender"                   "edu"                      "race"                    
+[79] "relationship"             "employment"              </code></pre>
+</div>
+</div>
+</section>
+<section id="creating-variables" class="level3">
+<h3 class="anchored" data-anchor-id="creating-variables">Creating variables</h3>
+<p>For the purpose of this tutorial, we are going to create several mean indices that represent the concepts of interest. For the dependent variable (i.e., self-disclosure intentions), we are quickly going to check if the scale can be improved by deleting one or two items.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">alpha</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">contains</span>(<span class="st">"ESL_BEH"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Reliability analysis   
+Call: alpha(x = d %&gt;% select(contains("ESL_BEH")))
+
+  raw_alpha std.alpha G6(smc) average_r S/N   ase mean  sd median_r
+      0.95      0.95    0.95      0.75  18 0.003  3.6 1.7     0.84
+
+    95% confidence boundaries 
+         lower alpha upper
+Feldt     0.94  0.95  0.95
+Duhachek  0.94  0.95  0.95
+
+ Reliability if an item is dropped:
+           raw_alpha std.alpha G6(smc) average_r S/N alpha se   var.r med.r
+ESL_BEH_01      0.94      0.93    0.93      0.73  14   0.0039 0.03288  0.85
+ESL_BEH_02      0.93      0.93    0.93      0.73  13   0.0040 0.03092  0.84
+ESL_BEH_03      0.93      0.93    0.93      0.72  13   0.0041 0.02801  0.82
+ESL_BEH_04      0.93      0.93    0.93      0.72  13   0.0042 0.02849  0.82
+ESL_BEH_05      0.93      0.93    0.93      0.73  13   0.0040 0.03422  0.84
+ESL_BEH_06      0.97      0.97    0.96      0.86  31   0.0019 0.00078  0.86
+
+ Item statistics 
+             n raw.r std.r r.cor r.drop mean  sd
+ESL_BEH_01 677  0.92  0.92  0.90   0.88  3.5 2.0
+ESL_BEH_02 677  0.93  0.92  0.92   0.89  3.5 2.0
+ESL_BEH_03 676  0.94  0.94  0.94   0.92  3.4 2.0
+ESL_BEH_04 676  0.95  0.95  0.95   0.92  3.5 1.9
+ESL_BEH_05 676  0.93  0.93  0.92   0.90  3.5 1.9
+ESL_BEH_06 677  0.66  0.68  0.57   0.56  4.5 1.7
+
+Non missing response frequency for each item
+              1    2    3    4    5    6    7 miss
+ESL_BEH_01 0.22 0.19 0.10 0.09 0.18 0.17 0.05    0
+ESL_BEH_02 0.22 0.20 0.12 0.09 0.17 0.15 0.06    0
+ESL_BEH_03 0.24 0.19 0.12 0.10 0.15 0.13 0.06    0
+ESL_BEH_04 0.22 0.18 0.10 0.13 0.17 0.13 0.05    0
+ESL_BEH_05 0.21 0.18 0.10 0.13 0.20 0.13 0.05    0
+ESL_BEH_06 0.09 0.09 0.07 0.13 0.35 0.19 0.08    0</code></pre>
+</div>
+</div>
+<p>According to the reliability analysis, we could exclude item 06 to improve the internal consistency (alpha). We hence compute both the full and a reduced scale.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Preparations</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d <span class="sc">%&gt;%</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">descriptive_norm =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(ESL_NOR_01<span class="sc">:</span>ESL_NOR_04)),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">injunctive_norm =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(ESL_NOR_05<span class="sc">:</span>ESL_NOR_08)),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">subjective_norm =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(ESL_NOR_09<span class="sc">:</span>ESL_NOR_12)),</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">social_norm =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">contains</span>(<span class="st">"ESL_NOR"</span>))),</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">self_disclosure_all =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(ESL_BEH_01<span class="sc">:</span>ESL_BEH_06)),</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">self_disclosure_red =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(ESL_BEH_01<span class="sc">:</span>ESL_BEH_05)),</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">media_literacy =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">contains</span>(<span class="st">"MLI_CRI"</span>))),</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">critical_thinking =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">contains</span>(<span class="st">"CRI_THI"</span>))),</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">gender =</span> <span class="fu">ifelse</span>(gender <span class="sc">&gt;</span> <span class="dv">1</span>, <span class="cn">NA</span>, gender),</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">gender =</span> <span class="fu">factor</span>(gender, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"male"</span>, <span class="st">"female"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="specification-curve-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="specification-curve-analysis">Specification curve analysis</h2>
+<section id="setting-up-specifications" class="level3">
+<h3 class="anchored" data-anchor-id="setting-up-specifications">Setting up specifications</h3>
+<p>The first step of any specification curve analysis is to set up the specifications. In <code>specr</code>, we do this using the function <code>setup()</code>. There are endless ways to specify different decisions (see this <a href="https://masurp.github.io/specr/articles/different-specifications.html">vignette</a> for a more detailed tutorial). In this case, we are going to vary the type of norm perception (as independent variable), the scale measuring self-disclosure (as dependent variable), the covariates to include, and the subset analyses that we want to include. We can check the specifications using the generic <code>summary()</code> function.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>specs <span class="ot">&lt;-</span> <span class="fu">setup</span>(<span class="at">data =</span> d,</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">x =</span> <span class="fu">c</span>(<span class="st">"descriptive_norm"</span>, <span class="st">"injunctive_norm"</span>, <span class="st">"subjective_norm"</span>, <span class="st">"social_norm"</span>),</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">y =</span> <span class="fu">c</span>(<span class="st">"self_disclosure_all"</span>, <span class="st">"self_disclosure_red"</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>               <span class="at">model =</span> <span class="st">"lm"</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"media_literacy"</span>, <span class="st">"critical_thinking"</span>, <span class="st">"age"</span>),</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">subsets =</span> <span class="fu">list</span>(<span class="at">gender =</span> <span class="fu">c</span>(<span class="st">"male"</span>, <span class="st">"female"</span>)))</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(specs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Setup for the Specification Curve Analysis
+-------------------------------------------
+Class:                      specr.setup -- version: 1.1.0 
+Number of specifications:   192 
+
+Specifications:
+
+  Independent variable:     descriptive_norm, injunctive_norm, subjective_norm, social_norm 
+  Dependent variable:       self_disclosure_all, self_disclosure_red 
+  Models:                   lm 
+  Covariates:               no covariates, media_literacy, critical_thinking, age, media_literacy + critical_thinking, media_literacy + age, critical_thinking + age, media_literacy + critical_thinking + age 
+  Subsets analyses:         male, female, all 
+
+Function used to extract parameters:
+
+  function (x) 
+broom::tidy(x, conf.int = TRUE)
+&lt;environment: namespace:specr&gt;
+
+
+Head of specifications table (first 6 rows):
+
+# A tibble: 6 × 7
+  x                y                   model controls       subsets gender formula                  
+  &lt;chr&gt;            &lt;chr&gt;               &lt;chr&gt; &lt;chr&gt;          &lt;chr&gt;   &lt;fct&gt;  &lt;glue&gt;                   
+1 descriptive_norm self_disclosure_all lm    no covariates  male    male   self_disclosure_all ~ de…
+2 descriptive_norm self_disclosure_all lm    no covariates  female  female self_disclosure_all ~ de…
+3 descriptive_norm self_disclosure_all lm    no covariates  all     &lt;NA&gt;   self_disclosure_all ~ de…
+4 descriptive_norm self_disclosure_all lm    media_literacy male    male   self_disclosure_all ~ de…
+5 descriptive_norm self_disclosure_all lm    media_literacy female  female self_disclosure_all ~ de…
+6 descriptive_norm self_disclosure_all lm    media_literacy all     &lt;NA&gt;   self_disclosure_all ~ de…</code></pre>
+</div>
+</div>
+<p>The output contains quite some information about our specification setup such as the number of specifications (192), the decisions involved, the function used to extract parameters (could be changed) and also shows the first 6 specifications in the specification table.</p>
+</section>
+<section id="running-the-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="running-the-analysis">Running the analysis</h3>
+<p>To estimate all models, we simply use the function <code>specr()</code> around this specification object. Depending on the complexity of the estimations and the size of the data set, this can take a while (parallelization is possible, see this <a href="https://masurp.github.io/specr/articles/parallelization.html">vignette</a>). We again can explore the results using the generic <code>summary()</code> function.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">specr</span>(specs)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(results)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Results of the specification curve analysis
+-------------------
+Technical details:
+
+  Class:                          specr.object -- version: 1.1.0 
+  Cores used:                     1 
+  Duration of fitting process:    0.551 sec elapsed 
+  Number of specifications:       192 
+
+Descriptive summary of the specification curve:
+
+ median  mad  min  max q25  q75
+   0.54 0.06 0.42 0.68 0.5 0.59
+
+Descriptive summary of sample sizes: 
+
+ median min max
+    379 254 670
+
+Head of the specification results (first 6 rows): 
+
+# A tibble: 6 × 25
+  x        y     model controls subsets gender formula estimate std.error statistic p.value conf.low
+  &lt;chr&gt;    &lt;chr&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt;   &lt;fct&gt;  &lt;glue&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;
+1 descrip… self… lm    no cova… male    male   self_d…     0.54      0.05      10.9       0     0.44
+2 descrip… self… lm    no cova… female  female self_d…     0.45      0.04      11.9       0     0.37
+3 descrip… self… lm    no cova… all     &lt;NA&gt;   self_d…     0.49      0.03      16.2       0     0.43
+4 descrip… self… lm    media_l… male    male   self_d…     0.54      0.05      10.8       0     0.44
+5 descrip… self… lm    media_l… female  female self_d…     0.43      0.04      11.3       0     0.35
+6 descrip… self… lm    media_l… all     &lt;NA&gt;   self_d…     0.47      0.03      15.7       0     0.41
+# ℹ 13 more variables: conf.high &lt;dbl&gt;, fit_r.squared &lt;dbl&gt;, fit_adj.r.squared &lt;dbl&gt;,
+#   fit_sigma &lt;dbl&gt;, fit_statistic &lt;dbl&gt;, fit_p.value &lt;dbl&gt;, fit_df &lt;dbl&gt;, fit_logLik &lt;dbl&gt;,
+#   fit_AIC &lt;dbl&gt;, fit_BIC &lt;dbl&gt;, fit_deviance &lt;dbl&gt;, fit_df.residual &lt;dbl&gt;, fit_nobs &lt;dbl&gt;</code></pre>
+</div>
+</div>
+<p>We can see that across all 192 specifications, the resulting median coefficient for the relationship between social norm perceptions and self-disclosure intention is Mdn = 0.54 (MAD = 0.06). We further see that sample sizes ranged from 254 to 670 (bear in mind that the specifications include subset analyses).</p>
+</section>
+<section id="visualizing-the-curve" class="level3">
+<h3 class="anchored" data-anchor-id="visualizing-the-curve">Visualizing the curve</h3>
+<p>Most commonly, specification curve analyses are reported using a visualization. We can obtain this visualization (a combination of the specification curve and the choice panel) with the generic <code>plot()</code> function.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(results)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="exercise-02_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>We can customize the appearance of this plot in many ways:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">plot</span>(results, <span class="at">type =</span> <span class="st">"curve"</span>, <span class="at">ribbon =</span> T, <span class="at">ci =</span> F)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">plot</span>(results, <span class="at">type =</span> <span class="st">"choices"</span>, <span class="at">choices =</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"controls"</span>, <span class="st">"subsets"</span>))</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>c <span class="ot">&lt;-</span> <span class="fu">plot</span>(results, <span class="at">type =</span> <span class="st">"samplesizes"</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine plots</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_grid</span>(a, b, c,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>          <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">axis =</span> <span class="st">"tblr"</span>,</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>          <span class="at">align =</span> <span class="st">"hv"</span>,</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>          <span class="at">rel_heights =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, .<span class="dv">75</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="exercise-02_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Since version 1.1.0, the labels of the choice panel can also be moved to the left side of the plot, which often reads more easily:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(results, <span class="at">choice_labels =</span> <span class="st">"left"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="exercise-02_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Can you plot a similar plot that looks at the distributions of r-square instead of the estimate? Use the help function for <code>?plot.specr.object</code> if necessary.</p>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<details class="mva-solution"><summary>A possible solution</summary>
+<p>The argument <code>var</code> defines which variable is plotted on the y-axis. The fit indices are stored in the results with the prefix <code>fit_</code>. As there is no confidence interval for the r-square, we switch it off.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(results, <span class="at">var =</span> fit_r.squared, <span class="at">ci =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="exercise-02_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+</details>
+</section>
+<section id="alternative-visualizations" class="level3">
+<h3 class="anchored" data-anchor-id="alternative-visualizations">Alternative visualizations</h3>
+<p>Despite the prominence of this visualization in the literature, we can visualize our results in various other ways. After all, the result is just a distribution of effect sizes (and their 95% confidence intervals).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Box plot visualization</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(results, <span class="at">type =</span> <span class="st">"boxplot"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="exercise-02_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Density distributions</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggridges)</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>results <span class="sc">%&gt;%</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  as_tibble <span class="sc">%&gt;%</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> x)) <span class="sc">+</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density_ridges2</span>(<span class="fu">aes</span>(<span class="at">fill =</span> y), <span class="at">alpha =</span> .<span class="dv">5</span>, <span class="at">scale =</span> .<span class="dv">6</span>) <span class="sc">+</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="exercise-02_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="summarization-techniques" class="level3">
+<h3 class="anchored" data-anchor-id="summarization-techniques">Summarization techniques</h3>
+<p>Descriptively, we can also summarize the effect size distribution using the generic <code>summary()</code> function.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(results, <span class="at">type =</span> <span class="st">"curve"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 7
+  median    mad   min   max   q25   q75   obs
+   &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+1  0.541 0.0586 0.424 0.677 0.504 0.588   379</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(results, <span class="at">type =</span> <span class="st">"curve"</span>, <span class="at">group =</span> <span class="st">"x"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 8
+  x                median    mad   min   max   q25   q75   obs
+  &lt;chr&gt;             &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+1 descriptive_norm  0.517 0.0483 0.424 0.595 0.479 0.540  380.
+2 injunctive_norm   0.549 0.0499 0.452 0.638 0.508 0.576  380 
+3 social_norm       0.593 0.0567 0.489 0.677 0.550 0.617  374.
+4 subjective_norm   0.552 0.0512 0.451 0.633 0.508 0.574  382 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(results, <span class="at">type =</span> <span class="st">"curve"</span>, <span class="at">group =</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"y"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 9
+  x                y                   median    mad   min   max   q25   q75   obs
+  &lt;chr&gt;            &lt;chr&gt;                &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+1 descriptive_norm self_disclosure_all  0.478 0.0611 0.424 0.542 0.449 0.535  380.
+2 descriptive_norm self_disclosure_red  0.536 0.0609 0.481 0.595 0.506 0.590  380.
+3 injunctive_norm  self_disclosure_all  0.509 0.0621 0.452 0.588 0.479 0.572  380 
+4 injunctive_norm  self_disclosure_red  0.566 0.0595 0.510 0.638 0.537 0.627  380 
+5 social_norm      self_disclosure_all  0.547 0.0617 0.489 0.617 0.518 0.603  374.
+6 social_norm      self_disclosure_red  0.612 0.0612 0.553 0.677 0.584 0.667  374.
+7 subjective_norm  self_disclosure_all  0.511 0.0601 0.451 0.575 0.482 0.564  382 
+8 subjective_norm  self_disclosure_red  0.571 0.0631 0.508 0.633 0.539 0.627  382 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(results, <span class="at">type =</span> <span class="st">"curve"</span>, <span class="at">group =</span> <span class="st">"controls"</span>,</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">stats =</span> <span class="fu">list</span>(<span class="at">mean =</span> mean,</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">median =</span> median))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 4
+  controls                                  mean median   obs
+  &lt;chr&gt;                                    &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;
+1 age                                      0.553  0.550  390.
+2 critical_thinking                        0.551  0.547  382 
+3 critical_thinking + age                  0.553  0.547  382 
+4 media_literacy                           0.544  0.539  378.
+5 media_literacy + age                     0.542  0.535  378.
+6 media_literacy + critical_thinking       0.542  0.541  369 
+7 media_literacy + critical_thinking + age 0.542  0.539  369 
+8 no covariates                            0.554  0.549  390.</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="inference-for-specification-curve-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="inference-for-specification-curve-analysis">Inference for specification curve analysis</h2>
+<p>If we are convinced that our specifications represent a meaningful sample of the entire set of reasonable, non-redundant specifications, we can also run inference tests on the specification curve. Since version 1.1.0, <code>specr</code> provides the function <code>infer_curve()</code> for this purpose. It implements the procedure described in Simonsohn et al.&nbsp;(2020) for non-experimental data.</p>
+<section id="rerunning-the-model-without-subsets" class="level3">
+<h3 class="anchored" data-anchor-id="rerunning-the-model-without-subsets">Rerunning the model without subsets</h3>
+<p>First, we rerun the specification curve analysis with a smaller set of specifications (here without the subset analyses). In contrast to earlier development versions of <code>specr</code>, we do not need a custom extract function anymore: <code>infer_curve()</code> refits the models itself.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Setup without subsets</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>specs <span class="ot">&lt;-</span> <span class="fu">setup</span>(<span class="at">data =</span> d,</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">x =</span> <span class="fu">c</span>(<span class="st">"descriptive_norm"</span>, <span class="st">"injunctive_norm"</span>, <span class="st">"subjective_norm"</span>, <span class="st">"social_norm"</span>),</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>               <span class="at">y =</span> <span class="fu">c</span>(<span class="st">"self_disclosure_all"</span>, <span class="st">"self_disclosure_red"</span>),</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">model =</span> <span class="st">"lm"</span>,</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"media_literacy"</span>, <span class="st">"critical_thinking"</span>, <span class="st">"age"</span>))</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Check</span></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(specs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Setup for the Specification Curve Analysis
+-------------------------------------------
+Class:                      specr.setup -- version: 1.1.0 
+Number of specifications:   64 
+
+Specifications:
+
+  Independent variable:     descriptive_norm, injunctive_norm, subjective_norm, social_norm 
+  Dependent variable:       self_disclosure_all, self_disclosure_red 
+  Models:                   lm 
+  Covariates:               no covariates, media_literacy, critical_thinking, age, media_literacy + critical_thinking, media_literacy + age, critical_thinking + age, media_literacy + critical_thinking + age 
+  Subsets analyses:         all 
+
+Function used to extract parameters:
+
+  function (x) 
+broom::tidy(x, conf.int = TRUE)
+&lt;environment: namespace:specr&gt;
+
+
+Head of specifications table (first 6 rows):
+
+# A tibble: 6 × 6
+  x                y                   model controls                           subsets formula     
+  &lt;chr&gt;            &lt;chr&gt;               &lt;chr&gt; &lt;chr&gt;                              &lt;chr&gt;   &lt;glue&gt;      
+1 descriptive_norm self_disclosure_all lm    no covariates                      all     self_disclo…
+2 descriptive_norm self_disclosure_all lm    media_literacy                     all     self_disclo…
+3 descriptive_norm self_disclosure_all lm    critical_thinking                  all     self_disclo…
+4 descriptive_norm self_disclosure_all lm    age                                all     self_disclo…
+5 descriptive_norm self_disclosure_all lm    media_literacy + critical_thinking all     self_disclo…
+6 descriptive_norm self_disclosure_all lm    media_literacy + age               all     self_disclo…</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Estimate models</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">specr</span>(specs)</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Check</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(results)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Results of the specification curve analysis
+-------------------
+Technical details:
+
+  Class:                          specr.object -- version: 1.1.0 
+  Cores used:                     1 
+  Duration of fitting process:    0.206 sec elapsed 
+  Number of specifications:       64 
+
+Descriptive summary of the specification curve:
+
+ median  mad  min  max  q25  q75
+   0.54 0.04 0.47 0.62 0.51 0.57
+
+Descriptive summary of sample sizes: 
+
+ median min max
+  644.5 618 670
+
+Head of the specification results (first 6 rows): 
+
+# A tibble: 6 × 24
+  x     y     model controls subsets formula estimate std.error statistic p.value conf.low conf.high
+  &lt;chr&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt;   &lt;glue&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1 desc… self… lm    no cova… all     self_d…     0.49      0.03      16.2       0     0.43      0.54
+2 desc… self… lm    media_l… all     self_d…     0.47      0.03      15.7       0     0.41      0.53
+3 desc… self… lm    critica… all     self_d…     0.48      0.03      15.9       0     0.42      0.54
+4 desc… self… lm    age      all     self_d…     0.48      0.03      16.4       0     0.43      0.54
+5 desc… self… lm    media_l… all     self_d…     0.47      0.03      15.4       0     0.41      0.53
+6 desc… self… lm    media_l… all     self_d…     0.47      0.03      15.8       0     0.41      0.53
+# ℹ 12 more variables: fit_r.squared &lt;dbl&gt;, fit_adj.r.squared &lt;dbl&gt;, fit_sigma &lt;dbl&gt;,
+#   fit_statistic &lt;dbl&gt;, fit_p.value &lt;dbl&gt;, fit_df &lt;dbl&gt;, fit_logLik &lt;dbl&gt;, fit_AIC &lt;dbl&gt;,
+#   fit_BIC &lt;dbl&gt;, fit_deviance &lt;dbl&gt;, fit_df.residual &lt;dbl&gt;, fit_nobs &lt;dbl&gt;</code></pre>
+</div>
+</div>
+</section>
+<section id="resampling-under-the-null" class="level3">
+<h3 class="anchored" data-anchor-id="resampling-under-the-null">Resampling under-the-null</h3>
+<p>Generating distributions for these test statistics under the null hypothesis isn’t feasible analytically, but we can create these distributions through resampling under the null hypothesis. This process entails adjusting the observed data to ensure a known true null hypothesis and then randomly sampling from the modified data. The test statistic is then computed on each of these samples.</p>
+<p>We can use the function <code>infer_curve()</code> to compute “under-the-null” data sets and re-compute the SCA results on them. This process is akin to bootstrapping. For specifications fitted with <code>lm</code>, it only takes a few seconds, so that we can directly use 1,000 samples, which is a reasonable minimum for results that are reported. As the procedure relies on random sampling, we set a seed.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># To make it reproducible</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run resampling under-the-null</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>inference <span class="ot">&lt;-</span> <span class="fu">infer_curve</span>(results, specs, <span class="at">n_samples =</span> <span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>If you used <code>boot_null()</code> before
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Earlier development versions of <code>specr</code> included this procedure under the name <code>boot_null()</code>. That implementation made the curves under-the-null too narrow and the p-values too small. It was removed in version 1.1.0. Results that were obtained with <code>boot_null()</code> should be recomputed with <code>infer_curve()</code>.</p>
+</div>
+</div>
+</section>
+<section id="inference-tests" class="level3">
+<h3 class="anchored" data-anchor-id="inference-tests">Inference tests</h3>
+<p>Lastly, if we use the <code>summary()</code> function on the resulting object, we get the desired inference tests:</p>
+<ol type="1">
+<li>A test for whether the median effect across all specifications is more extreme than would be expected if all specifications had a true effect of zero</li>
+<li>A test whether the share of specifications with statistically significant effects is more extreme than would be expected if all specifications had an effect of zero</li>
+<li>A test whether the aggregated z-value across all specifications (Stouffer’s method) is more extreme than would be expected if all specifications had an effect of zero</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(inference)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 6
+  statistic                    estimate null_lower null_upper  p.value n_specs
+  &lt;chr&gt;                           &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;   &lt;int&gt;
+1 median                          0.540    -0.0604     0.0588 0.000999      64
+2 share significant (positive)   64         0         44      0.00799       64
+3 aggregated z                  119.      -14.0       14.6    0.000999      64</code></pre>
+</div>
+</div>
+<p>As we can see, the data are more extreme than would be expected if all specifications had an effect of zero. By default, the tests are two-sided. If the direction of the effect was predicted before the results were known, one-sided tests can be obtained with the argument <code>direction</code>. We can also obtain the tests separately for the levels of a choice:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(inference, <span class="at">direction =</span> <span class="st">"greater"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 6
+  statistic                    estimate null_lower null_upper  p.value n_specs
+  &lt;chr&gt;                           &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;   &lt;int&gt;
+1 median                          0.540    -0.0604     0.0588 0.000999      64
+2 share significant (positive)   64         0         26.1    0.00400       64
+3 aggregated z                  119.      -14.0       14.6    0.000999      64</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(inference, <span class="at">group =</span> <span class="st">"x"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 7
+   x                statistic                    estimate null_lower null_upper  p.value n_specs
+   &lt;chr&gt;            &lt;chr&gt;                           &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;   &lt;int&gt;
+ 1 descriptive_norm median                          0.506    -0.0588     0.0576 0.000999      16
+ 2 descriptive_norm share significant (positive)   16         0         14      0.0200        16
+ 3 descriptive_norm aggregated z                   59.6      -7.30       7.71   0.000999      16
+ 4 injunctive_norm  median                          0.537    -0.0620     0.0579 0.000999      16
+ 5 injunctive_norm  share significant (positive)   16         0         12      0.0190        16
+ 6 injunctive_norm  aggregated z                   57.6      -7.20       7.04   0.000999      16
+ 7 social_norm      median                          0.579    -0.0632     0.0633 0.000999      16
+ 8 social_norm      share significant (positive)   16         0         13.0    0.0210        16
+ 9 social_norm      aggregated z                   61.9      -7.24       7.52   0.000999      16
+10 subjective_norm  median                          0.540    -0.0678     0.0675 0.000999      16
+11 subjective_norm  share significant (positive)   16         0         16      0.0330        16
+12 subjective_norm  aggregated z                   59.0      -7.77       8.32   0.000999      16</code></pre>
+</div>
+</div>
+</section>
+<section id="visualizing-the-inference-curve" class="level3">
+<h3 class="anchored" data-anchor-id="visualizing-the-inference-curve">Visualizing the inference curve</h3>
+<p>As shown in Simonsohn et al.&nbsp;(2020), we can also visualize the distribution of the curve under-the-null and compare it with the actually observed specification curve. We can simply do this by plotting the resulting object.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(inference)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="exercise-02_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid figure-img" width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In this case, the observed curve is clearly outside the resampled curves under-the-null.</p>
+</section>
+</section>
+<section id="exercise-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercise-1">Exercise</h2>
+<p>Create a full specification curve analysis for the relationship between media literacy and self-disclosure. With regard to potential specifications…</p>
+<ul>
+<li>investigate whether the 20 items actually form a uni-dimensional model (you will find that they do not) and include several dimensions, measures with different items, etc.</li>
+<li>include a variety of covariates (most importantly the manipulations: norm and profile and their interaction…)</li>
+<li>create subset analyses (e.g., age groups, gender, educational levels…)</li>
+<li>are there different model estimation approaches?</li>
+<li>What about outliers?</li>
+<li>What about imputation?</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<details class="mva-solution"><summary>A possible solution</summary>
+<p>There are many defensible ways to solve this task. The following is one of them and covers the first three points. We first look at the dimensionality of the 20 media literacy items with a parallel analysis and an exploratory factor analysis.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>ml_items <span class="ot">&lt;-</span> d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">contains</span>(<span class="st">"MLI_CRI"</span>))</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a><span class="co"># How many factors?</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>pa <span class="ot">&lt;-</span> <span class="fu">fa.parallel</span>(ml_items, <span class="at">fa =</span> <span class="st">"fa"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="exercise-02_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid figure-img" width="1400"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Parallel analysis suggests that the number of factors =  3  and the number of components =  NA </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exploratory factor analysis with three factors</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>efa <span class="ot">&lt;-</span> <span class="fu">fa</span>(ml_items, <span class="at">nfactors =</span> <span class="dv">3</span>, <span class="at">rotate =</span> <span class="st">"oblimin"</span>)</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(efa<span class="sc">$</span>loadings, <span class="at">cutoff =</span> .<span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Loadings:
+           MR1    MR3    MR2   
+MLI_CRI_01         0.427       
+MLI_CRI_02         0.717       
+MLI_CRI_03         0.742       
+MLI_CRI_04  0.636              
+MLI_CRI_05         0.390       
+MLI_CRI_11         0.512       
+MLI_CRI_12         0.727       
+MLI_CRI_13         0.355       
+MLI_CRI_14                0.627
+MLI_CRI_15  0.440              
+MLI_CRI_06  0.562              
+MLI_CRI_07  0.444         0.346
+MLI_CRI_08  0.681              
+MLI_CRI_09                0.599
+MLI_CRI_10  0.658              
+MLI_CRI_16                0.781
+MLI_CRI_17  0.790              
+MLI_CRI_18                0.794
+MLI_CRI_19  0.543              
+MLI_CRI_20  0.655              
+
+                 MR1   MR3   MR2
+SS loadings    3.528 2.436 2.578
+Proportion Var 0.176 0.122 0.129
+Cumulative Var 0.176 0.298 0.427</code></pre>
+</div>
+</div>
+<p>The parallel analysis suggests three factors, so the items do not form a uni-dimensional scale. We therefore compute, next to the overall index, one index for each of the three factors by assigning each item to the factor on which it loads highest.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign items to factors</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>highest <span class="ot">&lt;-</span> <span class="fu">apply</span>(<span class="fu">abs</span>(<span class="fu">unclass</span>(efa<span class="sc">$</span>loadings)), <span class="dv">1</span>, which.max)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>items_f1 <span class="ot">&lt;-</span> <span class="fu">names</span>(highest)[highest <span class="sc">==</span> <span class="dv">1</span>]</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>items_f2 <span class="ot">&lt;-</span> <span class="fu">names</span>(highest)[highest <span class="sc">==</span> <span class="dv">2</span>]</span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>items_f3 <span class="ot">&lt;-</span> <span class="fu">names</span>(highest)[highest <span class="sc">==</span> <span class="dv">3</span>]</span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d <span class="sc">%&gt;%</span></span>
+<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">media_literacy_f1 =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">all_of</span>(items_f1))),</span>
+<span id="cb52-9"><a href="#cb52-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">media_literacy_f2 =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">all_of</span>(items_f2))),</span>
+<span id="cb52-10"><a href="#cb52-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">media_literacy_f3 =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">all_of</span>(items_f3))),</span>
+<span id="cb52-11"><a href="#cb52-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">age_group =</span> <span class="fu">ifelse</span>(age <span class="sc">&lt;</span> <span class="fu">median</span>(age, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="st">"younger"</span>, <span class="st">"older"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>In the setup, the two manipulations and their interaction enter as one set of covariates. With <code>simplify = TRUE</code>, we get specifications without covariates, with each (set of) covariate(s) individually, and with all of them together. The subsets are based on gender and age group.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>specs_ml <span class="ot">&lt;-</span> <span class="fu">setup</span>(<span class="at">data =</span> d,</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">x =</span> <span class="fu">c</span>(<span class="st">"media_literacy"</span>, <span class="st">"media_literacy_f1"</span>, <span class="st">"media_literacy_f2"</span>, <span class="st">"media_literacy_f3"</span>),</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>                  <span class="at">y =</span> <span class="fu">c</span>(<span class="st">"self_disclosure_all"</span>, <span class="st">"self_disclosure_red"</span>),</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">model =</span> <span class="st">"lm"</span>,</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"norm * profile"</span>, <span class="st">"critical_thinking"</span>, <span class="st">"age"</span>),</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">subsets =</span> <span class="fu">list</span>(<span class="at">gender =</span> <span class="fu">c</span>(<span class="st">"male"</span>, <span class="st">"female"</span>),</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">age_group =</span> <span class="fu">c</span>(<span class="st">"younger"</span>, <span class="st">"older"</span>)),</span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>                  <span class="at">simplify =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(specs_ml)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Setup for the Specification Curve Analysis
+-------------------------------------------
+Class:                      specr.setup -- version: 1.1.0 
+Number of specifications:   360 
+
+Specifications:
+
+  Independent variable:     media_literacy, media_literacy_f1, media_literacy_f2, media_literacy_f3 
+  Dependent variable:       self_disclosure_all, self_disclosure_red 
+  Models:                   lm 
+  Covariates:               no covariates, norm * profile, critical_thinking, age, all covariates 
+  Subsets analyses:         male &amp; younger, female &amp; younger, younger, male &amp; older, female &amp; older, older, male, female, all 
+
+Function used to extract parameters:
+
+  function (x) 
+broom::tidy(x, conf.int = TRUE)
+&lt;environment: namespace:specr&gt;
+
+
+Head of specifications table (first 6 rows):
+
+# A tibble: 6 × 8
+  x              y                   model controls      subsets          gender age_group formula  
+  &lt;chr&gt;          &lt;chr&gt;               &lt;chr&gt; &lt;chr&gt;         &lt;chr&gt;            &lt;fct&gt;  &lt;fct&gt;     &lt;glue&gt;   
+1 media_literacy self_disclosure_all lm    no covariates male &amp; younger   male   younger   self_dis…
+2 media_literacy self_disclosure_all lm    no covariates female &amp; younger female younger   self_dis…
+3 media_literacy self_disclosure_all lm    no covariates younger          &lt;NA&gt;   younger   self_dis…
+4 media_literacy self_disclosure_all lm    no covariates male &amp; older     male   older     self_dis…
+5 media_literacy self_disclosure_all lm    no covariates female &amp; older   female older     self_dis…
+6 media_literacy self_disclosure_all lm    no covariates older            &lt;NA&gt;   older     self_dis…</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>results_ml <span class="ot">&lt;-</span> <span class="fu">specr</span>(specs_ml)</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(results_ml)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Results of the specification curve analysis
+-------------------
+Technical details:
+
+  Class:                          specr.object -- version: 1.1.0 
+  Cores used:                     1 
+  Duration of fitting process:    0.987 sec elapsed 
+  Number of specifications:       360 
+
+Descriptive summary of the specification curve:
+
+ median  mad   min  max  q25  q75
+   0.23 0.38 -0.48 0.93 -0.1 0.47
+
+Descriptive summary of sample sizes: 
+
+ median min max
+  266.5 124 670
+
+Head of the specification results (first 6 rows): 
+
+# A tibble: 6 × 26
+  x       y     model controls subsets gender age_group formula estimate std.error statistic p.value
+  &lt;chr&gt;   &lt;chr&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt;   &lt;fct&gt;  &lt;fct&gt;     &lt;glue&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;
+1 media_… self… lm    no cova… male &amp;… male   younger   self_d…     0.68      0.19      3.55    0   
+2 media_… self… lm    no cova… female… female younger   self_d…     0.42      0.2       2.07    0.04
+3 media_… self… lm    no cova… younger &lt;NA&gt;   younger   self_d…     0.55      0.14      3.96    0   
+4 media_… self… lm    no cova… male &amp;… male   older     self_d…     0.08      0.27      0.3     0.77
+5 media_… self… lm    no cova… female… female older     self_d…     0.3       0.2       1.51    0.13
+6 media_… self… lm    no cova… older   &lt;NA&gt;   older     self_d…     0.2       0.16      1.22    0.22
+# ℹ 14 more variables: conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, fit_r.squared &lt;dbl&gt;,
+#   fit_adj.r.squared &lt;dbl&gt;, fit_sigma &lt;dbl&gt;, fit_statistic &lt;dbl&gt;, fit_p.value &lt;dbl&gt;, fit_df &lt;dbl&gt;,
+#   fit_logLik &lt;dbl&gt;, fit_AIC &lt;dbl&gt;, fit_BIC &lt;dbl&gt;, fit_deviance &lt;dbl&gt;, fit_df.residual &lt;dbl&gt;,
+#   fit_nobs &lt;dbl&gt;</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(results_ml, <span class="at">choices =</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"controls"</span>, <span class="st">"subsets"</span>), <span class="at">choice_labels =</span> <span class="st">"left"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="exercise-02_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid figure-img" width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(results_ml, <span class="at">type =</span> <span class="st">"variance"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       grp vcov  icc percent
+1  subsets 0.02 0.13   13.34
+2 controls 0.00 0.00    0.01
+3        x 0.09 0.77   77.01
+4        y 0.00 0.00    0.14
+5 Residual 0.01 0.09    9.49</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="exercise-02_files/figure-html/unnamed-chunk-28-1.png" class="img-fluid figure-img" width="1400"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Different estimation approaches (e.g., robust regression), outlier rules and imputation can be added in the same way. Exercise III shows how to pass custom model functions and how to include outlier rules as subsets.</p>
+</details>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Quarto 1.4 remembers the dark/light toggle in localStorage only when a page
+// is served over http(s). Opened from disk (file://, which is how _site gets
+// looked at before it is published), every page starts light again. This
+// keeps the choice across pages there too. Over http it does nothing, because
+// Quarto already does the same thing itself, under the same key.
+//
+// Quarto writes this include *before* its own script, which defines the toggle
+// in a DOMContentLoaded listener. Hence the listener plus setTimeout: it runs
+// after every DOMContentLoaded listener, Quarto's included.
+window.document.addEventListener('DOMContentLoaded', function () { setTimeout(function () {
+  if (window.location.protocol !== 'file:' || !window.quartoToggleColorScheme) return;
+  var KEY = 'quarto-color-scheme';
+  var isDark = function () { return document.body.classList.contains('quarto-dark'); };
+  var stored = null;
+  try { stored = window.localStorage.getItem(KEY); } catch (e) { return; }
+
+  var toggle = window.quartoToggleColorScheme;
+  window.quartoToggleColorScheme = function () {
+    toggle();
+    try { window.localStorage.setItem(KEY, isDark() ? 'alternate' : 'default'); } catch (e) {}
+  };
+  if (stored === 'alternate' && !isDark()) toggle();
+}, 0); });
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/masurp\.github\.io\/workshop_specr\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Multiverse Analysis in R · Dr.&nbsp;Philipp K. Masur</p>
+</div>   
+    <div class="nav-footer-center">
+<p><a href="../license.html">Licence &amp; citation</a> · <a href="../privacy.html">Privacy</a> · <a href="https://github.com/masurp/workshop_specr">Source code</a></p>
+</div>
+    <div class="nav-footer-right">
+<p>Vrije Universiteit Amsterdam · CC BY 4.0</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

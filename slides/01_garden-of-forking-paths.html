@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a80805fb9204df0454a85aec670eb5fe.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.19">
+
+  <title>Multiverse Analysis in R – Session 1 · A garden of forking paths</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-c8b7bdc2709421c1acfd2a6c3ad34f9c.css">
+  <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="section" class="slide level2 center dark" data-background-color="#291c37">
+<h2></h2>
+<span class="mva-era" data-era="1" hidden=""></span>
+<div class="mva-label">
+<p>Session 1 · Multiverse Analysis in R</p>
+</div>
+<div class="mva-title">
+<p>A garden of<br>
+forking paths</p>
+</div>
+<div class="mva-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Multiverse Analysis in R · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+</section>
+<section id="section-1" class="slide level2 mva-bleed dark" data-background-color="#0d0a14">
+<h2></h2>
+<div class="mva-figfill mva-figfill--bleed">
+  <iframe data-src="../explainers/orion/index.html?to=1" title="A night sky with the stars of Orion; on a click, lines join the stars into the constellation of the hunter" style="background:transparent"></iframe>
+</div>
+<div class="mva-ref">
+<p>Opening after McElreath, R. (2020). <em>Statistical rethinking: A Bayesian course with examples in R and Stan</em> (2nd ed., Chapter 17: Horoscopes). CRC Press.</p>
+</div>
+<aside class="notes">
+<p>Two steps. First only the stars: what do you see? Then the lines that turn the stars into Orion, the hunter. The stars are data; the figure is something we bring to them.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="horoscopes" class="slide level2" data-background-color="#faf8f4">
+<h2>Horoscopes</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<p>Fortune-telling framework:</p>
+<ul>
+<li>Practice of predicting information about a person’s life</li>
+<li>From vague facts, provide vague advice</li>
+<li>Must be applicable to any case</li>
+<li>Exaggerated importance of advice</li>
+</ul>
+</div><div class="column" style="width:42%;">
+<div class="mva-figcol">
+  <iframe data-src="../explainers/orion/index.html?to=1#1" title="The constellation of Orion drawn through its stars" style="background:transparent; aspect-ratio: 4 / 3; border-radius: 9px"></iframe>
+</div>
+</div></div>
+<div class="mva-ref">
+<p>McElreath, R. (2020). <em>Statistical rethinking: A Bayesian course with examples in R and Stan</em> (2nd ed., Chapter 17: Horoscopes). CRC Press.</p>
+</div>
+</section>
+<section id="tasseomancy" class="slide level2" data-background-color="#faf8f4">
+<h2>Tasseomancy</h2>
+<svg class="mva-fig" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false"><defs><symbol id="tea-snake" viewbox="0 0 48 48"><g class="fg-tea"><path d="M7 35c5-12 10 5 16-5s8-15 17-6"></path><circle class="fg-teaf" cx="41" cy="23" r="3.2"></circle></g></symbol><symbol id="tea-spade" viewbox="0 0 48 48"><g class="fg-tea"><path d="M36 7L22 23"></path><path class="fg-teaf" d="M22 20l6 6-9 12c-4 4-11 3-12-2-1-4 1-7 4-9z"></path></g></symbol><symbol id="tea-mountain" viewbox="0 0 48 48"><g class="fg-tea"><path class="fg-teaf" d="M4 40l13-25 7 11 6-8 14 22z"></path></g></symbol><symbol id="tea-house" viewbox="0 0 48 48"><g class="fg-tea"><path d="M7 24L24 9l17 15"></path><path class="fg-teaf" d="M12 23v17h9V30h6v10h9V23L24 13z"></path></g></symbol><symbol id="tea-anchor" viewbox="0 0 48 48"><g class="fg-tea"><circle cx="24" cy="9" r="4"></circle><path d="M24 13v28M15 21h18M8 28c1 9 8 13 16 13s15-4 16-13"></path></g></symbol><symbol id="tea-axe" viewbox="0 0 48 48"><g class="fg-tea"><path d="M13 42L31 9"></path><path class="fg-teaf" d="M28 9c9-4 15 2 15 11-6-3-12-2-19 1z"></path></g></symbol></defs></svg>
+<div class="columns">
+<div class="column" style="width:38%;">
+<p>A divination or fortune-telling method that interprets patterns in tea leaves, coffee grounds, or wine sediments.</p>
+<ul>
+<li>The reader looks for a shape in the sediment</li>
+<li>A chart then says what the shape means</li>
+<li>The chart always has an answer</li>
+</ul>
+</div><div class="column" style="width:62%;">
+<div class="mva-reading">
+<svg class="mva-fig mva-fig--cup" viewbox="0 0 250 220" role="img" aria-label="A tea cup seen from above. The leaves left at the bottom can be read as an anchor.">
+  <ellipse class="fg-shadow" cx="112" cy="116" rx="104" ry="100"></ellipse>
+  <circle class="fg-saucer" cx="110" cy="110" r="102"></circle>
+  <circle class="fg-saucer-in" cx="110" cy="110" r="84"></circle>
+  <path class="fg-handle" d="M176 92c34-12 60 0 60 18s-26 30-60 18"></path>
+  <circle class="fg-cup" cx="110" cy="110" r="70"></circle>
+  <circle class="fg-tea-ground" cx="110" cy="110" r="61"></circle>
+  <g class="fg-teaf"><ellipse cx="118.0" cy="74.0" rx="2.8" ry="1.3" opacity="0.77" transform="rotate(117 118.0 74.0)"></ellipse><ellipse cx="116.5" cy="78.7" rx="3.3" ry="1.7" opacity="0.88" transform="rotate(10 116.5 78.7)"></ellipse><ellipse cx="112.5" cy="81.6" rx="2.3" ry="1.2" opacity="0.77" transform="rotate(13 112.5 81.6)"></ellipse><ellipse cx="107.5" cy="81.6" rx="3.0" ry="2.0" opacity="0.81" transform="rotate(22 107.5 81.6)"></ellipse><ellipse cx="103.5" cy="78.7" rx="3.5" ry="2.4" opacity="0.85" transform="rotate(104 103.5 78.7)"></ellipse><ellipse cx="102.0" cy="74.0" rx="4.2" ry="1.7" opacity="0.82" transform="rotate(155 102.0 74.0)"></ellipse><ellipse cx="103.5" cy="69.3" rx="2.5" ry="1.1" opacity="0.95" transform="rotate(56 103.5 69.3)"></ellipse><ellipse cx="107.5" cy="66.4" rx="2.6" ry="1.5" opacity="0.84" transform="rotate(115 107.5 66.4)"></ellipse><ellipse cx="112.5" cy="66.4" rx="3.3" ry="1.4" opacity="0.80" transform="rotate(11 112.5 66.4)"></ellipse><ellipse cx="116.5" cy="69.3" rx="3.6" ry="1.9" opacity="0.90" transform="rotate(57 116.5 69.3)"></ellipse><ellipse cx="109.8" cy="84.0" rx="2.8" ry="1.8" opacity="0.81" transform="rotate(126 109.8 84.0)"></ellipse><ellipse cx="110.3" cy="88.4" rx="3.3" ry="2.2" opacity="0.82" transform="rotate(131 110.3 88.4)"></ellipse><ellipse cx="111.9" cy="92.8" rx="2.4" ry="1.3" opacity="0.79" transform="rotate(136 111.9 92.8)"></ellipse><ellipse cx="110.0" cy="97.2" rx="2.3" ry="1.4" opacity="0.89" transform="rotate(138 110.0 97.2)"></ellipse><ellipse cx="111.5" cy="101.6" rx="2.8" ry="1.7" opacity="0.89" transform="rotate(107 111.5 101.6)"></ellipse><ellipse cx="109.8" cy="106.0" rx="3.9" ry="2.7" opacity="0.92" transform="rotate(85 109.8 106.0)"></ellipse><ellipse cx="108.2" cy="110.4" rx="3.6" ry="2.1" opacity="0.96" transform="rotate(179 108.2 110.4)"></ellipse><ellipse cx="109.1" cy="114.8" rx="3.0" ry="1.8" opacity="0.87" transform="rotate(4 109.1 114.8)"></ellipse><ellipse cx="108.7" cy="119.2" rx="2.4" ry="1.0" opacity="0.78" transform="rotate(138 108.7 119.2)"></ellipse><ellipse cx="109.0" cy="123.6" rx="3.0" ry="2.0" opacity="0.86" transform="rotate(15 109.0 123.6)"></ellipse><ellipse cx="110.2" cy="128.0" rx="4.0" ry="2.6" opacity="0.82" transform="rotate(156 110.2 128.0)"></ellipse><ellipse cx="109.7" cy="132.4" rx="2.9" ry="1.9" opacity="0.79" transform="rotate(172 109.7 132.4)"></ellipse><ellipse cx="108.7" cy="136.8" rx="2.7" ry="1.3" opacity="0.90" transform="rotate(87 108.7 136.8)"></ellipse><ellipse cx="109.1" cy="141.2" rx="2.2" ry="1.2" opacity="0.89" transform="rotate(66 109.1 141.2)"></ellipse><ellipse cx="92.0" cy="98.8" rx="3.6" ry="2.0" opacity="0.92" transform="rotate(111 92.0 98.8)"></ellipse><ellipse cx="96.5" cy="95.2" rx="4.0" ry="2.5" opacity="0.95" transform="rotate(157 96.5 95.2)"></ellipse><ellipse cx="101.0" cy="96.6" rx="3.0" ry="1.3" opacity="0.77" transform="rotate(114 101.0 96.6)"></ellipse><ellipse cx="105.5" cy="95.3" rx="2.6" ry="1.2" opacity="0.76" transform="rotate(61 105.5 95.3)"></ellipse><ellipse cx="110.0" cy="95.0" rx="2.5" ry="1.1" opacity="0.76" transform="rotate(65 110.0 95.0)"></ellipse><ellipse cx="114.5" cy="98.5" rx="3.4" ry="1.5" opacity="0.84" transform="rotate(45 114.5 98.5)"></ellipse><ellipse cx="119.0" cy="96.5" rx="2.4" ry="1.6" opacity="0.87" transform="rotate(179 119.0 96.5)"></ellipse><ellipse cx="123.5" cy="96.9" rx="2.4" ry="1.0" opacity="0.82" transform="rotate(62 123.5 96.9)"></ellipse><ellipse cx="128.0" cy="98.3" rx="2.5" ry="1.0" opacity="0.88" transform="rotate(171 128.0 98.3)"></ellipse><ellipse cx="76.2" cy="123.4" rx="2.3" ry="1.3" opacity="0.97" transform="rotate(176 76.2 123.4)"></ellipse><ellipse cx="79.7" cy="126.4" rx="2.9" ry="1.3" opacity="0.88" transform="rotate(139 79.7 126.4)"></ellipse><ellipse cx="82.1" cy="130.6" rx="2.6" ry="1.7" opacity="0.96" transform="rotate(177 82.1 130.6)"></ellipse><ellipse cx="84.9" cy="136.2" rx="3.7" ry="1.7" opacity="0.84" transform="rotate(93 84.9 136.2)"></ellipse><ellipse cx="85.2" cy="136.3" rx="2.8" ry="1.3" opacity="0.99" transform="rotate(125 85.2 136.3)"></ellipse><ellipse cx="90.8" cy="142.6" rx="4.2" ry="2.9" opacity="0.81" transform="rotate(66 90.8 142.6)"></ellipse><ellipse cx="94.2" cy="141.9" rx="2.6" ry="1.5" opacity="0.96" transform="rotate(162 94.2 141.9)"></ellipse><ellipse cx="99.9" cy="145.3" rx="3.8" ry="1.6" opacity="0.98" transform="rotate(119 99.9 145.3)"></ellipse><ellipse cx="106.1" cy="146.7" rx="3.2" ry="1.4" opacity="0.83" transform="rotate(142 106.1 146.7)"></ellipse><ellipse cx="111.2" cy="147.9" rx="3.0" ry="1.6" opacity="0.93" transform="rotate(170 111.2 147.9)"></ellipse><ellipse cx="113.7" cy="144.2" rx="2.5" ry="1.7" opacity="0.79" transform="rotate(145 113.7 144.2)"></ellipse><ellipse cx="121.3" cy="146.6" rx="3.5" ry="1.8" opacity="0.78" transform="rotate(99 121.3 146.6)"></ellipse><ellipse cx="122.7" cy="145.0" rx="3.5" ry="2.0" opacity="0.86" transform="rotate(168 122.7 145.0)"></ellipse><ellipse cx="130.5" cy="142.2" rx="2.6" ry="1.2" opacity="0.81" transform="rotate(53 130.5 142.2)"></ellipse><ellipse cx="133.3" cy="137.2" rx="3.0" ry="1.3" opacity="0.84" transform="rotate(164 133.3 137.2)"></ellipse><ellipse cx="136.1" cy="135.3" rx="4.0" ry="2.1" opacity="0.88" transform="rotate(165 136.1 135.3)"></ellipse><ellipse cx="139.2" cy="131.4" rx="2.2" ry="1.2" opacity="0.75" transform="rotate(33 139.2 131.4)"></ellipse><ellipse cx="142.3" cy="126.1" rx="3.1" ry="1.9" opacity="0.83" transform="rotate(100 142.3 126.1)"></ellipse><ellipse cx="142.5" cy="123.5" rx="3.8" ry="1.6" opacity="0.81" transform="rotate(101 142.5 123.5)"></ellipse><ellipse cx="83.2" cy="142.7" rx="1.6" ry="0.9" opacity="0.67" transform="rotate(137 83.2 142.7)"></ellipse><ellipse cx="103.2" cy="123.5" rx="1.6" ry="0.9" opacity="0.51" transform="rotate(125 103.2 123.5)"></ellipse><ellipse cx="114.0" cy="107.4" rx="2.1" ry="1.3" opacity="0.68" transform="rotate(158 114.0 107.4)"></ellipse><ellipse cx="81.2" cy="117.1" rx="2.1" ry="1.4" opacity="0.39" transform="rotate(25 81.2 117.1)"></ellipse><ellipse cx="103.1" cy="58.7" rx="1.3" ry="0.5" opacity="0.62" transform="rotate(121 103.1 58.7)"></ellipse><ellipse cx="135.9" cy="129.2" rx="1.2" ry="0.8" opacity="0.43" transform="rotate(174 135.9 129.2)"></ellipse><ellipse cx="164.3" cy="97.8" rx="1.6" ry="1.1" opacity="0.41" transform="rotate(150 164.3 97.8)"></ellipse><ellipse cx="101.8" cy="111.9" rx="1.4" ry="0.6" opacity="0.60" transform="rotate(57 101.8 111.9)"></ellipse><ellipse cx="89.8" cy="124.9" rx="1.6" ry="0.7" opacity="0.63" transform="rotate(177 89.8 124.9)"></ellipse><ellipse cx="143.5" cy="82.5" rx="1.2" ry="0.6" opacity="0.64" transform="rotate(164 143.5 82.5)"></ellipse><ellipse cx="81.0" cy="67.9" rx="2.1" ry="1.2" opacity="0.38" transform="rotate(126 81.0 67.9)"></ellipse><ellipse cx="101.0" cy="58.7" rx="2.1" ry="1.3" opacity="0.38" transform="rotate(144 101.0 58.7)"></ellipse><ellipse cx="153.5" cy="104.5" rx="1.4" ry="0.8" opacity="0.44" transform="rotate(167 153.5 104.5)"></ellipse><ellipse cx="65.5" cy="113.2" rx="1.3" ry="0.6" opacity="0.37" transform="rotate(29 65.5 113.2)"></ellipse><ellipse cx="74.2" cy="87.4" rx="1.4" ry="0.9" opacity="0.53" transform="rotate(52 74.2 87.4)"></ellipse><ellipse cx="71.3" cy="91.6" rx="1.0" ry="0.5" opacity="0.61" transform="rotate(3 71.3 91.6)"></ellipse><ellipse cx="116.1" cy="72.7" rx="1.6" ry="1.1" opacity="0.64" transform="rotate(19 116.1 72.7)"></ellipse><ellipse cx="101.9" cy="109.4" rx="2.0" ry="1.0" opacity="0.59" transform="rotate(91 101.9 109.4)"></ellipse><ellipse cx="149.9" cy="134.8" rx="1.8" ry="0.9" opacity="0.37" transform="rotate(63 149.9 134.8)"></ellipse><ellipse cx="138.9" cy="80.7" rx="1.2" ry="0.5" opacity="0.65" transform="rotate(151 138.9 80.7)"></ellipse><ellipse cx="130.5" cy="83.8" rx="1.3" ry="0.6" opacity="0.41" transform="rotate(83 130.5 83.8)"></ellipse><ellipse cx="103.5" cy="81.6" rx="2.2" ry="1.5" opacity="0.44" transform="rotate(98 103.5 81.6)"></ellipse><ellipse cx="95.8" cy="107.0" rx="1.6" ry="0.7" opacity="0.35" transform="rotate(91 95.8 107.0)"></ellipse><ellipse cx="77.9" cy="120.3" rx="1.6" ry="1.0" opacity="0.60" transform="rotate(118 77.9 120.3)"></ellipse><ellipse cx="155.5" cy="96.7" rx="1.4" ry="1.0" opacity="0.60" transform="rotate(27 155.5 96.7)"></ellipse><ellipse cx="125.3" cy="138.1" rx="2.0" ry="0.9" opacity="0.53" transform="rotate(94 125.3 138.1)"></ellipse><ellipse cx="150.2" cy="146.6" rx="2.0" ry="1.1" opacity="0.59" transform="rotate(161 150.2 146.6)"></ellipse><ellipse cx="133.2" cy="77.6" rx="1.0" ry="0.5" opacity="0.39" transform="rotate(65 133.2 77.6)"></ellipse><ellipse cx="150.3" cy="117.0" rx="1.8" ry="1.0" opacity="0.52" transform="rotate(123 150.3 117.0)"></ellipse><ellipse cx="139.8" cy="110.4" rx="1.6" ry="1.0" opacity="0.61" transform="rotate(12 139.8 110.4)"></ellipse><ellipse cx="81.9" cy="137.5" rx="1.2" ry="0.8" opacity="0.52" transform="rotate(176 81.9 137.5)"></ellipse><ellipse cx="95.9" cy="107.5" rx="1.8" ry="1.1" opacity="0.57" transform="rotate(111 95.9 107.5)"></ellipse><ellipse cx="80.5" cy="139.2" rx="1.4" ry="0.8" opacity="0.37" transform="rotate(2 80.5 139.2)"></ellipse><ellipse cx="82.3" cy="130.6" rx="1.8" ry="1.1" opacity="0.53" transform="rotate(52 82.3 130.6)"></ellipse><ellipse cx="105.8" cy="106.0" rx="1.1" ry="0.8" opacity="0.69" transform="rotate(36 105.8 106.0)"></ellipse><ellipse cx="105.1" cy="148.4" rx="2.2" ry="1.2" opacity="0.42" transform="rotate(48 105.1 148.4)"></ellipse><ellipse cx="119.8" cy="67.0" rx="1.6" ry="1.1" opacity="0.64" transform="rotate(24 119.8 67.0)"></ellipse><ellipse cx="111.0" cy="156.4" rx="1.8" ry="0.9" opacity="0.52" transform="rotate(162 111.0 156.4)"></ellipse><ellipse cx="109.0" cy="104.1" rx="1.4" ry="0.6" opacity="0.46" transform="rotate(62 109.0 104.1)"></ellipse><ellipse cx="140.1" cy="150.7" rx="1.1" ry="0.8" opacity="0.67" transform="rotate(128 140.1 150.7)"></ellipse><ellipse cx="84.8" cy="94.7" rx="1.5" ry="1.0" opacity="0.48" transform="rotate(106 84.8 94.7)"></ellipse><ellipse cx="101.4" cy="83.0" rx="1.1" ry="0.5" opacity="0.45" transform="rotate(150 101.4 83.0)"></ellipse><ellipse cx="81.9" cy="111.3" rx="1.2" ry="0.6" opacity="0.66" transform="rotate(172 81.9 111.3)"></ellipse><ellipse cx="147.4" cy="125.7" rx="2.1" ry="1.4" opacity="0.60" transform="rotate(99 147.4 125.7)"></ellipse><ellipse cx="104.1" cy="140.3" rx="1.8" ry="0.9" opacity="0.67" transform="rotate(9 104.1 140.3)"></ellipse><ellipse cx="65.3" cy="106.7" rx="1.4" ry="0.7" opacity="0.69" transform="rotate(133 65.3 106.7)"></ellipse><ellipse cx="81.2" cy="128.7" rx="1.4" ry="0.8" opacity="0.41" transform="rotate(71 81.2 128.7)"></ellipse><ellipse cx="69.4" cy="74.9" rx="2.1" ry="1.1" opacity="0.67" transform="rotate(40 69.4 74.9)"></ellipse><ellipse cx="60.9" cy="91.0" rx="1.1" ry="0.5" opacity="0.55" transform="rotate(47 60.9 91.0)"></ellipse><ellipse cx="156.5" cy="140.0" rx="1.5" ry="0.8" opacity="0.48" transform="rotate(94 156.5 140.0)"></ellipse><ellipse cx="65.1" cy="110.4" rx="1.8" ry="1.2" opacity="0.44" transform="rotate(39 65.1 110.4)"></ellipse><ellipse cx="79.8" cy="98.0" rx="1.5" ry="1.1" opacity="0.66" transform="rotate(153 79.8 98.0)"></ellipse><ellipse cx="135.1" cy="157.5" rx="1.6" ry="0.9" opacity="0.49" transform="rotate(0 135.1 157.5)"></ellipse><ellipse cx="79.8" cy="63.1" rx="1.2" ry="0.7" opacity="0.68" transform="rotate(123 79.8 63.1)"></ellipse><ellipse cx="136.6" cy="127.7" rx="1.9" ry="1.0" opacity="0.36" transform="rotate(99 136.6 127.7)"></ellipse><ellipse cx="143.9" cy="77.9" rx="2.1" ry="1.2" opacity="0.39" transform="rotate(55 143.9 77.9)"></ellipse><ellipse cx="80.2" cy="126.4" rx="1.8" ry="0.8" opacity="0.53" transform="rotate(13 80.2 126.4)"></ellipse><ellipse cx="119.9" cy="96.6" rx="1.3" ry="0.7" opacity="0.46" transform="rotate(2 119.9 96.6)"></ellipse><ellipse cx="105.3" cy="165.1" rx="1.8" ry="1.2" opacity="0.43" transform="rotate(86 105.3 165.1)"></ellipse><ellipse cx="134.6" cy="86.9" rx="1.0" ry="0.6" opacity="0.50" transform="rotate(121 134.6 86.9)"></ellipse><ellipse cx="80.9" cy="130.1" rx="2.1" ry="1.0" opacity="0.47" transform="rotate(6 80.9 130.1)"></ellipse><ellipse cx="100.5" cy="131.9" rx="1.2" ry="0.8" opacity="0.53" transform="rotate(133 100.5 131.9)"></ellipse><ellipse cx="87.4" cy="148.4" rx="1.3" ry="0.6" opacity="0.45" transform="rotate(137 87.4 148.4)"></ellipse><ellipse cx="164.2" cy="109.5" rx="1.2" ry="0.6" opacity="0.58" transform="rotate(75 164.2 109.5)"></ellipse><ellipse cx="97.2" cy="75.6" rx="2.2" ry="1.0" opacity="0.37" transform="rotate(9 97.2 75.6)"></ellipse><ellipse cx="97.2" cy="157.8" rx="2.1" ry="1.3" opacity="0.68" transform="rotate(180 97.2 157.8)"></ellipse><ellipse cx="89.5" cy="72.3" rx="2.1" ry="1.3" opacity="0.58" transform="rotate(6 89.5 72.3)"></ellipse><ellipse cx="95.4" cy="94.9" rx="1.4" ry="0.6" opacity="0.45" transform="rotate(1 95.4 94.9)"></ellipse><ellipse cx="74.9" cy="92.8" rx="2.0" ry="1.3" opacity="0.37" transform="rotate(78 74.9 92.8)"></ellipse><ellipse cx="106.8" cy="94.7" rx="2.1" ry="1.0" opacity="0.66" transform="rotate(66 106.8 94.7)"></ellipse></g>
+</svg>
+<div class="mva-chart mva-chart--tiles">
+  <div class="mva-chart__row"><svg viewbox="0 0 48 48" aria-hidden="true"><use href="#tea-snake"></use></svg><div><b>snake</b><span>enmity or falsehood</span></div></div>
+  <div class="mva-chart__row"><svg viewbox="0 0 48 48" aria-hidden="true"><use href="#tea-spade"></use></svg><div><b>spade</b><span>good fortune through industry</span></div></div>
+  <div class="mva-chart__row"><svg viewbox="0 0 48 48" aria-hidden="true"><use href="#tea-mountain"></use></svg><div><b>mountain</b><span>journey of hindrance</span></div></div>
+  <div class="mva-chart__row"><svg viewbox="0 0 48 48" aria-hidden="true"><use href="#tea-house"></use></svg><div><b>house</b><span>change, success</span></div></div>
+  <div class="mva-chart__row"><svg viewbox="0 0 48 48" aria-hidden="true"><use href="#tea-anchor"></use></svg><div><b>anchor</b><span>prosperity in business, stable romantic relation</span></div></div>
+  <div class="mva-chart__row"><svg viewbox="0 0 48 48" aria-hidden="true"><use href="#tea-axe"></use></svg><div><b>axe</b><span>power to overcome difficulties</span></div></div>
+</div>
+</div>
+</div></div>
+<div class="mva-ref">
+<p>McElreath, R. (2020). <em>Statistical rethinking: A Bayesian course with examples in R and Stan</em> (2nd ed., Chapter 17: Horoscopes). CRC Press.</p>
+</div>
+<aside class="notes">
+<p>The cup on the slide: what do you see in the leaves? Most people find the anchor once they have read the chart. The chart tells the reader what to look for, and then what it means.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="fortune-telling-and-statistics" class="slide level2" data-background-color="#faf8f4">
+<h2>Fortune-telling and statistics</h2>
+<div class="mva-pair">
+<div class="mva-panel">
+<div class="mva-label">
+<p>A chart for tea leaves</p>
+</div>
+<div class="mva-chart">
+  <div class="mva-chart__row"><svg viewbox="0 0 48 48" aria-hidden="true"><use href="#tea-snake"></use></svg><b>a snake</b><i>→</i><span>enmity or falsehood</span></div>
+  <div class="mva-chart__row"><svg viewbox="0 0 48 48" aria-hidden="true"><use href="#tea-house"></use></svg><b>a house</b><i>→</i><span>change, success</span></div>
+  <div class="mva-chart__row"><svg viewbox="0 0 48 48" aria-hidden="true"><use href="#tea-anchor"></use></svg><b>an anchor</b><i>→</i><span>prosperity in business</span></div>
+  <div class="mva-chart__row"><svg viewbox="0 0 48 48" aria-hidden="true"><use href="#tea-axe"></use></svg><b>an axe</b><i>→</i><span>power to overcome difficulties</span></div>
+</div>
+</div>
+<div class="mva-panel">
+<div class="mva-label">
+<p>A chart for choosing a statistical test</p>
+</div>
+<svg class="mva-fig mva-fig--flow" viewbox="-4 12 552 272" role="img" aria-label="A flowchart for choosing a statistical test. It starts with the type of data. Continuous data lead to the question whether there is a true independent variable: yes means regression, no means correlation. Groups lead to the number of groups: two means t-test, more means ANOVA. Categorical data lead to the chi-square test.">
+  <path class="fg-line" d="M108 150 C152 150 152 62 196 62"></path><path class="fg-line" d="M108 150 C152 150 152 178 196 178"></path><path class="fg-line" d="M54 170 C54 262 200 262 420 262"></path><path class="fg-line" d="M336 62 C378 62 378 36 420 36"></path><path class="fg-line" d="M336 62 C378 62 378 88 420 88"></path><path class="fg-line" d="M336 178 C378 178 378 152 420 152"></path><path class="fg-line" d="M336 178 C378 178 378 204 420 204"></path><text class="fg-lab" x="152" y="106" dy=".35em">continuous</text><text class="fg-lab" x="152" y="166" dy=".35em">groups</text><text class="fg-lab" x="236" y="262" dy=".35em">categorical</text><text class="fg-lab" x="378" y="43" dy=".35em">yes</text><text class="fg-lab" x="378" y="81" dy=".35em">no</text><text class="fg-lab" x="378" y="159" dy=".35em">two</text><text class="fg-lab" x="378" y="197" dy=".35em">more</text><rect class="fg-q" x="0" y="130" width="108" height="40" rx="7"></rect><text class="fg-t" x="54" y="150" dy=".35em">Type of data?</text><rect class="fg-q" x="196" y="39" width="140" height="46" rx="7"></rect><text class="fg-t" x="266" y="54" dy=".35em">True independent</text><text class="fg-t" x="266" y="70" dy=".35em">variable?</text><rect class="fg-q" x="196" y="158" width="140" height="40" rx="7"></rect><text class="fg-t" x="266" y="178" dy=".35em">How many groups?</text><rect class="fg-leaf" x="420" y="20" width="124" height="32" rx="16"></rect><text class="fg-t" x="482" y="36" dy=".35em">Regression</text><rect class="fg-leaf" x="420" y="72" width="124" height="32" rx="16"></rect><text class="fg-t" x="482" y="88" dy=".35em">Correlation</text><rect class="fg-leaf" x="420" y="136" width="124" height="32" rx="16"></rect><text class="fg-t" x="482" y="152" dy=".35em"><tspan font-style="italic">t</tspan>-test</text><rect class="fg-leaf" x="420" y="188" width="124" height="32" rx="16"></rect><text class="fg-t" x="482" y="204" dy=".35em">ANOVA</text><rect class="fg-leaf" x="420" y="246" width="124" height="32" rx="16"></rect><text class="fg-t" x="482" y="262" dy=".35em">Chi-square test</text>
+</svg>
+</div>
+</div>
+<div class="mva-take">
+<p>Both charts turn a few vague facts into an answer, and both always have one.</p>
+</div>
+<div class="mva-ref">
+<p>McElreath, R. (2020). <em>Statistical rethinking: A Bayesian course with examples in R and Stan</em> (2nd ed., Chapter 17: Horoscopes). CRC Press.</p>
+</div>
+<aside class="notes">
+<p>The original slide showed a tea-leaf symbol chart next to a flowchart for choosing a statistical test. The point is the same: both are lookup tables that lead from a few surface features of the case to a conclusion. The path “continuous, true independent variable, regression” is the one taken on the next slide.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="social-media-and-mental-health" class="slide level2" data-background-color="#faf8f4">
+<h2>Social media and mental health</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>Sampling 500 participants from a commercial online panel</li>
+<li>Measuring social media use and mental health with (questionable) self-report measures</li>
+<li>Simple decision path:
+<ul>
+<li>Type of data? Continuous!</li>
+<li>Do you have a true independent variable? Yes!</li>
+</ul></li>
+<li>My choice: A (somewhat arbitrary) statistical model such as linear regression</li>
+<li>My conclusion: Social media use is negatively related to mental health</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_garden-of-forking-paths_files/figure-revealjs/unnamed-chunk-1-1.png" width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="social-media-and-mental-health-1" class="slide level2" data-background-color="#faf8f4">
+<h2>Social media and mental health</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>Sampling 500 participants from a commercial online panel</li>
+<li>Measuring social media use and mental health with (questionable) self-report measures</li>
+<li>Simple decision path:
+<ul>
+<li>Type of data? Continuous!</li>
+<li>Do you have a true independent variable? Yes!</li>
+</ul></li>
+<li>My second guess: A (somewhat arbitrary) statistical model such as <strong>curvilinear</strong> regression</li>
+<li>My conclusion: Low doses of social media are beneficial, but high doses are detrimental!</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_garden-of-forking-paths_files/figure-revealjs/unnamed-chunk-2-1.png" width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<p>Same data, same researcher, one different choice. Both conclusions would pass as a finding. The data are simulated with a curvilinear relationship, so the second model is closer to the truth here, but nothing in the decision path told us so.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="statistical-stargazing" class="slide level2" data-background-color="#faf8f4">
+<h2>Statistical stargazing</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>Statistical procedures only acquire meaning from scientific models</li>
+<li>You cannot offload a subjective responsibility to an objective procedure</li>
+<li>Often easier to defend an objective statistical procedure than a subjective choice that gives “meaning” to the procedure</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="mva-figcol">
+  <iframe data-src="../explainers/orion/index.html?to=2#2" title="The same night sky; three bright stars carry significance labels: one star p below .05, two stars p below .01, three stars p below .001" style="background:transparent; aspect-ratio: 4 / 3; border-radius: 9px"></iframe>
+</div>
+</div></div>
+<div class="mva-ref">
+<p>Opening taken and adapted from McElreath, R. (2020). <em>Statistical rethinking: A Bayesian course with examples in R and Stan</em> (2nd ed., Chapter 17: Horoscopes). CRC Press. See also his lecture <em>Statistical Rethinking 2023: Horoscopes</em> [Video]. YouTube.</p>
+</div>
+</section>
+<section id="section-2" class="slide level2 center dark" data-background-color="#291c37">
+<h2></h2>
+<div class="mva-label">
+<p>A word of caution before we start</p>
+</div>
+<div class="mva-statement">
+<p>We should exercise caution in using seemingly complex statistical procedures, specifically those that claim to analyze a <strong>“multiverse”</strong>!</p>
+</div>
+</section>
+<section id="so-who-am-i" class="slide level2" data-background-color="#faf8f4">
+<h2>So who am I?</h2>
+<div class="mva-who">
+<figure class="mva-who__photo">
+  <img src="img/philipp-masur.jpg" alt="Portrait of Philipp K. Masur">
+  <div class="mva-who__name">Dr. Philipp K. Masur</div>
+  <p class="mva-who__role">Associate Professor<br>Vrije Universiteit Amsterdam</p>
+</figure>
+<div>
+<div class="mva-label">
+<p>Research</p>
+</div>
+<ul>
+<li>Studied Communication Science, Philosophy, and Economics</li>
+<li>Online Privacy</li>
+<li>Social Influence and Contagion</li>
+<li>Media Literacy</li>
+</ul>
+</div>
+<div>
+<div class="mva-label">
+<p>Methods</p>
+</div>
+<ul>
+<li>Test Theory and Scale Development</li>
+<li>Bayesian Estimation</li>
+<li>Flexibility in Data Analysis</li>
+<li>Computational Methods and Machine Learning</li>
+<li>Developer of the R package <code>specr</code></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="content" class="slide level2" data-background-color="#faf8f4">
+<h2>Content</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="mva-label">
+<p>Day 1</p>
+</div>
+<div class="mva-smalltable">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Session 1</td>
+<td>Statistical Fortune-Telling and A Garden of Forking Paths</td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td>Exercise I: Basic Mechanisms of Multiverse Analysis</td>
+</tr>
+<tr class="odd">
+<td>Session 2</td>
+<td>Into the Multiverse and Arbitrary Decisions</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="mva-label">
+<p>Day 2</p>
+</div>
+<div class="mva-smalltable">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R</td>
+<td>Exercise II: Multiverse Analysis with <code>specr</code></td>
+</tr>
+<tr class="even">
+<td>Session 3</td>
+<td>A Mass of Poorly Justified Alternatives</td>
+</tr>
+<tr class="odd">
+<td>R</td>
+<td>Exercise III: Advanced Specifications</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div></div>
+</section>
+<section id="about-this-workshop" class="slide level2" data-background-color="#faf8f4">
+<h2>About this workshop</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="mva-label">
+<p>Slides and material</p>
+</div>
+<ul>
+<li>You can find everything on this website: <a href="https://masurp.github.io/workshop_specr/">masurp.github.io/workshop_specr</a></li>
+<li>The page will stay online beyond the workshop and will potentially be updated in the future</li>
+<li>The documentation of <code>specr</code>, with all functions and tutorials: <a href="https://masurp.github.io/specr/">masurp.github.io/specr</a></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="mva-label">
+<p>Formalia</p>
+</div>
+<ul>
+<li>A mix of theoretical concepts and ideas and practical sessions in R</li>
+<li>Do ask questions at any time!</li>
+<li>Let’s make this more a discussion than a “me-telling-you-about-stuff” situation</li>
+</ul>
+</div></div>
+</section>
+<section id="section-3" class="slide level2 center dark" data-background-color="#291c37">
+<h2></h2>
+<div class="mva-title">
+<p>A garden of<br>
+forking paths</p>
+</div>
+</section>
+<section id="section-4" class="slide level2 center dark" data-background-color="#291c37">
+<h2></h2>
+<div class="mva-quote">
+<p>“I thought of a labyrinth of labyrinths, of one sinuous spreading labyrinth that would encompass the past and the future… I felt myself to be, for an unknown period of time, an abstract perceiver of the world.”</p>
+</div>
+<div class="mva-ref">
+<p>Borges, J. L. (1941). <em>El jardín de senderos que se bifurcan</em> [The garden of forking paths].</p>
+</div>
+</section>
+<section id="evolutionary-garden-of-forking-paths" class="slide level2" data-background-color="#faf8f4">
+<h2>Evolutionary garden of forking paths</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_garden-of-forking-paths_files/figure-revealjs/unnamed-chunk-3-1.png" alt="A branching tree that starts from one root at the bottom and splits again and again into several hundred tips. One single path from the root to one tip is highlighted." width="2200"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="mva-ref">
+<p>Schematic drawn after Eisenberg, L. (2018). <em>The tree of life</em>. evogeneao.com</p>
+</div>
+<aside class="notes">
+<p>The original slide showed Eisenberg’s tree of life. Every species alive today sits at the end of one particular sequence of splits. Looking back from the tip, the path looks inevitable; looking forward from the root, it is one of very many.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="statistical-garden-of-forking-paths" class="slide level2 mva-bleed" data-background-color="#faf8f4">
+<h2>Statistical garden of forking paths</h2>
+<div class="mva-figfill mva-figfill--bleed">
+  <iframe data-src="../explainers/forking-paths/index.html?to=5" title="A decision tree that grows step by step: one analysis path from data to result, then the alternative choices at every decision, until the full set of possible paths and their different results is visible" style="background:transparent"></iframe>
+</div>
+<aside class="notes">
+<p>Click through inside the figure. One path from data to result first, then the alternatives at each decision, until the whole garden is visible. The last step shows that the paths do not end at the same result.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="many-analysts-different-conclusions" class="slide level2" data-background-color="#faf8f4">
+<h2>Many analysts, different conclusions</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="mva-cite">
+<div class="mva-cite__journal">
+<p>Advances in Methods and Practices in Psychological Science · 2018</p>
+</div>
+<div class="mva-cite__title">
+<p>Many Analysts, One Data Set: Making Transparent How Variations in Analytic Choices Affect Results</p>
+</div>
+<div class="mva-cite__authors">
+<p>Raphael Silberzahn, Eric L. Uhlmann, Daniel P. Martin, … and Brian A. Nosek</p>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<ul>
+<li>29 teams with 61 analysts</li>
+<li>One data set, one research question:
+<ul>
+<li>Are soccer referees more likely to give red cards to dark-skin-toned players than to light-skin-toned players?</li>
+</ul></li>
+<li>Every team chose its own analytic approach</li>
+</ul>
+</div></div>
+</section>
+<section id="many-analysts-different-conclusions-1" class="slide level2" data-background-color="#faf8f4">
+<h2>Many analysts, different conclusions</h2>
+<ul>
+<li>Creativity in science often linked to hypothesis generation and research design development.</li>
+<li>Data analysis is sometimes perceived as a mechanical, unimaginative process.</li>
+<li>Analytic strategies are influenced by theory, assumptions, and subjective choice points.</li>
+<li>Multiple reasonable (and unreasonable) data evaluation approaches exist.</li>
+</ul>
+<div class="mva-ref">
+<p>Silberzahn et al.&nbsp;(2018)</p>
+</div>
+</section>
+<section id="many-analysts-different-conclusions-2" class="slide level2" data-background-color="#faf8f4">
+<h2>Many analysts, different conclusions</h2>
+<ul>
+<li>Researchers may default to familiar methods rather than rationale-based strategies.</li>
+<li>Peer reviewers rarely engage directly with the data, often accepting analytic strategies at face value.</li>
+<li>Reanalyses and critiques of analytic strategies are rare, partly due to limited data sharing.</li>
+<li>Scientific results may hinge on subjective decisions, leading to potential uncertainty.</li>
+</ul>
+<div class="mva-ref">
+<p>Silberzahn et al.&nbsp;(2018)</p>
+</div>
+</section>
+<section id="results" class="slide level2" data-background-color="#faf8f4">
+<h2>Results</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_garden-of-forking-paths_files/figure-revealjs/unnamed-chunk-4-1.png" alt="Point estimates with 95% confidence intervals for 25 analysis teams, ordered by size. The estimates range from 0.89 to 2.93. Most intervals lie above 1, several include 1." width="2200"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="mva-ref">
+<p>Drawn from the open data of Silberzahn et al.&nbsp;(2018), osf.io/gvm2z. Shown are the 25 teams that reported a ratio; four teams reported other effect size units.</p>
+</div>
+<aside class="notes">
+<p>Same data, same question. In the paper, 20 of the 29 teams (69%) found a statistically significant positive effect and 9 did not. Reported effects ranged from 0.89 to 2.93 in odds-ratio units.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="silberzahn-et-al.-conclusion" class="slide level2" data-background-color="#faf8f4">
+<h2>Silberzahn et al.: Conclusion</h2>
+<ul>
+<li>Research outcomes are influenced by subjective but justifiable analytic decisions, adding uncertainty beyond statistical power or questionable practices.</li>
+<li>Subjectivity in research is inevitable but does not disconnect findings from reality; it highlights the role of decision-making.</li>
+<li>Transparency in data, methods, and processes allows the scientific community to scrutinize, question, and test research decisions.</li>
+</ul>
+</section>
+<section id="undisclosed-flexibility" class="slide level2" data-background-color="#faf8f4">
+<h2>Undisclosed flexibility</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="mva-cite">
+<div class="mva-cite__journal">
+<p>Psychological Science · 2011</p>
+</div>
+<div class="mva-cite__title">
+<p>False-Positive Psychology: Undisclosed Flexibility in Data Collection and Analysis Allows Presenting Anything as Significant</p>
+</div>
+<div class="mva-cite__authors">
+<p>Joseph P. Simmons, Leif D. Nelson, and Uri Simonsohn</p>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<blockquote>
+<p>“Despite the nominal endorsement of a maximum false-positive rate of 5% (…) current standards for disclosing details of data collection and analyses make false positives vastly more likely. In fact, it is unacceptably easy to publish ‘statistically significant’ evidence consistent with any hypothesis.”</p>
+</blockquote>
+</div></div>
+</section>
+<section id="method" class="slide level2" data-background-color="#faf8f4">
+<h2>Method</h2>
+<ul>
+<li>Computer simulations were used to estimate how researcher degrees of freedom influence false-positive rates.</li>
+<li>Four common degrees of freedom were analyzed: flexibility in dependent variables, sample size, covariates, and reporting subsets of conditions.</li>
+<li>Simulations involved generating random samples and testing multiple analyses to observe how often p-values fell below significance levels.</li>
+<li>Across 15,000 simulations, the probability of false positives was systematically quantified under various scenarios.</li>
+</ul>
+</section>
+<section id="simulation-based-findings" class="slide level2" data-background-color="#faf8f4">
+<h2>Simulation-based findings</h2>
+<div class="columns">
+<div class="column" style="width:66%;">
+<div class="mva-smalltable">
+<table class="caption-top">
+<colgroup>
+<col style="width: 64%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Researcher degrees of freedom</th>
+<th style="text-align: right;"><em>p</em> &lt; .1</th>
+<th style="text-align: right;"><em>p</em> &lt; .05</th>
+<th style="text-align: right;"><em>p</em> &lt; .01</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A: two dependent variables (<em>r</em> = .50)</td>
+<td style="text-align: right;">17.8%</td>
+<td style="text-align: right;">9.5%</td>
+<td style="text-align: right;">2.2%</td>
+</tr>
+<tr class="even">
+<td>B: adding 10 more observations per cell</td>
+<td style="text-align: right;">14.5%</td>
+<td style="text-align: right;">7.7%</td>
+<td style="text-align: right;">1.6%</td>
+</tr>
+<tr class="odd">
+<td>C: controlling for gender or its interaction with treatment</td>
+<td style="text-align: right;">21.6%</td>
+<td style="text-align: right;">11.7%</td>
+<td style="text-align: right;">2.7%</td>
+</tr>
+<tr class="even">
+<td>D: dropping (or not dropping) one of three conditions</td>
+<td style="text-align: right;">23.2%</td>
+<td style="text-align: right;">12.6%</td>
+<td style="text-align: right;">2.8%</td>
+</tr>
+<tr class="odd">
+<td>Combining A and B</td>
+<td style="text-align: right;">26.0%</td>
+<td style="text-align: right;">14.4%</td>
+<td style="text-align: right;">3.3%</td>
+</tr>
+<tr class="even">
+<td>Combining A, B, and C</td>
+<td style="text-align: right;">50.9%</td>
+<td style="text-align: right;">30.9%</td>
+<td style="text-align: right;">8.4%</td>
+</tr>
+<tr class="odd">
+<td>Combining A, B, C, and D</td>
+<td style="text-align: right;">81.5%</td>
+<td style="text-align: right;">60.7%</td>
+<td style="text-align: right;">21.5%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><div class="column" style="width:34%;">
+<blockquote>
+<p>As high as these estimates are, they may actually be conservative. We did not consider many other degrees of freedom that researchers commonly use… (p.&nbsp;1361)</p>
+</blockquote>
+</div></div>
+<div class="mva-ref">
+<p>Likelihood of obtaining a false-positive result (Simmons et al., 2011, Table 1).</p>
+</div>
+</section>
+<section id="run-the-simulation-yourself" class="slide level2" data-background-color="#faf8f4">
+<h2>Run the simulation yourself</h2>
+<div class="mva-figfill">
+  <iframe data-src="../explainers/false-positives/index.html" title="A simulation of studies without any true effect. Switching on the researcher degrees of freedom A to D raises the share of studies with a significant result above the nominal 5%" style="background:transparent"></iframe>
+</div>
+<aside class="notes">
+<p>This slide is new. The tool repeats the simulation of Simmons et al.&nbsp;in the browser: there is no true effect, and each switch adds one degree of freedom. Start with all switches off (about 5%), then add them one by one.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="forking-paths-without-p-hacking" class="slide level2" data-background-color="#faf8f4">
+<h2>Forking paths without p-hacking</h2>
+<div class="mva-pair">
+<div class="mva-panel">
+<div class="mva-label">
+<p>p-hacking</p>
+</div>
+<h3 id="many-analyses-are-run-one-is-reported">Many analyses are run, one is reported</h3>
+<ul>
+<li>The researcher tries several analyses on the same data</li>
+<li>The one that “works” goes into the paper</li>
+<li>The researcher knows that the other analyses exist</li>
+<li>This is what Simmons et al.&nbsp;(2011) simulated</li>
+</ul>
+</div>
+<div class="mva-panel">
+<div class="mva-label">
+<p>The garden of forking paths</p>
+</div>
+<h3 id="one-analysis-is-run-but-it-was-chosen-after-seeing-the-data">One analysis is run, but it was chosen after seeing the data</h3>
+<ul>
+<li>Only a single analysis is ever computed</li>
+<li>Each decision looks sensible given how the data turned out</li>
+<li>With different data, a different and equally sensible analysis would have been chosen</li>
+<li>The researcher sees no fishing, because there was none</li>
+</ul>
+</div>
+</div>
+<div class="mva-take">
+<p>The problem is not dishonesty: the analysis depends on the data, so the <em>p</em>-value no longer means what it claims.</p>
+</div>
+<div class="mva-ref">
+<p>Gelman, A., &amp; Loken, E. (2014). The statistical crisis in science. <em>American Scientist, 102</em>(6), 460–465.</p>
+</div>
+<aside class="notes">
+<p>This slide is new. Gelman and Loken separate the two cases. An example in the terms of this workshop (ours, not theirs): the hypothesis is “social media use is related to lower well-being”. If the relationship shows up for girls only, it fits a story about social comparison. If it shows up for boys only, it fits a story about displacement. Either result would have been reported as support, from one analysis each. The multiple comparisons lie in the analyses that would have been run, and that makes them invisible to the researcher.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-can-we-do" class="slide level2" data-background-color="#faf8f4">
+<h2>What can we do?</h2>
+<div class="mva-pair">
+<div class="mva-panel">
+<div class="mva-label">
+<p>Solution 1</p>
+</div>
+<div class="mva-panel__fig">
+<svg class="mva-fig mva-fig--solution" viewbox="0 0 326 120" role="img" aria-label="A decision tree with eight possible paths. One path is picked before the data are seen. To its right, the one result this path leads to.">
+  <path class="fg-line" d="M14 60 C39 60 39 88 64 88"></path><path class="fg-line" d="M64 32 C89 32 89 18 114 18"></path><path class="fg-line" d="M64 88 C89 88 89 74 114 74"></path><path class="fg-line" d="M64 88 C89 88 89 102 114 102"></path><path class="fg-line" d="M114 18 C139 18 139 11 164 11"></path><path class="fg-line" d="M114 18 C139 18 139 25 164 25"></path><path class="fg-line" d="M114 46 C139 46 139 53 164 53"></path><path class="fg-line" d="M114 74 C139 74 139 67 164 67"></path><path class="fg-line" d="M114 74 C139 74 139 81 164 81"></path><path class="fg-line" d="M114 102 C139 102 139 95 164 95"></path><path class="fg-line" d="M114 102 C139 102 139 109 164 109"></path><path class="fg-on" d="M14 60 C39 60 39 32 64 32"></path><path class="fg-on" d="M64 32 C89 32 89 46 114 46"></path><path class="fg-on" d="M114 46 C139 46 139 39 164 39"></path><circle class="fg-dot" cx="164" cy="11" r="2.6"></circle><circle class="fg-dot" cx="164" cy="25" r="2.6"></circle><circle class="fg-dot-on" cx="164" cy="39" r="3.6"></circle><circle class="fg-dot" cx="164" cy="53" r="2.6"></circle><circle class="fg-dot" cx="164" cy="67" r="2.6"></circle><circle class="fg-dot" cx="164" cy="81" r="2.6"></circle><circle class="fg-dot" cx="164" cy="95" r="2.6"></circle><circle class="fg-dot" cx="164" cy="109" r="2.6"></circle><circle class="fg-root" cx="14" cy="60" r="4.5"></circle><path class="fg-arrow" d="M178 60h22m-6-5l6 5-6 5"></path><line class="fg-zero" x1="212" y1="72" x2="318" y2="72"></line><line class="fg-ci fg-pos" x1="265" y1="37" x2="265" y2="63"></line><circle class="fg-pt fg-pos" cx="265" cy="50" r="3.6"></circle>
+</svg>
+</div>
+<h3 id="choosing-one-analytical-pathway-beforehand">Choosing one analytical pathway beforehand</h3>
+<ul>
+<li>Classic falsification paradigm (Popper)</li>
+<li>Strictly speaking, requires <strong>preregistration</strong></li>
+<li>Requires strong justification (maybe not always possible?)</li>
+</ul>
+</div>
+<div class="mva-panel">
+<div class="mva-label">
+<p>Solution 2</p>
+</div>
+<div class="mva-panel__fig">
+<svg class="mva-fig mva-fig--solution" viewbox="0 0 326 120" role="img" aria-label="A decision tree in which every path is taken. To its right, the eight results, sorted by size: one negative, three not significant, four positive.">
+  <path class="fg-on-thin" d="M14 60 C39 60 39 32 64 32"></path><path class="fg-on-thin" d="M14 60 C39 60 39 88 64 88"></path><path class="fg-on-thin" d="M64 32 C89 32 89 18 114 18"></path><path class="fg-on-thin" d="M64 32 C89 32 89 46 114 46"></path><path class="fg-on-thin" d="M64 88 C89 88 89 74 114 74"></path><path class="fg-on-thin" d="M64 88 C89 88 89 102 114 102"></path><path class="fg-on-thin" d="M114 18 C139 18 139 11 164 11"></path><path class="fg-on-thin" d="M114 18 C139 18 139 25 164 25"></path><path class="fg-on-thin" d="M114 46 C139 46 139 39 164 39"></path><path class="fg-on-thin" d="M114 46 C139 46 139 53 164 53"></path><path class="fg-on-thin" d="M114 74 C139 74 139 67 164 67"></path><path class="fg-on-thin" d="M114 74 C139 74 139 81 164 81"></path><path class="fg-on-thin" d="M114 102 C139 102 139 95 164 95"></path><path class="fg-on-thin" d="M114 102 C139 102 139 109 164 109"></path><circle class="fg-dot-on" cx="164" cy="11" r="2.6"></circle><circle class="fg-dot-on" cx="164" cy="25" r="2.6"></circle><circle class="fg-dot-on" cx="164" cy="39" r="2.6"></circle><circle class="fg-dot-on" cx="164" cy="53" r="2.6"></circle><circle class="fg-dot-on" cx="164" cy="67" r="2.6"></circle><circle class="fg-dot-on" cx="164" cy="81" r="2.6"></circle><circle class="fg-dot-on" cx="164" cy="95" r="2.6"></circle><circle class="fg-dot-on" cx="164" cy="109" r="2.6"></circle><circle class="fg-root" cx="14" cy="60" r="4.5"></circle><path class="fg-arrow" d="M178 60h22m-6-5l6 5-6 5"></path><line class="fg-zero" x1="212" y1="72" x2="318" y2="72"></line><line class="fg-ci fg-neg" x1="222" y1="87" x2="222" y2="105"></line><circle class="fg-pt fg-neg" cx="222" cy="96" r="3.6"></circle><line class="fg-ci fg-ns" x1="234.6" y1="75" x2="234.6" y2="93"></line><circle class="fg-pt fg-ns" cx="234.6" cy="84" r="3.6"></circle><line class="fg-ci fg-ns" x1="247.2" y1="67" x2="247.2" y2="85"></line><circle class="fg-pt fg-ns" cx="247.2" cy="76" r="3.6"></circle><line class="fg-ci fg-ns" x1="259.8" y1="59" x2="259.8" y2="77"></line><circle class="fg-pt fg-ns" cx="259.8" cy="68" r="3.6"></circle><line class="fg-ci fg-pos" x1="272.4" y1="49" x2="272.4" y2="67"></line><circle class="fg-pt fg-pos" cx="272.4" cy="58" r="3.6"></circle><line class="fg-ci fg-pos" x1="285" y1="41" x2="285" y2="59"></line><circle class="fg-pt fg-pos" cx="285" cy="50" r="3.6"></circle><line class="fg-ci fg-pos" x1="297.6" y1="31" x2="297.6" y2="49"></line><circle class="fg-pt fg-pos" cx="297.6" cy="40" r="3.6"></circle><line class="fg-ci fg-pos" x1="310.2" y1="19" x2="310.2" y2="37"></line><circle class="fg-pt fg-pos" cx="310.2" cy="28" r="3.6"></circle>
+</svg>
+</div>
+<h3 id="examine-all-possible-analytical-pathways">Examine all possible analytical pathways</h3>
+<ul>
+<li><strong>Specification curve</strong> (SCA) or <strong>multiverse analysis</strong> (MA)</li>
+<li>Investigating all (theoretically plausible) models</li>
+<li>Requires justification for inclusions of choices/models</li>
+</ul>
+</div>
+</div>
+<aside class="notes">
+<p>Left: one path through the garden is fixed before the data are seen, and it leads to one result. Right: every path is taken, and the results are shown next to each other, sorted by size.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-a-preregistration-does-and-what-it-does-not" class="slide level2" data-background-color="#faf8f4">
+<h2>What a preregistration does, and what it does not</h2>
+<div class="mva-pair">
+<div class="mva-panel">
+<div class="mva-label">
+<p>What it secures</p>
+</div>
+<h3 id="the-path-is-chosen-before-the-data-are-seen">The path is chosen before the data are seen</h3>
+<ul>
+<li>The analysis can no longer depend on how the data turned out</li>
+<li>The test keeps its nominal error rate</li>
+<li>Confirmatory and exploratory results can be told apart (Nosek et al., 2018)</li>
+</ul>
+</div>
+<div class="mva-panel">
+<div class="mva-label">
+<p>What it leaves open</p>
+</div>
+<h3 id="whether-the-chosen-path-was-a-good-one">Whether the chosen path was a good one</h3>
+<ul>
+<li>One path is fixed. What the other defensible paths would have shown stays unknown</li>
+<li>A poorly justified analysis stays poorly justified when it is preregistered (Szollosi et al., 2020)</li>
+<li>It needs a theory that is specific enough to single out one path</li>
+<li>100 published claims, reanalysed by independent analysts: only 34% of the reanalyses came close to the original estimate (Aczel et al., 2026)</li>
+</ul>
+</div>
+</div>
+<div class="mva-take">
+<p>The two solutions answer different questions. A set of defensible paths can itself be preregistered.</p>
+</div>
+<div class="mva-ref">
+<p>Nosek et al.&nbsp;(2018), <em>PNAS, 115</em>(11), 2600–2606. Szollosi et al.&nbsp;(2020), <em>Trends in Cognitive Sciences, 24</em>(2), 94–95. Aczel et al.&nbsp;(2026), <em>Nature</em>. https://doi.org/10.1038/s41586-025-09844-9</p>
+</div>
+<aside class="notes">
+<p>This slide is new. It is the critical counterpart to Solution 1. Preregistration protects one test against data-dependent choices. It does not tell us how much the result depends on the path that was fixed. In Aczel et al.&nbsp;(the Multi100 project), 34% of the reanalyses fell within plus or minus 0.05 Cohen’s d of the original estimate, and 74% reached the same conclusion as the original. Solution 2 addresses this second question, and the two can be combined: the decisions and their options are written down before the data are seen.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="a-prominent-paper" class="slide level2" data-background-color="#faf8f4">
+<h2>A prominent paper</h2>
+<div class="columns">
+<div class="column" style="width:47%;">
+<div class="mva-cite">
+<div class="mva-cite__journal">
+<p>Nature Human Behaviour · 2019</p>
+</div>
+<div class="mva-cite__title">
+<p>The association between adolescent well-being and digital technology use</p>
+</div>
+<div class="mva-cite__authors">
+<p>Amy Orben and Andrew K. Przybylski</p>
+</div>
+</div>
+<div class="mva-readout">
+<ul>
+<li>Three large-scale social data sets (YRBS, MTF, MCS), total <em>n</em> = 355,358</li>
+<li>Every defensible way of relating technology use to well-being is estimated, sorted by size and shown as one curve</li>
+</ul>
+</div>
+</div><div class="column" style="width:53%;">
+<figure class="mva-excerpt" style="--excerpt-h: 372px">
+  <img src="img/orben-2019-curve.png" alt="Specification curve from Orben and Przybylski (2019) for the MTF data: about 41,000 regression coefficients sorted by size, from about minus 0.07 to plus 0.05, most of them slightly negative. Below the curve, a panel marks which measures of technology use, which well-being items and whether control variables entered each specification.">
+  <figcaption>The specification curve for the MTF data, about 41,000 specifications</figcaption>
+</figure>
+</div></div>
+<div class="mva-ref">
+<p>Orben, A., &amp; Przybylski, A. K. (2019). The association between adolescent well-being and digital technology use. <em>Nature Human Behaviour, 3</em>(2), 173–182.</p>
+</div>
+</section>
+<section id="type-of-analytical-decisions" class="slide level2" data-background-color="#faf8f4">
+<h2>Type of analytical decisions</h2>
+<div class="mva-smalltable">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>YRBS</th>
+<th>MTF</th>
+<th>MCS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Operationalizing adolescent well-being</td>
+<td>Mean of any possible combination of five items concerning mental health and suicidal ideation</td>
+<td>Mean of any possible combination of 13 items concerning depression, happiness and self-esteem</td>
+<td>Mean of any possible combination of 24 questions concerning well-being, self-esteem and feelings (cohort members), or of 25 questions from the Strengths and Difficulties Questionnaire (caregivers)</td>
+</tr>
+<tr class="even">
+<td>Operationalizing technology use</td>
+<td>Two questions concerning electronic device use and TV use, or the mean of these questions</td>
+<td>Eleven technology use measures concerning the Internet, electronic games, mobile phone use, social media use and computer use, or the mean of these questions</td>
+<td>Five questions concerning TV use, electronic games, social media use, owning a computer and using the Internet at home, or the mean of these questions</td>
+</tr>
+<tr class="odd">
+<td>Which co-variates to include</td>
+<td>Either include co-variates or not</td>
+<td>Either include co-variates or not</td>
+<td>Either include co-variates or not</td>
+</tr>
+<tr class="even">
+<td>Other specifications</td>
+<td>Either take mean of dichotomous well-being measures, or code all cohort members who answered ‘yes’ to one or more as 1 and all others as 0</td>
+<td></td>
+<td>Use well-being measures declared by cohort members or those declared by their caregivers</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="mva-ref">
+<p>Table 1 in Orben &amp; Przybylski (2019), slightly shortened.</p>
+</div>
+</section>
+<section id="results-1" class="slide level2" data-background-color="#faf8f4">
+<h2>Results</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li>Association between digital technology use and adolescent well-being is negative but small</li>
+<li>Technology use explains at most 0.4% of the variation in well-being.</li>
+<li>Findings suggest that these effects are too small to warrant policy change</li>
+<li>How important was the method, specification curve analysis, for this finding?</li>
+</ul>
+</div><div class="column" style="width:40%;">
+<figure class="mva-excerpt" style="--excerpt-h: 452px">
+  <img src="img/orben-2019-table2.png" alt="Table 2 of Orben and Przybylski (2019): median standardized regression coefficient, median partial eta squared, median n and standard error of the specification curve analyses. Complete analysis: YRBS minus 0.035, MTF minus 0.005, MCS minus 0.032. Below each, the medians for single technology use variables and for specifications with and without control variables, ranging from minus 0.071 to plus 0.013.">
+</figure>
+</div></div>
+<div class="mva-ref">
+<p>Table 2 in Orben, A., &amp; Przybylski, A. K. (2019). The association between adolescent well-being and digital technology use. <em>Nature Human Behaviour, 3</em>(2), 173–182.</p>
+</div>
+<aside class="notes">
+<p>Read the table from the “Complete SCA” rows: the median standardized coefficient is -0.035 (YRBS), -0.005 (MTF) and -0.032 (MCS). Then the rows below: the median depends on which technology use variable enters and on whether control variables are included. In MCS it runs from -0.070 (use of home internet) to +0.013 (weekday electronic games).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="section-5" class="slide level2 center dark" data-background-color="#291c37">
+<h2></h2>
+<div class="mva-label">
+<p>R</p>
+</div>
+<div class="mva-title">
+<p>Exercise I</p>
+</div>
+<div class="mva-lede">
+<p>Basic mechanisms of multiverse analysis</p>
+</div>
+
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'flex',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 7.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <!-- MVA deck chrome: fixed outside .reveal so it persists across every slide.
+         One white-on-transparent VU mark; a CSS filter darkens it on light slides
+         and it stays white on the dark title / section-divider slides. -->
+    <div class="mva-slide-strip">
+      <span class="on" style="background:var(--mva-era-1)"></span>
+      <span style="background:var(--mva-era-3)"></span>
+      <span style="background:var(--mva-era-5)"></span>
+    </div>
+    <img class="mva-slide-logo" src="../assets/img/vu-logo-white.png" alt="Vrije Universiteit Amsterdam">
+
+    <script>
+    // ---------------------------------------------------------------------------
+    // 0. WHICH ERA THIS DECK LIGHTS. A deck declares its week with
+    //      <span class="mva-era" data-era="2" hidden></span>
+    //    anywhere on its title slide. That segment of the strip goes solid and
+    //    --mva-accent takes the era colour, so the take lines, display numbers
+    //    and label ticks follow the strip. Without the tag: era 1, VU blue.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var tag = document.querySelector(".mva-era[data-era]");
+      var era = tag ? parseInt(tag.getAttribute("data-era"), 10) : 1;
+      if (!(era >= 1 && era <= 3)) era = 1;
+      var spans = document.querySelectorAll(".mva-slide-strip > span");
+      for (var i = 0; i < spans.length; i++) spans[i].classList.toggle("on", i === era - 1);
+      // three sessions on a ramp of five tones: session n takes tone 2n - 1
+      if (era !== 1) document.documentElement.style.setProperty("--mva-accent", "var(--mva-era-" + (2 * era - 1) + ")");
+    })();
+    </script>
+
+    <script>
+    // ---------------------------------------------------------------------------
+    // 1. FIXED TITLE. Wrap everything that is not the slide's own heading in a
+    //    .mva-body element, so theme.scss can pin the h2 at a constant top and
+    //    vertically centre the rest underneath it. Pandoc emits the heading and
+    //    the content as siblings, so without this wrapper there is nothing to
+    //    centre independently of the title. Runs immediately, before Reveal's
+    //    first layout.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var sections = document.querySelectorAll(".reveal .slides section");
+      for (var i = 0; i < sections.length; i++) {
+        var s = sections[i];
+        if (s.querySelector(":scope > section")) continue;   // vertical stack wrapper
+        if (s.querySelector(":scope > .mva-body")) continue;
+        var body = document.createElement("div");
+        body.className = "mva-body";
+        var kids = Array.prototype.slice.call(s.children);
+        for (var k = 0; k < kids.length; k++) {
+          var el = kids[k];
+          var tag = el.tagName;
+          if (el === s.firstElementChild && (tag === "H1" || tag === "H2")) continue;
+          if (tag === "ASIDE" && el.classList.contains("notes")) continue;
+          body.appendChild(el);
+        }
+        if (body.childNodes.length) s.appendChild(body);
+      }
+    })();
+
+    // ---------------------------------------------------------------------------
+    // 2. RESERVE THE REFERENCE'S OWN HEIGHT. theme.scss pins .mva-ref to the
+    //    bottom of the slide and reserves a FIXED band for it (--pad-bottom, 68px),
+    //    which fits ONE line. A two or three line APA reference is taller than the
+    //    band, so the vertically centred body — in practice the .mva-take line —
+    //    ran into it (Philipp, 2026-09-14; measured overlap of 2px on the
+    //    fine-tuning slide of deck 4). The reference is absolutely positioned, so
+    //    no flex rule can see its height: measure it and give that section the
+    //    bottom padding it actually needs. The reference does not move — it is
+    //    pinned to the bottom edge — the body is pushed up.
+    //
+    //    MEASURING IS THE WHOLE PROBLEM. reveal keeps every slide that is not on
+    //    screen at display:none, so reading offsetHeight off the references
+    //    themselves returns 0 for all but the current slide (the first version of
+    //    this did exactly that and silently did nothing). Instead: one hidden probe
+    //    INSIDE .reveal — so it inherits --fs-ref and the face — at the reference's
+    //    own width, and every reference's markup is measured through it. Widths are
+    //    layout pixels, which reveal's transform does not touch, so this is the
+    //    design-pixel height. Runs once, before the first paint of any slide, and
+    //    again when the webfont lands, because the wrap depends on it.
+    //    `important` because the print-pdf rule sets padding with !important.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var BOTTOM = 26, GAP = 20;   /* the .mva-ref's own offset, and the clearance above it */
+      var reveal = document.querySelector(".reveal");
+      if (!reveal) return;
+      var refs = document.querySelectorAll(".reveal .slides section .mva-ref");
+      if (!refs.length) return;
+
+      var probe = document.createElement("div");
+      probe.className = "mva-ref";
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:absolute; visibility:hidden; pointer-events:none; left:-9999px; top:0; right:auto; bottom:auto;";
+      reveal.appendChild(probe);
+
+      function refWidth() {
+        var slides = document.querySelector(".reveal .slides");
+        var section = refs[0].closest("section");
+        var cs = getComputedStyle(section);
+        var padX = parseFloat(cs.paddingLeft) || 72;
+        /* .mva-ref is left:var(--pad-x); right:calc(var(--pad-x) + 90px) against the
+           section's padding box, which is the full slide width (no border). */
+        return (slides ? slides.offsetWidth : 1280) - padX - (padX + 90);
+      }
+
+      function fit() {
+        var w = refWidth();
+        if (w > 0) probe.style.width = w + "px";
+        for (var i = 0; i < refs.length; i++) {
+          var r = refs[i], s = r.closest("section");
+          if (!s) continue;
+          probe.innerHTML = r.innerHTML;
+          var h = probe.offsetHeight;
+          if (h) s.style.setProperty("padding-bottom", (BOTTOM + h + GAP) + "px", "important");
+        }
+        probe.innerHTML = "";
+      }
+      /* ---------------------------------------------------------------------
+         AND THE OTHER HALF OF THE SAME PROBLEM. Reserving the reference's height
+         is not enough on a slide whose body is TALLER than the band it is centred
+         in: the overflow is split top and bottom, so the take line still ends up
+         in the reference. Measured on deck 4: three slides overflow by 12 to 18
+         design pixels. The .mva-take carries a 41.6px top margin — deliberately
+         generous, so the takeaway reads as an aside — and on exactly those slides
+         it is the one piece of air that can be spent. Trim it by the overflow,
+         never below FLOOR, and leave anything still too tall alone: that is an
+         editorial problem (cut a bullet), not one a stylesheet should hide.
+         Needs real layout, so it runs after reveal is ready; every slide is
+         forced to lay out behind visibility:hidden for the measurement, because
+         reveal keeps the ones off screen at display:none.
+         --------------------------------------------------------------------- */
+      var FLOOR = 16, GAP_MIN = 20;
+
+      /* AND THE OTHER HALF OF THE SAME PROBLEM. Reserving the reference's height is
+         not enough on a slide whose body is TALLER than the band it is centred in:
+         the overflow is split top and bottom, so the take line still lands in the
+         reference. The .mva-take carries a deliberately generous top margin, and on
+         exactly those slides it is the one piece of air that can be spent.
+
+         Two things this went through before it worked, both worth not repeating.
+         (1) Do not infer the problem from body.scrollHeight vs clientHeight:
+         content overflowing UPWARD out of a centred flex box is not counted in
+         scrollHeight, so a slide could overlap by 15px and report zero. Measure the
+         take's bottom edge against the reference's top edge — the thing we care
+         about. (2) Do not try to measure every slide at once behind a
+         visibility:hidden override: reveal positions off-screen slides differently
+         and the rects that come back are not the ones the viewer will see. Fit the
+         slide that is ON SCREEN, when it is shown. A figure inside it may also
+         still have been loading during any earlier pass, and this is the moment its
+         real height exists.
+
+         Iterated, because shrinking the margin changes what the flex box gives back.
+         Anything still tight after the floor is an editorial problem — cut a bullet
+         or shorten the figure — not something a stylesheet should paper over. */
+      function fitCurrent() {
+        var s = document.querySelector(".reveal .slides section.present");
+        if (!s) return;
+        var inner = s.querySelector("section.present"); if (inner) s = inner;
+        var t = s.querySelector(".mva-take"), ref = s.querySelector(".mva-ref");
+        if (!t || !ref) return;
+        t.style.removeProperty("margin-top");
+        for (var pass = 0; pass < 3; pass++) {
+          var gap = ref.getBoundingClientRect().top - t.getBoundingClientRect().bottom;
+          if (gap >= GAP_MIN) break;
+          var m = parseFloat(getComputedStyle(t).marginTop) || 0;
+          var trimmed = Math.max(FLOOR, m - (GAP_MIN - gap));
+          if (trimmed >= m) break;
+          t.style.setProperty("margin-top", trimmed.toFixed(1) + "px", "important");
+        }
+      }
+
+      function fitAll() { fit(); fitCurrent(); }
+      fit();
+      if (window.Reveal && Reveal.on) Reveal.on("ready", fitAll);
+      else { var tries = 0, iv = setInterval(function () { if (window.Reveal && Reveal.on) { clearInterval(iv); Reveal.on("ready", fitAll); } else if (++tries > 100) clearInterval(iv); }, 50); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+      window.addEventListener("resize", fitAll);
+      /* A knitr figure is an <img> with no width or height attribute, so until it has
+         LOADED the browser lays it out at zero height and the body measures short — the
+         take line then gets no trim and lands on the reference (Philipp, 2026-09-14; it
+         looked like the earlier fix had failed, but the fix was running too early).
+         Re-fit as each figure arrives, and once more when the page is fully loaded. */
+      (function () {
+        var imgs = document.querySelectorAll(".reveal .slides section img");
+        var left = 0;
+        for (var i = 0; i < imgs.length; i++) {
+          if (imgs[i].complete) continue;
+          left++;
+          imgs[i].addEventListener("load", function () { if (--left <= 0) fitAll(); else fitAll(); });
+          imgs[i].addEventListener("error", function () { if (--left <= 0) fitAll(); });
+        }
+        window.addEventListener("load", fitAll);
+      })();
+      /* Belt and braces: re-fit whenever a slide is shown. Reveal lays a slide out
+         only once it is displayed, and a figure inside it may still have been
+         loading when the earlier passes ran, so this is the one moment we can be
+         sure the real heights exist. Cheap, and it removes the timing dependence. */
+      (function () {
+        var pending = null;
+        /* twice: once as soon as the slide is marked present, once after the fade,
+           because a mid-transition layout can still report the old geometry */
+        function later() { clearTimeout(pending); pending = setTimeout(fitAll, 30); setTimeout(fitAll, 260); }
+        function bind() { if (!window.Reveal || !Reveal.on) return false; Reveal.on("slidechanged", later); return true; }
+        if (!bind()) { var n = 0, iv = setInterval(function () { if (bind() || ++n > 100) clearInterval(iv); }, 50); }
+      })();
+    })();
+
+    // ---------------------------------------------------------------------------
+    // 3. Mark the body while a dark slide is showing, so the fixed chrome adapts.
+    // ---------------------------------------------------------------------------
+    (function () {
+      function current() {
+        var s = document.querySelector(".reveal .slides section.present");
+        if (s) { var inner = s.querySelector("section.present"); if (inner) s = inner; }
+        return s;
+      }
+      function sync() {
+        var s = current();
+        document.body.classList.toggle("mva-dark-slide", !!(s && s.classList.contains("dark")));
+      }
+      function bind() {
+        if (!window.Reveal || !window.Reveal.on) return false;
+        Reveal.on("ready", sync);
+        Reveal.on("slidechanged", sync);
+        sync();
+        return true;
+      }
+      if (!bind()) {
+        var tries = 0;
+        var t = setInterval(function () { if (bind() || ++tries > 100) clearInterval(t); }, 50);
+      }
+    })();
+    </script>
+
+    <div class="mva-piecebar" aria-label="Full-screen piece">
+      <button type="button" data-go="prev" aria-label="Previous slide">‹ Back</button>
+      <span class="mva-piecebar__title"></span>
+      <button type="button" data-go="next" aria-label="Next slide">Next slide ›</button>
+    </div>
+    <script>
+    // ---------------------------------------------------------------------------
+    // FULL-SCREEN PIECES. A slide with `background-iframe` and `data-piece="..."`
+    // shows a live page under a thin bar with the slide's title and two buttons.
+    // The buttons matter: once someone clicks inside the page, the arrow keys go
+    // to the page, and the deck would be stuck on that slide.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var bar = document.querySelector(".mva-piecebar");
+      if (!bar) return;
+      function sync() {
+        var s = Reveal.getCurrentSlide();
+        var name = s && s.getAttribute("data-piece");
+        document.body.classList.toggle("mva-piece", !!name);
+        bar.querySelector(".mva-piecebar__title").textContent = name || "";
+      }
+      bar.addEventListener("click", function (e) {
+        var go = e.target.getAttribute && e.target.getAttribute("data-go");
+        if (go === "prev") Reveal.prev();
+        if (go === "next") Reveal.next();
+        window.focus();
+      });
+      // The pieces hand the deck's keys back (see the top of each explainer).
+      window.addEventListener("message", function (e) {
+        var go = e.data && e.data.mvaDeck;
+        if (!document.body.classList.contains("mva-piece")) return;
+        if (go === "next") Reveal.next();
+        if (go === "prev") Reveal.prev();
+        if (go) window.focus();
+      });
+      function start() {
+        if (!window.Reveal || !Reveal.isReady || !Reveal.isReady()) return setTimeout(start, 150);
+        Reveal.on("slidechanged", sync); sync();
+      }
+      start();
+    })();
+    </script>
+
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/masurp\.github\.io\/workshop_specr\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+                // target, if specified
+                link.setAttribute("target", "_blank");
+                if (link.getAttribute("rel") === null) {
+                  link.setAttribute("rel", "noopener");
+                }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

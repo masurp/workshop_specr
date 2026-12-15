@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A universe of specifications</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  html, body { overflow: hidden; }
+  svg#chart { display: block; width: 100%; height: 100%; }
+  .all   { fill: var(--strip); stroke: var(--ink-3); stroke-width: 1.5; }
+  .valid { fill: var(--accent); fill-opacity: .10; stroke: var(--accent); stroke-width: 1.5; }
+  .nonred{ fill: var(--accent); fill-opacity: .24; stroke: var(--accent-deep); stroke-width: 1.5; }
+  #sets text { text-anchor: middle; }
+  .t-all   { font-size: 16px; fill: var(--ink-3); }
+  .t-valid { font-size: 16px; fill: var(--accent); }
+  .t-nonred{ font-size: 16px; font-weight: 700; fill: var(--accent-deep); }
+  body.dark .t-nonred { fill: var(--ink); }
+  .dot { fill: var(--play); }
+  .lead { stroke: var(--play); stroke-width: 2; stroke-linecap: round; fill: none; }
+  .t-rep { font-size: 16px; font-weight: 700; fill: var(--play); }
+  .t-state { font-size: 14px; font-weight: 700; letter-spacing: .04em; fill: var(--muted); text-anchor: start; }
+  .step { font-size: 13px; }
+</style>
+</head>
+<!-- ===========================================================================
+  A universe of specifications (after Simonsohn, Simmons & Nelson): all
+  possible specifications, the valid ones, the non-redundant ones, and what
+  gets reported.
+  Steps: 0 all possible specifications · 1 + valid subset · 2 + non-redundant
+  set · 3 + the one specification R1 reports · 4 a second researcher with
+  similar views · 5 the two with dissimilar views · 6 one researcher again,
+  the whole non-redundant set reported in a specification curve.
+  Click or arrow keys; #N opens step N; ?to=N ends the sequence at step N;
+  ?dark for dark slides. No caption: the narration is in the speaker notes.
+=========================================================================== -->
+<body>
+<svg id="chart" viewBox="0 0 1136 520" preserveAspectRatio="xMidYMid meet" role="img"
+     aria-label="Nested sets drawn as ellipses: all possible specifications, within them the valid subset, within that the non-redundant set, and a single dot for the one specification a researcher selectively reports. With two researchers the sets overlap strongly when their views are similar and hardly when they are dissimilar. In a specification curve analysis the whole non-redundant set is reported.">
+  <g id="sets"></g>
+  <g id="marks"></g>
+  <g id="hud"></g>
+</svg>
+<noscript><p style="max-width:34em;margin:2em;font-family:sans-serif">Needs JavaScript: a universe of specifications.</p></noscript>
+
+<script src="../shared/base.js"></script>
+<script src="../shared/stepnav.js"></script>
+<script src="steps.js"></script>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(p, t, a) { var e = document.createElementNS(NS, t); for (var k in a) if (a[k] != null) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
+  function txt(p, s, a) { var t = el(p, "text", a || {}); t.textContent = s; return t; }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var gSets = document.getElementById("sets"), gMarks = document.getElementById("marks"), gHud = document.getElementById("hud");
+
+  /* ---- the fixed outer set ------------------------------------------------ */
+  var ALL = { x: 568, y: 264, rx: 400, ry: 232 };
+  el(gSets, "ellipse", { "class": "all", cx: ALL.x, cy: ALL.y, rx: ALL.rx, ry: ALL.ry });
+  txt(gSets, "All possible specifications", { "class": "t-all", x: ALL.x, y: 462 });
+
+  /* ---- geometry of the inner sets, per arrangement ------------------------- */
+  /* v = valid subset, n = non-redundant set, d = reported dot; 1 and 2 are the researchers */
+  var ONE = { v1: [480, 245, 240, 150], n1: [440, 210, 150, 70], d1: [385, 195],
+              v2: [480, 245, 240, 150], n2: [440, 210, 150, 70], d2: [495, 195] };
+  var SIMILAR = { v1: [525, 245, 240, 150], n1: [520, 210, 150, 70], d1: [430, 200],
+                  v2: [610, 245, 240, 150], n2: [610, 210, 150, 70], d2: [700, 195] };
+  var APART = { v1: [390, 262, 200, 150], n1: [365, 250, 135, 66], d1: [400, 225],
+                v2: [746, 262, 200, 150], n2: [775, 235, 135, 66], d2: [740, 212] };
+  var LABEL_Y = 100, L1X = 278, L2X = 858;      /* the two labels outside the outer set */
+  var R_ONE = 8, R_MANY = 3.2;
+
+  /* what each step shows: an arrangement plus opacities (0 or 1) */
+  function target(step) {
+    var geo = step === 4 ? SIMILAR : step === 5 ? APART : ONE, two = step === 4 || step === 5, s = {};
+    ["v1", "n1", "v2", "n2"].forEach(function (k) { ["x", "y", "rx", "ry"].forEach(function (p, i) { s[k + p] = geo[k][i]; }); });
+    s.d1x = geo.d1[0]; s.d1y = geo.d1[1]; s.d2x = geo.d2[0]; s.d2y = geo.d2[1];
+    s.v1o = step >= 1 ? 1 : 0; s.n1o = step >= 2 ? 1 : 0; s.d1o = step >= 3 ? 1 : 0;
+    s.v2o = two ? 1 : 0; s.n2o = two ? 1 : 0; s.d2o = two ? 1 : 0;
+    s.l1o = step >= 3 && step <= 5 ? 1 : 0; s.l2o = two ? 1 : 0;
+    s.curve = step === 6 ? 1 : 0; s.d1r = step === 6 ? R_MANY : R_ONE;
+    s.vlx = step === 4 ? (geo.v1[0] + geo.v2[0]) / 2 : geo.v1[0];       /* one shared label when the sets nearly coincide */
+    s.nlx = step === 4 ? (geo.n1[0] + geo.n2[0]) / 2 : geo.n1[0];
+    s.nldy = step === 4 ? 26 : 16;                                      /* lifted clear of the crossing rims */
+    s.lab2 = step === 5 ? 1 : 0;                                        /* own labels for R2 only when the sets are apart */
+    return s;
+  }
+  var WORDS = {
+    state: ["One researcher", "One researcher", "One researcher", "One researcher",
+            "Two researchers with similar views", "Two researchers with dissimilar views", "Specification curve analysis"],
+    valid: ["Valid subset", "Valid subset", "Valid subset", "Valid subset", "Valid subsets", "Valid subset 1", "Valid subset"]
+  };
+
+  /* ---- elements ------------------------------------------------------------ */
+  var E = {};
+  E.v1 = el(gSets, "ellipse", { "class": "valid" });  E.v2 = el(gSets, "ellipse", { "class": "valid" });
+  E.n1 = el(gSets, "ellipse", { "class": "nonred" }); E.n2 = el(gSets, "ellipse", { "class": "nonred" });
+  E.vl1 = txt(gSets, "", { "class": "t-valid" });     E.vl2 = txt(gSets, "Valid subset 2", { "class": "t-valid" });
+  E.nl1 = txt(gSets, "Non-redundant", { "class": "t-nonred" }); E.nl2 = txt(gSets, "Non-redundant", { "class": "t-nonred" });
+
+  /* the many specifications of a specification curve: scattered over R1's non-redundant set,
+     clear of its label and of each other */
+  var cloud = el(gMarks, "g", {});
+  (function () {
+    var r = rng(11), n = ONE.n1, pts = [[ONE.d1[0], ONE.d1[1]]], guard = 0;
+    var labY = n[1] + n[3] - 16;
+    while (pts.length < 72 && guard++ < 20000) {
+      var a = r() * 2 * Math.PI, q = Math.sqrt(r()) * 0.9;
+      var x = n[0] + n[2] * q * Math.cos(a), y = n[1] + n[3] * q * Math.sin(a);
+      if (Math.abs(x - n[0]) < 80 && Math.abs(y - (labY - 5)) < 17) continue;
+      if (pts.some(function (p) { return Math.hypot(p[0] - x, p[1] - y) < 11; })) continue;
+      pts.push([x, y]);
+    }
+    pts.slice(1).forEach(function (p) { el(cloud, "circle", { "class": "dot", cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: R_MANY }); });
+  })();
+
+  E.lead1 = el(gMarks, "line", { "class": "lead" }); E.lead2 = el(gMarks, "line", { "class": "lead" });
+  E.leadC = el(gMarks, "line", { "class": "lead" });
+  E.d1 = el(gMarks, "circle", { "class": "dot" });   E.d2 = el(gMarks, "circle", { "class": "dot", r: R_ONE });
+  E.l1 = txt(gMarks, "Selectively reported by R1", { "class": "t-rep", x: L1X, y: LABEL_Y, "text-anchor": "end" });
+  E.l2 = txt(gMarks, "Selectively reported by R2", { "class": "t-rep", x: L2X, y: LABEL_Y, "text-anchor": "start" });
+  E.lc = txt(gMarks, "Reported in a specification curve", { "class": "t-rep", x: L1X, y: LABEL_Y, "text-anchor": "end" });
+  var title = txt(gMarks, "", { "class": "t-state", x: 16, y: 28 });
+
+  /* the leader of the curve label ends on the rim of the non-redundant set */
+  (function () {
+    var n = ONE.n1, t = Math.PI + 0.36;
+    E.leadC.setAttribute("x1", L1X + 6); E.leadC.setAttribute("y1", LABEL_Y + 4);
+    E.leadC.setAttribute("x2", (n[0] + n[2] * Math.cos(t)).toFixed(1)); E.leadC.setAttribute("y2", (n[1] + n[3] * Math.sin(t)).toFixed(1));
+  })();
+
+  /* the longest label must not leave the frame: measured once the font is there */
+  function fit() {
+    [E.l1, E.lc].forEach(function (t) {
+      t.style.fontSize = "";
+      var w = t.getComputedTextLength(), room = L1X - 10;
+      if (w > room) t.style.fontSize = (16 * room / w).toFixed(2) + "px";
+    });
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  /* ---- drawing one (possibly in-between) state ------------------------------ */
+  function setEllipse(e, s, k) {
+    e.setAttribute("cx", s[k + "x"]); e.setAttribute("cy", s[k + "y"]);
+    e.setAttribute("rx", s[k + "rx"]); e.setAttribute("ry", s[k + "ry"]);
+    e.style.opacity = s[k + "o"];
+  }
+  function lead(line, x0, y0, x1, y1, stop, o) {       /* from the label to the rim of the dot */
+    var d = Math.hypot(x1 - x0, y1 - y0) || 1, k = (d - stop) / d;
+    line.setAttribute("x1", x0); line.setAttribute("y1", y0);
+    line.setAttribute("x2", x0 + (x1 - x0) * k); line.setAttribute("y2", y0 + (y1 - y0) * k);
+    line.style.opacity = o;
+  }
+  function draw(s) {
+    setEllipse(E.v1, s, "v1"); setEllipse(E.v2, s, "v2"); setEllipse(E.n1, s, "n1"); setEllipse(E.n2, s, "n2");
+    E.vl1.setAttribute("x", s.vlx); E.vl1.setAttribute("y", s.v1y + s.v1ry - 22); E.vl1.style.opacity = s.v1o;
+    E.vl2.setAttribute("x", s.v2x); E.vl2.setAttribute("y", s.v2y + s.v2ry - 22); E.vl2.style.opacity = s.lab2;
+    E.nl1.setAttribute("x", s.nlx); E.nl1.setAttribute("y", s.n1y + s.n1ry - s.nldy); E.nl1.style.opacity = s.n1o;
+    E.nl2.setAttribute("x", s.n2x); E.nl2.setAttribute("y", s.n2y + s.n2ry - 16); E.nl2.style.opacity = s.lab2;
+    E.d1.setAttribute("cx", s.d1x); E.d1.setAttribute("cy", s.d1y); E.d1.setAttribute("r", s.d1r); E.d1.style.opacity = s.d1o;
+    E.d2.setAttribute("cx", s.d2x); E.d2.setAttribute("cy", s.d2y); E.d2.style.opacity = s.d2o;
+    lead(E.lead1, L1X + 6, LABEL_Y + 4, s.d1x, s.d1y, R_ONE, s.l1o);
+    lead(E.lead2, L2X - 6, LABEL_Y + 4, s.d2x, s.d2y, R_ONE, s.l2o);
+    E.l1.style.opacity = s.l1o; E.l2.style.opacity = s.l2o;
+    E.lc.style.opacity = s.curve; E.leadC.style.opacity = s.curve; cloud.style.opacity = s.curve;
+  }
+
+  /* ---- moving between states ------------------------------------------------ */
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cur = null, raf = 0, DUR = 700;
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function show(step, instant) {
+    var to = target(step), from = cur;
+    title.textContent = WORDS.state[step]; E.vl1.textContent = WORDS.valid[step];
+    cancelAnimationFrame(raf);
+    if (instant || still || !from) { cur = to; draw(cur); return; }
+    var t0 = null;
+    (function tick(now) {
+      if (t0 === null) t0 = now;
+      var t = Math.min(1, (now - t0) / DUR), k = ease(t), s = {};
+      for (var key in to) s[key] = from[key] + (to[key] - from[key]) * k;
+      cur = s; draw(s);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    })(performance.now());
+  }
+
+  var plan = MVASteps.resolve(location.search, location.hash), first = true;
+  show(plan.start, true);                    /* the opening step appears without animation */
+  MVAStepNav.attach({ max: plan.max, hud: gHud, x: 1122, y: 506, go: function (n) { show(n, first); first = false; } });
+})();
+</script>
+</body>
+</html>
